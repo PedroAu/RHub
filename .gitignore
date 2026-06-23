@@ -1,0 +1,92 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+# Build outputs
+dist/
+build/
+.next/
+out/
+*.tsbuildinfo
+
+# Environment files
+.env
+.env.local
+.env.*.local
+.env.test
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*.sublime-workspace
+*.sublime-project
+
+# OS files
+.DS_Store
+Thumbs.db
+.gitkeep
+
+# AIOX generated files
+.aiox/environment-report.yaml
+.aiox/environment-report.json
+.aiox/project-status.yaml
+.aiox/handoffs/
+.omc/state/
+.omc/notepad.md
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-error.log*
+
+# Testing
+coverage/
+.nyc_output/
+.tap
+.jest-cache
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+.cache
+.parcel-cache
+
+# Database
+*.db
+*.sqlite
+*.sqlite3
+
+# Private files
+*.key
+*.pem
+credentials.json
+secrets.json
+
+# IDE/Editor files
+.editorconfig
+.prettierignore
+.prettierrc.json
+
+# Deployment
+.vercel
+.netlify
+.env.production.local
+
+# Backups
+*.backup
+*.bak
+~*
+*~
+
+# OS-specific
+.AppleDouble
+.LSOverride
+.TemporaryItems
+.Trashes
