@@ -26,11 +26,21 @@ export async function middleware(request: NextRequest) {
   );
 
   // Refresh session
-  await supabase.auth.getSession();
+  const { data: { session } } = await supabase.auth.getSession();
+
+  // Protect /(app)/* routes — redirect to login if no session
+  if (request.nextUrl.pathname.startsWith('/(app)') && !session) {
+    return NextResponse.redirect(new URL('/login', request.url));
+  }
 
   return response;
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|health|favicon.ico|login).*)"],
+  matcher: [
+    // Protect all /(app)/* routes
+    '/(app)/:path*',
+    // Also protect other routes except public ones
+    '/((?!_next/static|_next/image|health|favicon.ico|login|api/health).*)',
+  ],
 };
