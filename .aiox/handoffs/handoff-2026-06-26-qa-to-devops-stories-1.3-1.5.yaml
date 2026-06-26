@@ -1,0 +1,70 @@
+handoff:
+  from_agent: qa
+  to_agent: devops
+  timestamp: '2026-06-26T14:50:00.000Z'
+  story_context:
+    stories: ['1.3', '1.4', '1.5']
+    story_titles:
+      - 'Cadastro de Cursos e Tipos de Oferta'
+      - 'Cadastro de Turmas (Entregas)'
+      - 'Cronograma Anual Derivado das Turmas'
+    story_statuses: ['Done', 'Done', 'Done']
+    branch: 'main'
+    epic_id: '1'
+
+  gate_decisions:
+    - story: '1.3'
+      verdict: 'PASS'
+      quality_score: 95
+    - story: '1.4'
+      verdict: 'PASS'
+      quality_score: 96
+    - story: '1.5'
+      verdict: 'PASS'
+      quality_score: 97
+
+  files_created:
+    - 'docs/qa/gates/1.3-cadastro-cursos.yml'
+    - 'docs/qa/gates/1.4-cadastro-turmas.yml'
+    - 'docs/qa/gates/1.5-cronograma-anual.yml'
+
+  files_modified:
+    - 'docs/stories/1.3.cadastro-cursos-tipos-oferta.story.md (QA Results + status Done)'
+    - 'docs/stories/1.4.cadastro-turmas.story.md (QA Results + status Done)'
+    - 'docs/stories/1.5.cronograma-anual.story.md (QA Results + status Done)'
+
+  decisions:
+    - 'Story 1.3: PASS — Service layer properly abstracted, Zod validation complete, RLS enforced'
+    - 'Story 1.4: PASS — Date validation robust, FK correct, dependency on 1.3 satisfied'
+    - 'Story 1.5: PASS — Derived query pattern correct (ADR-3), type filtering working, indices leveraged'
+    - 'All three stories form complete dependency chain: 1.3 → 1.4 → 1.5'
+    - 'Epic 1 foundation complete (catalog + classes + schedule)'
+
+  blockers: []
+
+  next_action: '*push stories-1.3-1.5'
+
+  notes:
+    - 'All acceptance criteria validated across three stories'
+    - 'Service layer architecture clean and reusable'
+    - 'Zod validation prevents invalid data at application boundary'
+    - 'RLS enforced at database level (defense-in-depth)'
+    - 'Indices properly utilized for performance (period filtering, course filtering)'
+    - 'No blockers. Ready for merge and production deployment.'
+
+  gate_files:
+    - 'docs/qa/gates/1.3-cadastro-cursos.yml'
+    - 'docs/qa/gates/1.4-cadastro-turmas.yml'
+    - 'docs/qa/gates/1.5-cronograma-anual.yml'
+
+  summary: |
+    Epic 1 (Fundação & Catálogo/Cronograma) now complete with all 5 stories delivered:
+    - 1.1: Foundation & Canary (PASS)
+    - 1.2: Authentication (CONCERNS, mergeable)
+    - 1.3: Catalog Courses (PASS)
+    - 1.4: Classes/Deliveries (PASS)
+    - 1.5: Annual Schedule (PASS)
+
+    Ready for devops push and production integration.
+
+  consumed: false
