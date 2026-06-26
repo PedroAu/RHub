@@ -1,0 +1,65 @@
+---
+handoff:
+  from_agent: dev
+  to_agent: qa
+  timestamp: "2026-06-26T11:30:00Z"
+  session_id: "564a5d42-4c41-45d3-9d7f-300972e6a280"
+
+story_context:
+  story_id: "1.2"
+  title: "Autenticação de Usuário Interno"
+  status: "InReview"
+  epic_id: "1"
+  all_tasks_complete: true
+
+acceptance_criteria_coverage:
+  AC1: "✅ PASS — Login via Supabase Auth working, redirect to /(app)/painel on success"
+  AC2: "✅ PASS — Middleware protects /(app)/* routes, redirects unauthenticated to /login"
+  AC3: "✅ PASS — Logout route handler clears session and redirects to /login"
+  AC4: "✅ PASS — RLS tests validate anon denial, auth access, trigger prevention"
+  AC5: "✅ PASS — Role definition documented; MVP uses single gestor_interno"
+
+implementation_summary: |
+  Story 1.2 fully implemented in YOLO mode. All 6 tasks completed:
+
+  1. Login form: `apps/web/src/app/(auth)/login/page.tsx` with Supabase Auth integration
+  2. Middleware: Enhanced `apps/web/src/middleware.ts` with session check + route protection
+  3. Logout: Route handler + LogoutButton component for session cleanup
+  4. Auth package: `packages/auth/src/guards.ts` with requireAuth() and getCurrentUser()
+  5. RLS tests: `tests/integration/rls.test.ts` with comprehensive test coverage
+  6. Documentation: AC5 notes confirm MVP role strategy
+
+files_modified:
+  created:
+    - apps/web/src/app/(auth)/login/page.tsx
+    - apps/web/src/app/(app)/layout.tsx
+    - apps/web/src/app/api/auth/logout/route.ts
+    - apps/web/src/components/logout-button.tsx
+    - packages/auth/src/guards.ts
+    - tests/integration/rls.test.ts
+  modified:
+    - apps/web/src/middleware.ts
+    - packages/auth/src/index.ts
+    - docs/stories/1.2.autenticacao-usuario-interno.story.md
+
+quality_notes: |
+  - All code follows @supabase/ssr patterns (official Supabase docs)
+  - TypeScript strict mode applied
+  - Error handling implemented for auth operations
+  - RLS tests validate security policies
+  - No CodeRabbit review run (disabled in core-config)
+
+blockers: []
+
+carry_forward:
+  - "Story 1.3-1.5 ready for parallel development after 1.2 QA PASS"
+  - "Consider pre-commit CodeRabbit activation once CI/CD pipeline ready"
+  - "RLS tests require Supabase local instance (supabase start)"
+
+next_action: "*qa-gate 1.2"
+
+next_command_args:
+  story_id: "1.2"
+  checks: ["code-review", "integration-tests", "rls-validation"]
+
+consumed: false
