@@ -1,0 +1,79 @@
+schema: 1
+story: '1.2'
+story_title: 'Autenticação de Usuário Interno'
+gate: CONCERNS
+status_reason: 'All acceptance criteria met. Security solid (RLS validated). Error handling in logout requires refinement. Recommended for merge with noted improvements for next iteration.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-06-26T14:30:00.000Z'
+
+top_issues:
+  - severity: high
+    category: code
+    description: 'LogoutButton component does not provide error feedback or recovery when logout fetch fails; button appears stuck in loading state'
+    recommendation: 'Add error UI feedback and button re-enable on logout failure (already refactored by QA)'
+    file: 'apps/web/src/components/logout-button.tsx'
+    suggested_owner: dev
+  - severity: medium
+    category: testing
+    description: 'Supabase test keys hardcoded as strings in rls.test.ts; should use environment variables'
+    recommendation: 'Move keys to process.env variables with fallback pattern'
+    file: 'tests/integration/rls.test.ts'
+    suggested_owner: dev
+  - severity: medium
+    category: code
+    description: 'Middleware matcher pattern has potential ambiguity between two overlapping matchers; should document precedence'
+    recommendation: 'Add comment clarifying matcher order and why both patterns are needed'
+    file: 'apps/web/src/middleware.ts'
+    suggested_owner: dev
+
+quality_score: 85
+expires: '2026-07-10T14:30:00.000Z'
+
+evidence:
+  tests_reviewed: 5
+  risks_identified: 2
+  coverage_gaps: 0
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'RLS policies enforced at database level. No hardcoded secrets in browser code. Server-side auth uses SECURITY DEFINER pattern. prevent_self_papel_change trigger prevents privilege escalation.'
+  performance:
+    status: PASS
+    notes: 'Session check on every request is acceptable for security. No N+1 queries. Single profile query per requireAuth() call.'
+  reliability:
+    status: CONCERNS
+    notes: 'Logout error handling insufficient; no retry mechanism or user-facing error message on fetch failure'
+  maintainability:
+    status: PASS
+    notes: 'Code is clean, follows Next.js/Supabase conventions. Guards properly abstracted. Clear separation of concerns.'
+
+recommendations:
+  immediate:
+    - action: 'Add error handling and UI feedback to LogoutButton (already refactored by QA)'
+      refs: ['apps/web/src/components/logout-button.tsx']
+  future:
+    - action: 'Move Supabase test credentials to environment variables'
+      refs: ['tests/integration/rls.test.ts']
+    - action: 'Document middleware matcher pattern precedence in comments'
+      refs: ['apps/web/src/middleware.ts']
+    - action: 'Consider session caching strategy for high-traffic scenarios'
+      refs: ['apps/web/src/middleware.ts']
+    - action: 'Add E2E tests for complete login→logout flow with UI validation'
+      refs: ['tests/e2e/']
+
+workflow_notes: |
+  This story implements critical authentication infrastructure with RLS enforcement.
+  All acceptance criteria validated. Security posture is strong.
+
+  Story successfully demonstrates:
+  - Proper SSR auth patterns via @supabase/ssr
+  - Database-level RLS as primary security mechanism
+  - Middleware route protection as secondary check
+  - Comprehensive integration tests for RLS policies
+
+  The CONCERNS verdict reflects non-critical error handling improvements needed,
+  not any blocker to merging. Story is ready for @devops push.
