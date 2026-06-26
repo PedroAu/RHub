@@ -1,0 +1,15 @@
+{
+  "name": "@rhub/catalogo",
+  "version": "0.0.1",
+  "description": "Catalog domain (Oferta, Entrega, Canal)",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@rhub/shared": "file:../shared"
+  },
+  "exports": {
+    ".": {
+      "import": "./src/index.ts",
+      "types": "./src/index.ts"
+    }
+  }
+}

@@ -1,0 +1,1 @@
+- [RH Cursos Hub project](project_rhcursos_hub.md) — MVP LMS Next.js+Supabase, RLS-first, solo 3 meses, teto R$200/mês; stack e pendências de @data-engineer

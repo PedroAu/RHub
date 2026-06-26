@@ -1,0 +1,43 @@
+handoff:
+  from_agent: pm
+  to_agent: po
+  last_command: create-prd
+  timestamp: 2026-06-23
+  consumed: true
+
+  project_context:
+    name: RH Cursos Hub
+    type: greenfield
+    phase: prd-complete → story-validation/creation
+    branch: main
+    repository: https://github.com/PedroAu/RHub
+
+  artifacts:
+    - path: docs/prd.md
+      desc: PRD v1.0 — 13 FR, 8 NFR, 4 epics, 14 stories, calibrado para solo + 3 meses
+
+  scope_decisions:
+    team: solo (1 desenvolvedor)
+    content: parcial/rascunho — autoria deve permitir publicação incremental
+    payment: Fase 2 (sem gateway no MVP)
+    budget: ~R$200/mês (Supabase free + Vercel hobby)
+
+  mvp_epics:
+    - "Epic 1 — Fundação, Auth & Onboarding (4 stories)"
+    - "Epic 2 — LMS Core: Projetos Guiados (4 stories)"
+    - "Epic 3 — Biblioteca de Templates Acionáveis (3 stories)"
+    - "Epic 4 — Dashboard de Analytics do Gestor (1 story)"
+
+  deferred_to_phase_2:
+    - "Portfólio de RH Estratégico (vantagem não-copiável)"
+    - "Portal de Jobs/Carreiras"
+    - "Comunidade/Networking"
+
+  open_items:
+    - "Guia de marca / tokens de cor a fornecer pelo fundador (UI Goals)"
+    - "Executar pm-checklist para popular Checklist Results Report"
+
+  next_action: >
+    @po (Pax) valida o PRD e o backlog de epics/stories. Em seguida @sm (River)
+    cria as stories detalhadas a partir do Epic 1 (*draft). @architect deve ser
+    acionado em paralelo para a arquitetura técnica (serverless Next.js + Supabase).

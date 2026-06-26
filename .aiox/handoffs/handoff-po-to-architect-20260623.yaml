@@ -1,0 +1,51 @@
+handoff:
+  from_agent: po
+  to_agent: architect
+  last_command: validate-prd
+  timestamp: 2026-06-23
+  consumed: false
+
+  project_context:
+    name: RH Cursos Hub
+    type: greenfield
+    phase: prd-validated → architecture
+    branch: main
+    repository: https://github.com/PedroAu/RHub
+
+  po_decision:
+    verdict: GO
+    note: "PRD v1.0 validado — 13/13 FRs rastreados, sequenciamento sólido, sem dependências para frente. 5 ajustes não-bloqueantes para @sm/@pm absorverem."
+
+  artifacts:
+    - path: docs/prd.md
+      desc: PRD v1.0 validado — 13 FR, 8 NFR, 4 epics, 12 stories
+
+  architecture_constraints:
+    service: "Monolito serverless — Next.js (App Router) frontend + API routes"
+    backend: "Supabase (Postgres + Auth + Storage), deploy Vercel"
+    repo: "Monorepo com packages/ (convenção AIOX) no repo existente"
+    auth: "Supabase Auth (e-mail/senha MVP); papéis aluno/interno/gestor via claim/coluna de perfil + RLS"
+    access_control: "RLS por papel aplicado no servidor — Artigo de LGPD (NFR2/NFR5)"
+    storage: "Supabase Storage para templates; RLS distingue freemium vs. restrito"
+    testing: "Unit + integração nos caminhos críticos: auth, matrícula, progresso, RLS (NFR8)"
+    cost_ceiling: "~R$200/mês (Supabase free + Vercel hobby) — NFR1/NFR6"
+    payment: "FORA do MVP (Fase 2) — nenhum gateway"
+
+  data_model_entities:
+    - "perfis (papel: aluno/interno/gestor)"
+    - "cursos-projeto (título, descrição, objetivo do entregável, status rascunho/publicado)"
+    - "etapas (ordenadas, conteúdo instrucional, objetivo de entregável)"
+    - "matrículas (aluno ↔ curso, única por par)"
+    - "progresso (etapas concluídas por aluno, % conclusão)"
+    - "templates (arquivo Storage, metadados, categoria, flag gratuito/restrito)"
+    - "vínculos template ↔ etapa"
+    - "downloads de template (para métricas Epic 4)"
+
+  delegation:
+    - "DDL detalhado, índices e políticas RLS de implementação → @data-engineer (Dara)"
+
+  next_action: >
+    @architect (Aria) produz o documento de arquitetura em docs/architecture/,
+    cobrindo arquitetura serverless, modelagem de dados, políticas RLS por papel
+    (LGPD), estratégia de testes e respeito ao teto de custo. Delega DDL detalhado
+    a @data-engineer. Em seguida @sm (River) drafta as stories do Epic 1.

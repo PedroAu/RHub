@@ -1,0 +1,2 @@
+- [RHub product redefinition v1→v2](project_rhub-redefinition.md) — RHub pivoted from B2C EdTech to internal strategic-management platform; canonical PRD is v2.0
+- [Orphan v1 stories in docs/stories](project_orphan-v1-stories.md) — stale LinkedIn/social-sharing stories from v1 collide with new Epic 5 numbering; must be cleaned before @sm draft

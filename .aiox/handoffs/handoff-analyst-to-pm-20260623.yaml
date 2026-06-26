@@ -1,0 +1,77 @@
+handoff:
+  from_agent: analyst
+  to_agent: pm
+  last_command: create-project-brief
+  timestamp: 2026-06-23
+  consumed: true
+
+  project_context:
+    name: RH Cursos Hub
+    type: greenfield
+    phase: discovery-complete → prd-generation
+    branch: main
+    repository: https://github.com/PedroAu/RHub
+
+  discovery_artifacts:
+    - path: docs/brief.md
+      desc: Project Brief — hybrid two-sided platform, 6 functions, 3-month MVP
+    - path: docs/market-research.md
+      desc: Market Research — TAM USD 6.0B, SAM ~R$240-380M, competitive gap identified
+    - path: docs/brainstorming-session.md
+      desc: Differentiation — "learning that becomes proof" concept
+
+  key_decisions:
+    - "Product = hybrid two-sided platform (external students + internal team)"
+    - "Core differentiation: 'learning that becomes proof' — guided projects produce real deliverables"
+    - "MVP core = LMS structured as guided projects + actionable templates (not generic LMS)"
+    - "Founder prioritized self-built evidence (portfolio) over third-party certification"
+    - "De-prioritized peer mentorship community; focus on individual tangible results"
+
+  positioning_thesis: >
+    "O RH Cursos Hub transforma profissionais de RH operacionais em estratégicos —
+    não com mais cursos, mas com projetos que viram entregáveis reais e prova de valor."
+
+  central_insight: >
+    HR professional's core pain is identity crisis (operational vs strategic perception),
+    NOT knowledge gap. Competitors sell courses (functional); nobody sells identity
+    transformation. This is the open territory.
+
+  mvp_scope_recommendation:
+    must_have:
+      - "LMS as guided projects (courses produce real deliverables)"
+      - "Actionable templates library (possible freemium hook)"
+      - "Auth & profiles (student/internal/manager roles)"
+      - "Basic analytics dashboard for managers"
+      - "Minimal onboarding flow"
+    phase_2:
+      - "Strategic HR Portfolio (non-copyable defensive advantage)"
+      - "Jobs/Careers portal"
+      - "Community (format TBD)"
+    out_of_scope_mvp:
+      - "Full project management"
+      - "Complex external integrations"
+
+  open_questions:
+    - "Tamanho do time de desenvolvimento?"
+    - "Já existe conteúdo de cursos pronto para o MVP?"
+    - "Orçamento além de ferramentas gratuitas, se necessário?"
+    - "Modelo de monetização definido? (freemium → avulso → assinatura recomendado)"
+    - "Integração de pagamento no MVP?"
+
+  constraints:
+    timeline: "3 months MVP"
+    budget: "free/open-source tools preferred"
+    tech_suggestions: "Next.js + Supabase (CLI installed) + Vercel/Railway"
+    compliance: "LGPD (Brazilian student/employee data)"
+
+  scope_risk: >
+    6 functions + hybrid two-sided + 3 months + free tools is aggressive.
+    Analyst strongly recommends phased MVP focused on LMS core (guided projects + templates).
+    @pm must slice the 6 functions into phases to fit 3 months.
+
+  pricing_recommendation: "Freemium → curso avulso (R$197-997) → assinatura (R$29-79/mês)"
+
+  next_action: >
+    @pm (Morgan) should start in PRD Generation Mode. Read the 3 discovery artifacts,
+    resolve the 5 open questions with the user, then create the PRD section by section
+    with strong attention to MVP phasing (6 functions cannot all fit in 3 months).

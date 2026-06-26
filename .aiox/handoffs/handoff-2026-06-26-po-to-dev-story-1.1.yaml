@@ -1,0 +1,51 @@
+handoff:
+  from_agent: po
+  to_agent: dev
+  timestamp: "2026-06-26T00:00:00Z"
+  session_id: "validation-gate-story-1.1"
+
+story_context:
+  story_id: "1.1"
+  story_path: "docs/stories/1.1.fundacao-projeto-canary.story.md"
+  story_status: "Ready"
+  epic_id: "1"
+  epic_title: "Fundação & Catálogo/Cronograma (M2)"
+  story_title: "Fundação do Projeto e Canary"
+  branch: "main"
+
+validation_result:
+  verdict: "GO"
+  score: "9.6/10"
+  readiness: "9/10"
+  confidence: "High"
+
+key_decisions:
+  - "No starter template (T3/Turborepo) — use create-next-app + @supabase/ssr directly"
+  - "npm workspaces for monorepo (lightweight, sufficient for solo dev)"
+  - "Health check at /health endpoint returns JSON {status, db, ts}"
+  - "Service role NEVER exposed to browser"
+  - "RLS-first: migrations 0001/0002 already exist with policies"
+  - "Supabase local via Docker (supabase start)"
+
+files_modified:
+  - docs/stories/1.1.fundacao-projeto-canary.story.md (status Draft → Ready)
+  - docs/prd.md (baselined with Final Gate section)
+
+dependencies_satisfied:
+  - "1.1 has soft dependency on @architect (@dev can proceed — architecture.md v2.0 already delivered)"
+  - "Migrations 0001_foundation_profiles.sql and 0002_catalog_oferta_entrega_canal.sql pre-exist"
+
+blockers: "None — Ready for implementation"
+
+cautions:
+  - "⚠️ Migrations 0003–0006 exist but are gated by NFR4 (schema validation vs. real docs). Apply only 0001/0002 in this story."
+  - "⚠️ AC4 requires Vercel deployment + CI pipeline — coordinate with @devops after code is ready"
+  - "⚠️ Story 1.2 (auth/middleware) builds on top — Task 1.1 placeholder middleware will be replaced"
+
+next_action: "*develop 1.1 — execute dev-develop-story.md with Story 1.1"
+
+source_references:
+  - ".aiox-core/development/tasks/dev-develop-story.md"
+  - "docs/stories/1.1.fundacao-projeto-canary.story.md"
+  - "docs/architecture/architecture.md"
+  - "docs/prd.md"
