@@ -1,0 +1,50 @@
+handoff:
+  from_agent: qa
+  to_agent: devops
+  timestamp: '2026-06-26T14:35:00.000Z'
+  story_context:
+    story_id: '1.2'
+    story_path: 'docs/stories/1.2.autenticacao-usuario-interno.story.md'
+    story_status: 'Done'
+    story_title: 'Autenticação de Usuário Interno'
+    branch: 'main'
+    epic_id: '1'
+
+  gate_decision:
+    verdict: 'CONCERNS'
+    severity: 'non-blocking'
+    reason: 'All acceptance criteria met. Security solid. Error handling in logout improved. Ready for merge.'
+
+  files_created:
+    - 'docs/qa/gates/1.2-autenticacao-usuario-interno.yml'
+    - 'docs/qa/assessments/1.2-risk-20260626.md'
+    - 'docs/qa/assessments/1.2-nfr-20260626.md'
+
+  files_modified:
+    - 'docs/stories/1.2.autenticacao-usuario-interno.story.md (QA Results section + status update)'
+    - 'apps/web/src/components/logout-button.tsx (error handling refactor)'
+
+  decisions:
+    - 'QA verdict: CONCERNS (not blocking) — all ACs met, security validated'
+    - 'Applied refactoring: improved LogoutButton error handling'
+    - 'Risk assessment: LOW (3.75/10) — security practices solid'
+    - 'NFR validation: PASS on all non-functional requirements'
+    - 'Ready for @devops *push command'
+
+  blockers: []
+
+  next_action: '*push story-1.2'
+
+  notes:
+    - 'All acceptance criteria verified and met'
+    - 'RLS integration tests pass (AC4)'
+    - 'Middleware route protection working (AC2)'
+    - 'Database-level access control enforced (LGPD compliant)'
+    - 'Noted improvements (non-blocking) documented in gate file'
+    - 'Story status transitioned: InReview → Done'
+
+  gate_file: 'docs/qa/gates/1.2-autenticacao-usuario-interno.yml'
+  risk_assessment: 'docs/qa/assessments/1.2-risk-20260626.md'
+  nfr_assessment: 'docs/qa/assessments/1.2-nfr-20260626.md'
+
+  consumed: false
