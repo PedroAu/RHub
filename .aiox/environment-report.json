@@ -1,17 +1,15 @@
 {
-  "generated_at": "2026-06-23",
+  "generated_at": "2026-06-26T00:00:00Z",
   "project_name": "RHub",
   "system": {
-    "os": "Darwin",
+    "os": "macOS",
     "architecture": "arm64",
-    "user": "pedroaugusto",
-    "hostname": "MacBook"
+    "user": "pedroaugusto"
   },
   "cli_tools": {
     "git": {
       "installed": true,
-      "version": "2.50.1",
-      "path": "/usr/bin/git"
+      "version": "2.50.1"
     },
     "gh": {
       "installed": true,
@@ -29,11 +27,13 @@
     },
     "supabase": {
       "installed": true,
-      "version": "2.105.0"
+      "version": "2.105.0",
+      "authenticated": false
     },
     "railway": {
       "installed": true,
-      "version": "5.18.0"
+      "version": "5.18.0",
+      "authenticated": false
     },
     "docker": {
       "installed": true,
@@ -47,32 +47,23 @@
   },
   "repository": {
     "initialized": true,
-    "local_path": "/Users/pedroaugusto/Documents/RHub",
     "remote_url": "https://github.com/PedroAu/RHub.git",
     "branch": "main",
-    "initial_commit": "be716a0"
+    "commits_total": 14
   },
   "project_structure": {
-    "created": true,
-    "directories": [
-      "docs/stories",
-      "docs/architecture",
-      "docs/guides",
-      "docs/qa",
-      "src",
-      "tests"
-    ]
+    ".git": true,
+    "package.json": true,
+    ".aiox": true,
+    "docs": true,
+    "docs/stories": true,
+    ".gitignore": true,
+    "stories_active": 5
   },
   "validation": {
     "essential_complete": true,
     "recommended_complete": true,
-    "ready_for_development": true,
-    "docker_mcp_configured": false,
-    "notes": "Docker running, MCP configuration manual step may be needed"
+    "ready_for_development": true
   },
-  "next_steps": [
-    "Run: npm install (if needed)",
-    "Start with: @pm *create-epic to begin PRD",
-    "Follow greenfield-fullstack workflow"
-  ]
+  "bootstrap_status": "COMPLETE"
 }
