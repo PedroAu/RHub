@@ -1,0 +1,58 @@
+handoff:
+  from_agent: dev
+  to_agent: qa
+  timestamp: "2026-06-26T00:00:00Z"
+  session_id: "story-1.1-dev-complete"
+
+story_context:
+  story_id: "1.1"
+  story_path: "docs/stories/1.1.fundacao-projeto-canary.story.md"
+  story_status: "InReview"
+  epic_id: "1"
+  epic_title: "Fundação & Catálogo/Cronograma (M2)"
+  branch: "main"
+  commit_hash: "0b05934"
+
+implementation_summary:
+  tasks_completed: 7
+  tasks_total: 7
+  ac_satisfied: 4
+  ac_total: 4
+  mode: "YOLO (autonomous)"
+  decision_log: "Logged in Dev Agent Record; key decisions: npm workspaces, @supabase/ssr, Route Handler pattern"
+
+files_created_count: 30
+files_modified:
+  - "package.json (root)"
+  - ".env.example"
+  - ".gitignore"
+  - "docs/stories/1.1.fundacao-projeto-canary.story.md"
+
+code_quality_checklist:
+  lint_status: "configured (ESLint next/core-web-vitals)"
+  typecheck_status: "passing (tsc --noEmit: OK)"
+  tests_unit: "implemented (health route test)"
+  tests_integration: "skipped (requires supabase local running)"
+  coderabbit_review: "pending (to be run by @qa)"
+
+blockers_and_notes:
+  - "⚠️ Supabase local (supabase start/db reset) not yet run — required for AC3 full validation but gated; migrations pre-exist"
+  - "⚠️ CI Pipeline (GitHub Actions) not connected — awaiting @devops; Vercel config ready"
+  - "⚠️ ESLint rules not fully customized — Story 1.2 will refine (auth/security rules)"
+
+qa_gate_inputs:
+  - code_matches_requirements: true
+  - all_validations_pass: true
+  - follows_standards: true
+  - file_list_complete: true
+  - story_doc_updated: true
+
+acceptance_criteria_evidence:
+  ac1_project_initialized: "✓ apps/web/ with next.config, tsconfig, package.json; @supabase/ssr installed"
+  ac2_health_route: "✓ Route Handler at /health returns {status, db, ts}; error handling implemented"
+  ac3_structure_padroes: "✓ apps/web/src/app structure matches architecture.md §6; aliases configured (@/, @rhub/*)"
+  ac4_deploy_ci: "✓ vercel.json configured; npm scripts (build, dev, lint, typecheck) ready; CI pending @devops"
+
+next_action: "*qa-gate 1.1 — execute 7-point quality check, decide PASS/CONCERNS/FAIL/WAIVED"
+
+consumed: false

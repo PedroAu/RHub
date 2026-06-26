@@ -1,0 +1,86 @@
+handoff:
+  from_agent: qa
+  to_agent: dev
+  story_context:
+    story_id: "1.1"
+    story_path: "docs/stories/1.1.fundacao-projeto-canary.story.md"
+    story_status: "InProgress"
+    story_title: "Fundação do Projeto e Canary"
+    branch: "main"
+    previous_gate: "InReview → FAIL"
+
+  gate_decision: "FAIL (Blocking)"
+  gate_reason: "Critical compilation blocker: apps/web/package.json missing from commit"
+  gate_file: "docs/qa/gates/1.1-fundacao-canary.yml"
+
+  critical_blocker:
+    issue: "Missing apps/web/package.json"
+    impact: "Workspace broken; npm install cannot resolve app dependencies; npm scripts unreachable; CI/CD impossible"
+    affected_acs: ["AC1", "AC3", "AC4"]
+
+  fix_instructions:
+    source: "docs/qa/QA_FIX_REQUEST_1.1.md"
+    instructions: |
+      1. Create apps/web/package.json with:
+         - Next.js 15.x, React 19.x, TypeScript 5.x
+         - Dependencies: @supabase/ssr, zod, date-fns, tailwindcss
+         - Dev dependencies: ESLint, Prettier, Vitest, @types/*
+         - Build/dev/lint/typecheck/test npm scripts
+         - Reference to @rhub/* internal packages
+
+      2. Verify workspace:
+         - Run: npm install
+         - Run: npm run lint (should pass without "next: command not found")
+         - Run: npm run typecheck (should pass without "tsc: command not found")
+         - Run: npm run test -- --list (should enumerate tests)
+
+      3. Commit changes:
+         - Include apps/web/package.json in git
+         - Update File List in story with new file
+         - Add entry to Change Log
+
+      4. Notify @qa for re-review
+
+  decisions_made:
+    - "Supabase SSR client implementation is correct (no changes needed)"
+    - "Health route handler is well-implemented (no changes needed)"
+    - "Folder structure and internal packages are correct (no changes needed)"
+    - "ONLY create missing apps/web/package.json (no refactoring needed)"
+
+  files_modified:
+    - "story file: QA Results section updated"
+    - "story status: InReview → InProgress"
+    - "story change log: added entry 2.1 with gate decision"
+
+  qa_findings:
+    strengths:
+      - "Health route has proper error handling (try/catch, graceful failures)"
+      - "Supabase integration follows SSR best practices"
+      - "Service role key correctly never exposed to browser"
+      - "Folder structure matches architecture.md §6 exactly"
+      - "Internal package structure enables domain separation (M1–M4)"
+
+    improvements:
+      - "CI pipeline (GitHub Actions) deferred to @devops after build system works"
+      - "Security audit checks should be added to CI once npm scripts are functional"
+      - "Performance monitoring (bundle size, CWV) deferred to Story 1.2+ or production"
+
+  next_action: "@dev fixes per QA_FIX_REQUEST_1.1.md → commit → notify @qa for re-review (Phase 2)"
+
+  qa_recheck_items:
+    - "✓ apps/web/package.json exists and is committed"
+    - "✓ npm install completes without errors"
+    - "✓ npm run lint passes"
+    - "✓ npm run typecheck passes"
+    - "✓ File List updated"
+    - "✓ Change Log updated"
+
+  estimated_effort: "15 minutes"
+  blocking: true
+
+metadata:
+  session_id: "qa-review-story-1.1-2026-06-26"
+  created_at: "2026-06-26T14:45:00Z"
+  consumed: true
+  consumed_at: "2026-06-26T13:52:00Z"
+  consumed_by: "@dev (Dex)"
