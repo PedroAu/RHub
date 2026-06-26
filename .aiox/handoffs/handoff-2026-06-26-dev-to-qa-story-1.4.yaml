@@ -1,0 +1,60 @@
+---
+handoff:
+  from_agent: dev
+  to_agent: qa
+  timestamp: "2026-06-26T12:30:00Z"
+  session_id: "564a5d42-4c41-45d3-9d7f-300972e6a280"
+
+story_context:
+  story_id: "1.4"
+  title: "Cadastro de Turmas (Entregas)"
+  status: "InReview"
+  epic_id: "1"
+  dependencies: ["1.3 (Ready)"]
+
+acceptance_criteria_coverage:
+  AC1: "✅ PASS — CRUD entrega with oferta FK and RLS"
+  AC2: "✅ PASS — Schema supports future entrega/vendas and custo_direto references"
+  AC3: "✅ PASS — Listing with oferta filter and date range filtering"
+  AC4: "✅ PASS — Date constraint validation client + server (CHECK entrega_datas_coerentes)"
+
+implementation_summary: |
+  Story 1.4 fully implemented. Builds on story 1.3.
+
+  1. **Service (entrega.service.ts)**:
+     - listarEntregas(ofertaId, periodo) with JOIN to oferta
+     - buscarEntrega(id), criarEntrega(input), editarEntrega(id, input)
+     - Zod validation: data_fim >= data_inicio when both present
+     - ModalidadeEnum: presencial|telepresencial|remoto|hibrido
+
+  2. **UI** (Turmas page + components):
+     - FormularioEntrega: oferta select (ativas only), modalidade select, date inputs
+     - ListaEntregas: table with oferta name (join), modalidade badge, dates formatted
+     - Special handling for mentoria (optional dates) with info banner
+     - Date picker validation prevents invalid ranges client-side
+
+files_modified:
+  created:
+    - packages/catalogo/src/entrega.service.ts
+    - apps/web/src/app/(app)/catalogo/turmas/page.tsx
+    - apps/web/src/components/entrega/formulario-entrega.tsx
+    - apps/web/src/components/entrega/lista-entregas.tsx
+  modified:
+    - packages/catalogo/src/index.ts (export entrega service)
+
+quality_notes: |
+  - Zod refine() enforces date constraint: data_fim >= data_inicio
+  - FormularioEntrega shows mentoria-specific guidance (optional dates, Fase 2 sessoes)
+  - date-fns for client-side date formatting (pt-BR locale)
+  - FK to oferta is explicit; ON DELETE RESTRICT ensures referential integrity
+  - RLS via Supabase: is_gestor_interno()
+
+blockers: []
+
+carry_forward:
+  - "Story 1.5 depends on entrega data with dates; ready to proceed"
+  - "Epic 2 (vendas) and Epic 3 (custos) will reference entrega_id"
+
+next_action: "*qa-gate 1.4"
+
+consumed: false

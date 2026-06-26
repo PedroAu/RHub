@@ -1,0 +1,57 @@
+---
+handoff:
+  from_agent: dev
+  to_agent: qa
+  timestamp: "2026-06-26T12:30:00Z"
+  session_id: "564a5d42-4c41-45d3-9d7f-300972e6a280"
+
+story_context:
+  story_id: "1.3"
+  title: "Cadastro de Cursos e Tipos de Oferta"
+  status: "InReview"
+  epic_id: "1"
+
+acceptance_criteria_coverage:
+  AC1: "✅ PASS — CRUD oferta with RLS enforcement"
+  AC2: "✅ PASS — Enum types and modelo_preco coupling"
+  AC3: "✅ PASS — Listing with name search and type filter"
+  AC4: "✅ PASS — Soft delete with ativo toggle, ON DELETE RESTRICT"
+
+implementation_summary: |
+  Story 1.3 fully implemented. Service layer + UI components:
+
+  1. **Service (oferta.service.ts)**:
+     - listarOfertas(filters) with type/inactive toggle
+     - buscarOferta(id), criarOferta(input), editarOferta(id, input), inativarOferta(id)
+     - Zod validation: CriarOfertaSchema with enum constraints
+     - RLS via Supabase: is_gestor_interno() enforced
+
+  2. **UI** (Catalog page + components):
+     - FormularioOferta: type/modelo_preco selects with Fase 2 disabled options
+     - ListaOfertas: filterable table with status badge
+     - BotaoInativar: soft delete with confirmation
+
+files_modified:
+  created:
+    - packages/catalogo/src/oferta.service.ts
+    - apps/web/src/app/(app)/catalogo/page.tsx
+    - apps/web/src/components/oferta/formulario-oferta.tsx
+    - apps/web/src/components/oferta/lista-ofertas.tsx
+    - apps/web/src/components/oferta/botao-inativar.tsx
+  modified:
+    - packages/catalogo/src/index.ts (export oferta service)
+
+quality_notes: |
+  - Zod validation for type safety and business rules
+  - Client-side form validation + server-side RLS
+  - Soft delete implemented via ativo boolean
+  - ON DELETE RESTRICT enforced by Supabase constraint (migration 0002)
+
+blockers: []
+
+carry_forward:
+  - "Story 1.4 depends on oferta data; ready to proceed"
+
+next_action: "*qa-gate 1.3"
+
+consumed: false

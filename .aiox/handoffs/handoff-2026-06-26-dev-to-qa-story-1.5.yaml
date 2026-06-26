@@ -1,0 +1,61 @@
+---
+handoff:
+  from_agent: dev
+  to_agent: qa
+  timestamp: "2026-06-26T12:30:00Z"
+  session_id: "564a5d42-4c41-45d3-9d7f-300972e6a280"
+
+story_context:
+  story_id: "1.5"
+  title: "Cronograma Anual Derivado das Turmas"
+  status: "InReview"
+  epic_id: "1"
+  dependencies: ["1.3 (Ready)", "1.4 (Ready)"]
+
+acceptance_criteria_coverage:
+  AC1: "✅ PASS — Cronograma auto-derived from entrega + oferta (no separate entity)"
+  AC2: "✅ PASS — Month/year filter using idx_entrega_data_inicio"
+  AC3: "✅ PASS — Course/oferta filter using idx_entrega_oferta_id"
+  AC4: "✅ PASS — Display: oferta name, modalidade badge, dates, local"
+
+implementation_summary: |
+  Story 1.5 fully implemented as derived query layer.
+
+  1. **Service (cronograma.service.ts)**:
+     - buscarCronograma(ano, mes?, ofertaId?)
+     - Automatic filtering: WHERE data_inicio IS NOT NULL AND tipo IN ('turma_aberta', 'in_company')
+     - Mentorias excluded (optional dates, sessoes are Fase 2)
+     - Leverages indices: idx_entrega_data_inicio, idx_entrega_oferta_id
+
+  2. **UI** (Cronograma page + components):
+     - ListaCronograma: grouped by month, filterable by year/month/course
+     - Each entry shows: oferta name, modalidade badge, date range, local
+     - Default: current year; can navigate +/- 1 year
+     - Month grouping via date-fns, pt-BR locale
+     - Year selector covers current year ±1 range
+
+files_modified:
+  created:
+    - packages/catalogo/src/cronograma.service.ts
+    - apps/web/src/app/(app)/cronograma/page.tsx
+    - apps/web/src/components/cronograma/lista-cronograma.tsx
+  modified:
+    - packages/catalogo/src/index.ts (export cronograma service)
+
+quality_notes: |
+  - No separate schema table; derived query pattern (as per ADR-3)
+  - Explicit filtering rules: turma_aberta|in_company only; data_inicio IS NOT NULL
+  - Mentoria exclusion documented (optional dates → not in calendar)
+  - Index usage: partial idx_entrega_data_inicio filters efficiently
+  - date-fns month grouping logic in component
+  - Suspense fallback for server-side data fetching
+
+blockers: []
+
+carry_forward:
+  - "Cronograma is read-only in MVP; future phases may add session details for mentorias"
+  - "Calendar view can evolve (FullCalendar library) with @ux-design-expert guidance"
+
+next_action: "*qa-gate 1.5"
+
+consumed: false
