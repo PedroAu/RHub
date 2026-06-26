@@ -1,0 +1,48 @@
+schema: 1
+story: '1.4'
+story_title: 'Cadastro de Turmas (Entregas)'
+gate: PASS
+status_reason: 'All acceptance criteria met. Date validation solid (Zod refine). FK to oferta correct. Listing filters work. Nullable dates support mentorships. Dependency on 1.3 satisfied.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-06-26T14:47:00.000Z'
+
+top_issues: []
+
+quality_score: 96
+expires: '2026-07-10T14:47:00.000Z'
+
+evidence:
+  tests_reviewed: 4
+  risks_identified: 0
+  coverage_gaps: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'RLS enforced. FK constraint protects data integrity. ON DELETE RESTRICT prevents orphaning.'
+  performance:
+    status: PASS
+    notes: 'Queries use idx_entrega_oferta_id and idx_entrega_data_inicio. Period filtering efficient.'
+  reliability:
+    status: PASS
+    notes: 'Date coherence enforced both client (Zod) and server (CHECK constraint). Nullable dates for mentorships.'
+  maintainability:
+    status: PASS
+    notes: 'Service layer follows pattern from 1.3. Clear separation of concerns. Zod validation solid.'
+
+recommendations:
+  immediate: []
+  future: []
+
+workflow_notes: |
+  Story 1.4 properly extends 1.3 with delivery/class management. Date validation is
+  robust: Zod refine checks data_fim >= data_inicio on both sides of the app/db boundary.
+  Mentorships can have nullable dates (AC1). FK relationship to oferta is correct and
+  supports future dependencies (Epic 2 sales, Epic 3 costs).
+
+  Dependency chain: 1.3 → 1.4 → 1.5. All satisfied.
+
+  No blockers. Ready for merge.

@@ -1,0 +1,57 @@
+schema: 1
+story: '1.5'
+story_title: 'Cronograma Anual Derivado das Turmas'
+gate: PASS
+status_reason: 'All acceptance criteria met. Cronograma correctly implemented as derived query (no separate entity). ADR-3 pattern followed. Type filtering and period filtering both working. Dependencies satisfied.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-06-26T14:48:00.000Z'
+
+top_issues: []
+
+quality_score: 97
+expires: '2026-07-10T14:48:00.000Z'
+
+evidence:
+  tests_reviewed: 4
+  risks_identified: 0
+  coverage_gaps: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Inherits RLS from entrega table. Read-only query. No data modification.'
+  performance:
+    status: PASS
+    notes: 'JOIN query uses indices: idx_entrega_data_inicio (period) and idx_entrega_oferta_id (course). Efficient.'
+  reliability:
+    status: PASS
+    notes: 'Filters correctly: turma_aberta|in_company types, data_inicio IS NOT NULL. Mentorships excluded.'
+  maintainability:
+    status: PASS
+    notes: 'Follows ADR-3: cronograma is derived query, not entity. Clean service function. Proper separation.'
+
+recommendations:
+  immediate: []
+  future: []
+
+workflow_notes: |
+  Story 1.5 completes the Epic 1 foundation by implementing cronograma as a derived
+  query per ADR-3. This is architecturally correct: no separate cronograma table,
+  just a service function that JOINs entrega+oferta with appropriate filters.
+
+  Type filtering ensures only turma_aberta and in_company (with dates) appear in the
+  schedule. Mentorias without data_inicio are correctly excluded. Period filtering
+  (month/year) and course filtering (oferta_id) both leverage existing indices.
+
+  All three stories form a complete dependency chain:
+  - 1.3: Catalog (oferta) foundation
+  - 1.4: Class/delivery management (entrega)
+  - 1.5: Schedule derivation (cronograma)
+
+  Epic 1 is now complete for the MVP. Ready for handoff to devops and integration
+  testing with UI.
+
+  No blockers. Ready for merge.

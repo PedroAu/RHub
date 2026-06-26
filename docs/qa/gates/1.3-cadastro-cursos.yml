@@ -1,0 +1,46 @@
+schema: 1
+story: '1.3'
+story_title: 'Cadastro de Cursos e Tipos de Oferta'
+gate: PASS
+status_reason: 'All acceptance criteria met. Service layer properly abstracted. Zod validation complete. RLS enforced. MVP enum types available, Phase 2 disabled.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-06-26T14:45:00.000Z'
+
+top_issues: []
+
+quality_score: 95
+expires: '2026-07-10T14:45:00.000Z'
+
+evidence:
+  tests_reviewed: 5
+  risks_identified: 0
+  coverage_gaps: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'RLS enforced via service layer. Only is_gestor_interno() can access oferta table.'
+  performance:
+    status: PASS
+    notes: 'Listing queries use idx_oferta_tipo index. Single queries per operation.'
+  reliability:
+    status: PASS
+    notes: 'Error handling in service layer. Soft delete preserves historical data.'
+  maintainability:
+    status: PASS
+    notes: 'Clean service layer architecture. Zod schemas validate all inputs. Component separation clean.'
+
+recommendations:
+  immediate: []
+  future: []
+
+workflow_notes: |
+  Story 1.3 implements the catalog foundation with proper service layer abstraction.
+  All CRUD operations are properly typed and validated. Soft delete mechanism preserves
+  data for historical reference (AC4). Enum handling is correct: MVP types (turma_aberta,
+  in_company, mentoria, consultoria) available; Phase 2 types (material, assinatura) disabled.
+
+  No blockers. Ready for merge.
