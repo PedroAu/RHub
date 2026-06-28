@@ -1,0 +1,49 @@
+handoff:
+  version: "1.0"
+  timestamp: "2026-06-28T03:29:47Z"
+  from_agent: "qa"
+  to_agent: "devops"
+  last_command: "review"
+
+  story_context:
+    story_id: "1.3"
+    story_path: "docs/stories/1.3.cadastro-cursos-tipos-oferta.story.md"
+    story_status: "Done"
+    story_title: "Cadastro de Cursos e Tipos de Oferta"
+    current_task: "Preparar quality gate final e fluxo de push apos revalidacao QA"
+    branch: "main"
+    commit: "53d20e1"
+    epic_id: "1"
+
+  gate_decision:
+    verdict: "PASS"
+    quality_score: 96
+    reason: "A remediacao fecha o concern de AC4: a oferta inativada some imediatamente da listagem padrao e permanece visivel como inativa quando o filtro explicito esta ligado."
+    gate_file: "docs/qa/gates/1.3-cadastro-cursos.yml"
+
+  files_modified:
+    - "docs/stories/1.3.cadastro-cursos-tipos-oferta.story.md (QA Results atualizados com a revalidacao PASS)"
+    - "docs/qa/gates/1.3-cadastro-cursos.yml"
+    - ".aiox/handoffs/handoff-2026-06-28-dev-to-qa-story-1.3-ac4-remediation.yaml (marcado como consumed: true)"
+
+  decisions:
+    - "Story 1.3 revalidada com PASS apos fechamento do concern de AC4."
+    - "A lista local agora remove imediatamente a oferta inativada da visao padrao e preserva a linha quando 'Mostrar inativas' esta ligado."
+    - "npm run lint passou."
+    - "npm run typecheck passou."
+    - "npm test passou (7 testes)."
+    - "npm run build passou."
+    - "CodeRabbit CLI foi tentado, mas falhou na autenticacao do ambiente (`authentication_failed`)."
+
+  blockers:
+    - "O worktree ainda contem mudancas nao commitadas de QA e um arquivo gerado `.aiox/project-status.yaml`; o fluxo DevOps precisa decidir o que entra no commit antes do push."
+
+  notes:
+    - "A story permanece com status `Done` e sem gaps abertos em AC1-AC4."
+    - "O gate QA atual cobre os quatro acceptance criteria e registra quality_score 96."
+    - "O arquivo `.aiox/project-status.yaml` aparece modificado no git status, mas e artefato dinamico de sessao."
+    - "Se houver commit/push desta story, revisar se o handoff QA->DevOps tambem deve ser versionado junto dos artefatos de QA."
+
+  next_action: "*pre-push story-1.3"
+
+consumed: false

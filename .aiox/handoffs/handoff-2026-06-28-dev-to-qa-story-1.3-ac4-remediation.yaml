@@ -1,0 +1,48 @@
+handoff:
+  version: "1.0"
+  timestamp: "2026-06-28T02:05:34Z"
+  from_agent: "dev"
+  to_agent: "qa"
+  last_command: "handoff"
+
+  story_context:
+    story_id: "1.3"
+    story_path: "docs/stories/1.3.cadastro-cursos-tipos-oferta.story.md"
+    story_status: "ReadyForQa"
+    story_title: "Cadastro de Cursos e Tipos de Oferta"
+    current_task: "Revalidar remediacao da regressao de AC4 na listagem de ofertas apos inativacao"
+    branch: "main"
+    commit: "53d20e1"
+
+  source_handoff:
+    path: ".aiox/handoffs/handoff-2026-06-28-qa-to-dev-story-1.3.yaml"
+    gate_decision: "CONCERNS"
+    blocker: "Oferta inativada continuava visivel na listagem padrao ate refresh ou nova navegacao."
+
+  remediations_applied:
+    - "A atualizacao local da lista foi extraida para `aplicarInativacaoNaLista()` em `apps/web/src/components/oferta/oferta-filters.ts`."
+    - "Quando `mostrarInativas === false`, a oferta inativada agora e removida imediatamente da lista local."
+    - "Quando `mostrarInativas === true`, a oferta permanece visivel na lista com `ativo=false`."
+    - "`ListaOfertas` passou a usar atualizacao funcional de estado no callback de sucesso da inativacao."
+    - "Cobertura automatizada adicionada para a regra de remocao/preservacao apos inativacao."
+
+  validations:
+    - "npm run lint ✅"
+    - "npm run typecheck ✅"
+    - "npm test ✅ (7 testes passados)"
+
+  files_modified:
+    - "apps/web/src/components/oferta/oferta-filters.ts"
+    - "apps/web/src/components/oferta/lista-ofertas.tsx"
+    - "apps/web/src/components/oferta/lista-ofertas.test.ts"
+    - "docs/stories/1.3.cadastro-cursos-tipos-oferta.story.md"
+
+  qa_focus:
+    - "Confirmar que uma oferta inativada some imediatamente da listagem padrao quando 'Mostrar inativas' esta desligado."
+    - "Confirmar que a mesma oferta permanece visivel como inativa quando 'Mostrar inativas' esta ligado."
+    - "Confirmar que a remediacao nao regrediu a busca server-side, filtro por tipo e toggle de inativas da AC3."
+
+  next_action: "*review"
+  next_command_args: "story 1.3"
+
+consumed: true
