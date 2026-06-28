@@ -1,9 +1,38 @@
+import React from 'react';
 import { listarOfertas, TipoOfertaEnum } from '@rhub/catalogo';
 import { FormularioOferta } from '@/components/oferta/formulario-oferta';
 import { ListaOfertas } from '@/components/oferta/lista-ofertas';
 
-export default async function CatalogoPage() {
-  const ofertas = await listarOfertas();
+type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
+
+function getSingleValue(value: string | string[] | undefined) {
+  return Array.isArray(value) ? value[0] : value;
+}
+
+function getBooleanFlag(value: string | string[] | undefined) {
+  const normalized = getSingleValue(value);
+  return normalized === '1' || normalized === 'true';
+}
+
+function getTipoOferta(value: string | string[] | undefined) {
+  const normalized = getSingleValue(value);
+  return TipoOfertaEnum.safeParse(normalized).success ? normalized : undefined;
+}
+
+export default async function CatalogoPage({
+  searchParams,
+}: {
+  searchParams?: SearchParamsInput;
+}) {
+  const params = (await searchParams) ?? {};
+  const busca = getSingleValue(params.busca)?.trim() ?? '';
+  const tipo = getTipoOferta(params.tipo);
+  const mostrarInativas = getBooleanFlag(params.inativas);
+  const ofertas = await listarOfertas({
+    incluirInativas: mostrarInativas,
+    tipo,
+    busca: busca || undefined,
+  });
 
   return (
     <div className="space-y-8">
@@ -21,7 +50,14 @@ export default async function CatalogoPage() {
         <div className="p-6 border-b border-gray-200">
           <h2 className="text-xl font-semibold text-gray-900">Ofertas Cadastradas</h2>
         </div>
-        <ListaOfertas ofertas={ofertas} />
+        <ListaOfertas
+          ofertas={ofertas}
+          filtrosIniciais={{
+            busca,
+            filtroTipo: tipo ?? '',
+            mostrarInativas,
+          }}
+        />
       </section>
     </div>
   );

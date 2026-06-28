@@ -1,7 +1,9 @@
 'use client';
 
-import { useState } from 'react';
-import { Oferta } from '@rhub/catalogo';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import type { Oferta } from '@rhub/catalogo';
 import { BotaoInativar } from './botao-inativar';
 
 const TIPO_LABELS: Record<string, { label: string; cor: string }> = {
@@ -21,16 +23,74 @@ const MODELO_LABELS: Record<string, string> = {
   recorrente: 'Recorrente',
 };
 
-export function ListaOfertas({ ofertas: ofertasInitial }: { ofertas: Oferta[] }) {
+export function ListaOfertas({
+  ofertas: ofertasInitial,
+  filtrosIniciais,
+}: {
+  ofertas: Oferta[];
+  filtrosIniciais: {
+    busca: string;
+    filtroTipo: string;
+    mostrarInativas: boolean;
+  };
+}) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const [ofertas, setOfertas] = useState(ofertasInitial);
-  const [mostrarInativas, setMostrarInativas] = useState(false);
-  const [filtroTipo, setFiltroTipo] = useState<string>('');
+  const [mostrarInativas, setMostrarInativas] = useState(filtrosIniciais.mostrarInativas);
+  const [filtroTipo, setFiltroTipo] = useState<string>(filtrosIniciais.filtroTipo);
+  const [busca, setBusca] = useState(filtrosIniciais.busca);
+  const [buscaDebounced, setBuscaDebounced] = useState(filtrosIniciais.busca);
+  const firstRenderRef = useRef(true);
 
-  const ofertasFiltradas = ofertas.filter(
-    (o) =>
-      (mostrarInativas || o.ativo) &&
-      (filtroTipo === '' || o.tipo === filtroTipo)
-  );
+  useEffect(() => {
+    const timeout = window.setTimeout(() => {
+      setBuscaDebounced(busca);
+    }, 300);
+
+    return () => window.clearTimeout(timeout);
+  }, [busca]);
+
+  useEffect(() => {
+    setOfertas(ofertasInitial);
+  }, [ofertasInitial]);
+
+  useEffect(() => {
+    setBusca(filtrosIniciais.busca);
+    setBuscaDebounced(filtrosIniciais.busca);
+    setFiltroTipo(filtrosIniciais.filtroTipo);
+    setMostrarInativas(filtrosIniciais.mostrarInativas);
+  }, [filtrosIniciais]);
+
+  useEffect(() => {
+    if (firstRenderRef.current) {
+      firstRenderRef.current = false;
+      return;
+    }
+
+    const params = new URLSearchParams(searchParams.toString());
+
+    if (buscaDebounced.trim()) {
+      params.set('busca', buscaDebounced.trim());
+    } else {
+      params.delete('busca');
+    }
+
+    if (filtroTipo) {
+      params.set('tipo', filtroTipo);
+    } else {
+      params.delete('tipo');
+    }
+
+    if (mostrarInativas) {
+      params.set('inativas', '1');
+    } else {
+      params.delete('inativas');
+    }
+
+    const query = params.toString();
+    router.replace(query ? `/catalogo?${query}` : '/catalogo', { scroll: false });
+  }, [buscaDebounced, filtroTipo, mostrarInativas, router, searchParams]);
 
   const handleInativar = (id: string) => {
     setOfertas(ofertas.map((o) => (o.id === id ? { ...o, ativo: false } : o)));
@@ -39,6 +99,14 @@ export function ListaOfertas({ ofertas: ofertasInitial }: { ofertas: Oferta[] })
   return (
     <div className="p-6">
       <div className="mb-6 flex items-center gap-4">
+        <input
+          type="search"
+          value={busca}
+          onChange={(e) => setBusca(e.target.value)}
+          placeholder="Buscar por nome"
+          className="min-w-64 px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900"
+        />
+
         <label className="flex items-center gap-2">
           <input
             type="checkbox"
@@ -63,7 +131,7 @@ export function ListaOfertas({ ofertas: ofertasInitial }: { ofertas: Oferta[] })
         </select>
       </div>
 
-      {ofertasFiltradas.length === 0 ? (
+      {ofertas.length === 0 ? (
         <div className="text-center py-12">
           <p className="text-gray-500">Nenhuma oferta encontrada</p>
         </div>
@@ -90,7 +158,7 @@ export function ListaOfertas({ ofertas: ofertasInitial }: { ofertas: Oferta[] })
               </tr>
             </thead>
             <tbody>
-              {ofertasFiltradas.map((oferta) => {
+              {ofertas.map((oferta) => {
                 const tipoInfo = TIPO_LABELS[oferta.tipo] || { label: oferta.tipo, cor: 'bg-gray-100 text-gray-800' };
                 return (
                   <tr key={oferta.id} className="border-b border-gray-100 hover:bg-gray-50">
@@ -109,9 +177,20 @@ export function ListaOfertas({ ofertas: ofertasInitial }: { ofertas: Oferta[] })
                       </span>
                     </td>
                     <td className="py-3 px-4 text-right">
-                      {oferta.ativo && (
-                        <BotaoInativar ofertaId={oferta.id} onSuccess={() => handleInativar(oferta.id)} />
-                      )}
+                      <div className="flex items-center justify-end gap-3">
+                        <Link
+                          href={`/catalogo/ofertas/${oferta.id}`}
+                          className="text-sm font-medium text-blue-700 hover:text-blue-900"
+                        >
+                          Editar
+                        </Link>
+                        {oferta.ativo && (
+                          <BotaoInativar
+                            ofertaId={oferta.id}
+                            onSuccess={() => handleInativar(oferta.id)}
+                          />
+                        )}
+                      </div>
                     </td>
                   </tr>
                 );

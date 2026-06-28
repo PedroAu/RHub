@@ -2,17 +2,17 @@ schema: 1
 story: '1.4'
 story_title: 'Cadastro de Turmas (Entregas)'
 gate: PASS
-status_reason: 'All acceptance criteria met. Date validation solid (Zod refine). FK to oferta correct. Listing filters work. Nullable dates support mentorships. Dependency on 1.3 satisfied.'
+status_reason: 'Os concerns anteriores foram resolvidos: ano isolado agora gera recorte anual valido e a listagem por oferta/periodo volta a atender AC3.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2026-06-26T14:47:00.000Z'
+updated: '2026-06-28T00:44:54Z'
 
 top_issues: []
 
-quality_score: 96
-expires: '2026-07-10T14:47:00.000Z'
+quality_score: 95
+expires: '2026-07-12T00:44:54Z'
 
 evidence:
-  tests_reviewed: 4
+  tests_reviewed: 6
   risks_identified: 0
   coverage_gaps: 0
   trace:
@@ -22,27 +22,24 @@ evidence:
 nfr_validation:
   security:
     status: PASS
-    notes: 'RLS enforced. FK constraint protects data integrity. ON DELETE RESTRICT prevents orphaning.'
+    notes: 'Nao ha regressao visivel de autenticacao, RLS ou integridade referencial nas mudancas revisadas.'
   performance:
     status: PASS
-    notes: 'Queries use idx_entrega_oferta_id and idx_entrega_data_inicio. Period filtering efficient.'
+    notes: 'O recorte anual/mensal continua coerente com idx_entrega_data_inicio e o filtro por oferta segue compatível com idx_entrega_oferta_id.'
   reliability:
     status: PASS
-    notes: 'Date coherence enforced both client (Zod) and server (CHECK constraint). Nullable dates for mentorships.'
+    notes: 'A UI e o backend agora concordam sobre ano isolado como filtro valido, eliminando o falso negativo anterior.'
   maintainability:
     status: PASS
-    notes: 'Service layer follows pattern from 1.3. Clear separation of concerns. Zod validation solid.'
+    notes: 'A cobertura adicionada em `catalogo-query.test.tsx` protege o wiring de filtros que originou o concern anterior.'
 
 recommendations:
   immediate: []
   future: []
 
 workflow_notes: |
-  Story 1.4 properly extends 1.3 with delivery/class management. Date validation is
-  robust: Zod refine checks data_fim >= data_inicio on both sides of the app/db boundary.
-  Mentorships can have nullable dates (AC1). FK relationship to oferta is correct and
-  supports future dependencies (Epic 2 sales, Epic 3 costs).
+  Revalidacao manual executada apos remediacao dev de 2026-06-27.
+  Checks locais aprovados: npm run lint, npm run typecheck, npm test.
 
-  Dependency chain: 1.3 → 1.4 → 1.5. All satisfied.
-
-  No blockers. Ready for merge.
+  CodeRabbit nao conseguiu executar review automatizado neste ambiente por falta de
+  autenticacao/conectividade, entao o parecer foi emitido por inspeccao manual.

@@ -1,46 +1,62 @@
 schema: 1
 story: '1.3'
 story_title: 'Cadastro de Cursos e Tipos de Oferta'
-gate: PASS
-status_reason: 'All acceptance criteria met. Service layer properly abstracted. Zod validation complete. RLS enforced. MVP enum types available, Phase 2 disabled.'
+gate: CONCERNS
+status_reason: 'A remediacao fechou AC3 com filtros server-side, mas abriu uma regressao em AC4: a oferta inativada continua visivel na listagem padrao ate refresh ou nova navegacao.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2026-06-26T14:45:00.000Z'
+updated: '2026-06-28T00:44:54Z'
 
-top_issues: []
+top_issues:
+  - severity: medium
+    category: functional
+    title: 'Oferta inativada continua visivel na listagem padrao'
+    description: 'Depois da inativacao, a UI apenas troca `ativo` para `false` no estado local e continua renderizando a linha mesmo com "Mostrar inativas" desligado, contrariando o comportamento padrao de AC4.'
+    refs:
+      - 'apps/web/src/components/oferta/lista-ofertas.tsx'
+      - 'apps/web/src/components/oferta/botao-inativar.tsx'
+      - 'apps/web/src/app/(app)/catalogo/actions.ts'
+      - 'packages/catalogo/src/oferta.service.ts'
+    suggested_owner: dev
 
-quality_score: 95
-expires: '2026-07-10T14:45:00.000Z'
+quality_score: 88
+expires: '2026-07-12T00:44:54Z'
 
 evidence:
-  tests_reviewed: 5
-  risks_identified: 0
-  coverage_gaps: 0
+  tests_reviewed: 6
+  risks_identified: 1
+  coverage_gaps: 1
   trace:
-    ac_covered: [1, 2, 3, 4]
-    ac_gaps: []
+    ac_covered: [1, 2, 3]
+    ac_gaps: [4]
 
 nfr_validation:
   security:
     status: PASS
-    notes: 'RLS enforced via service layer. Only is_gestor_interno() can access oferta table.'
+    notes: 'Nao ha regressao visivel de autenticacao ou RLS nas mudancas revisadas.'
   performance:
     status: PASS
-    notes: 'Listing queries use idx_oferta_tipo index. Single queries per operation.'
+    notes: 'Busca por nome e filtro por tipo agora acontecem na query server-side, alinhando a listagem ao desenho esperado.'
   reliability:
-    status: PASS
-    notes: 'Error handling in service layer. Soft delete preserves historical data.'
+    status: CONCERNS
+    notes: 'A inativacao persiste corretamente no backend, mas a listagem default fica visualmente inconsistente ate nova renderizacao do servidor.'
   maintainability:
-    status: PASS
-    notes: 'Clean service layer architecture. Zod schemas validate all inputs. Component separation clean.'
+    status: CONCERNS
+    notes: 'Falta um teste de interacao que proteja o fluxo de inativacao apos a migracao para filtros server-side.'
 
 recommendations:
-  immediate: []
-  future: []
+  immediate:
+    - action: 'Remover a oferta inativada da lista local quando "Mostrar inativas" estiver desligado, ou disparar `router.refresh()` apos a server action'
+      refs:
+        - 'apps/web/src/components/oferta/lista-ofertas.tsx'
+        - 'apps/web/src/components/oferta/botao-inativar.tsx'
+  future:
+    - action: 'Adicionar cobertura de UI para confirmar que ofertas inativas somem imediatamente da visao padrao'
+      refs:
+        - 'apps/web/src/components/oferta/lista-ofertas.test.ts'
 
 workflow_notes: |
-  Story 1.3 implements the catalog foundation with proper service layer abstraction.
-  All CRUD operations are properly typed and validated. Soft delete mechanism preserves
-  data for historical reference (AC4). Enum handling is correct: MVP types (turma_aberta,
-  in_company, mentoria, consultoria) available; Phase 2 types (material, assinatura) disabled.
+  Revalidacao manual executada apos remediacao dev de 2026-06-27.
+  Checks locais aprovados: npm run lint, npm run typecheck, npm test.
 
-  No blockers. Ready for merge.
+  CodeRabbit nao conseguiu executar review automatizado neste ambiente por falta de
+  autenticacao/conectividade, entao o parecer foi emitido por inspeccao manual.

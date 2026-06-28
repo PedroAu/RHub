@@ -1,8 +1,6 @@
-'use client';
-
-import { EntregaComOferta } from '@rhub/catalogo';
+import Link from 'next/link';
+import type { EntregaComOferta } from '@rhub/catalogo';
 import { formatDate } from 'date-fns';
-import { ptBR } from 'date-fns/locale';
 
 const MODALIDADE_LABELS: Record<string, { label: string; cor: string }> = {
   presencial: { label: 'Presencial', cor: 'bg-blue-100 text-blue-800' },
@@ -44,6 +42,9 @@ export function ListaEntregas({ entregas }: { entregas: EntregaComOferta[] }) {
                 <th className="text-left py-3 px-4 font-semibold text-gray-900 text-sm">
                   Local
                 </th>
+                <th className="text-right py-3 px-4 font-semibold text-gray-900 text-sm">
+                  Ações
+                </th>
               </tr>
             </thead>
             <tbody>
@@ -70,8 +71,7 @@ export function ListaEntregas({ entregas }: { entregas: EntregaComOferta[] }) {
                       {entrega.data_inicio
                         ? formatDate(
                             new Date(entrega.data_inicio),
-                            'dd/MM/yyyy',
-                            { locale: ptBR }
+                            'dd/MM/yyyy'
                           )
                         : '-'}
                     </td>
@@ -79,13 +79,20 @@ export function ListaEntregas({ entregas }: { entregas: EntregaComOferta[] }) {
                       {entrega.data_fim
                         ? formatDate(
                             new Date(entrega.data_fim),
-                            'dd/MM/yyyy',
-                            { locale: ptBR }
+                            'dd/MM/yyyy'
                           )
                         : '-'}
                     </td>
                     <td className="py-3 px-4 text-sm text-gray-600">
                       {entrega.local || '-'}
+                    </td>
+                    <td className="py-3 px-4 text-right">
+                      <Link
+                        href={`/catalogo/turmas/${entrega.id}`}
+                        className="text-sm font-medium text-blue-700 hover:text-blue-900"
+                      >
+                        Editar
+                      </Link>
                     </td>
                   </tr>
                 );

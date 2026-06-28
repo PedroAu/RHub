@@ -1,0 +1,48 @@
+handoff:
+  version: "1.0"
+  timestamp: "2026-06-28T00:51:56Z"
+  from_agent: "qa"
+  to_agent: "dev"
+  last_command: "review"
+
+  story_context:
+    story_id: "1.3"
+    story_path: "docs/stories/1.3.cadastro-cursos-tipos-oferta.story.md"
+    story_status: "ChangesRequired"
+    story_title: "Cadastro de Cursos e Tipos de Oferta"
+    current_task: "Corrigir regressao de inativacao detectada na re-review QA"
+    branch: "main"
+
+  gate_decision: "CONCERNS"
+  gate_reason: "A remediacao fechou AC3, mas abriu regressao em AC4: oferta inativada continua visivel na listagem padrao ate refresh ou nova navegacao."
+  gate_file: "docs/qa/gates/1.3-cadastro-cursos.yml"
+
+  decisions:
+    - "npm run lint passou."
+    - "npm run typecheck passou."
+    - "npm test passou (6 testes)."
+    - "AC3 agora esta coberto por query server-side com wiring validado."
+    - "Aprovacao final da story 1.3 segue bloqueada por regressao funcional de UX/comportamento em AC4."
+    - "CodeRabbit nao conseguiu executar review automatizado por falta de autenticacao/conectividade no ambiente."
+
+  blockers:
+    - "Ao inativar uma oferta com 'Mostrar inativas' desligado, a linha continua visivel na listagem ate refresh/nova navegacao."
+
+  fix_instructions:
+    instructions: |
+      1. Ajustar o fluxo de sucesso da inativacao em `apps/web/src/components/oferta/lista-ofertas.tsx`
+         para que ofertas inativas sumam imediatamente da listagem padrao.
+      2. Opcao aceitavel: remover localmente a oferta da lista quando `mostrarInativas === false`.
+      3. Opcao aceitavel: disparar `router.refresh()` apos a server action e garantir que o estado visual reflita apenas ofertas ativas.
+      4. Adicionar cobertura automatizada para o comportamento de inativacao na listagem.
+      5. Rodar `npm run lint`, `npm run typecheck` e `npm test`.
+      6. Fazer handoff de volta para @qa para nova re-review da 1.3.
+
+  files_modified:
+    - "docs/stories/1.3.cadastro-cursos-tipos-oferta.story.md"
+    - "docs/qa/gates/1.3-cadastro-cursos.yml"
+
+  next_action: "*apply-qa-fixes"
+  next_command_args: "story 1.3"
+
+consumed: false

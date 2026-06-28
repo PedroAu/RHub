@@ -1,7 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { criarOferta, CriarOfertaInput, TipoOfertaEnum, ModeloPrecaEnum } from '@rhub/catalogo';
+import type { Oferta } from '@rhub/catalogo';
+import {
+  criarOfertaAction,
+  editarOfertaAction,
+} from '@/app/(app)/catalogo/actions';
 
 const TIPO_OPCOES = [
   { value: 'turma_aberta', label: 'Turma Aberta' },
@@ -20,14 +24,15 @@ const MODELO_OPCOES = [
   { value: 'recorrente', label: 'Recorrente' },
 ];
 
-export function FormularioOferta() {
-  const [nome, setNome] = useState('');
-  const [tipo, setTipo] = useState('turma_aberta');
-  const [modeloPreco, setModeloPreco] = useState('por_vaga');
-  const [descricao, setDescricao] = useState('');
+export function FormularioOferta({ oferta }: { oferta?: Oferta }) {
+  const [nome, setNome] = useState(oferta?.nome || '');
+  const [tipo, setTipo] = useState(oferta?.tipo || 'turma_aberta');
+  const [modeloPreco, setModeloPreco] = useState(oferta?.modelo_preco || 'por_vaga');
+  const [descricao, setDescricao] = useState(oferta?.descricao || '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sucesso, setSucesso] = useState(false);
+  const isEditing = Boolean(oferta);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -36,24 +41,35 @@ export function FormularioOferta() {
     setLoading(true);
 
     try {
-      await criarOferta({
+      const payload = {
         nome,
         tipo: tipo as any,
         modelo_preco: modeloPreco as any,
         descricao: descricao || null,
-      });
+      };
+
+      if (oferta) {
+        await editarOfertaAction(oferta.id, payload);
+      } else {
+        await criarOfertaAction(payload);
+      }
 
       setSucesso(true);
-      setNome('');
-      setTipo('turma_aberta');
-      setModeloPreco('por_vaga');
-      setDescricao('');
 
       setTimeout(() => {
+        if (oferta) {
+          window.location.assign('/catalogo');
+          return;
+        }
+
+        setNome('');
+        setTipo('turma_aberta');
+        setModeloPreco('por_vaga');
+        setDescricao('');
         window.location.reload();
       }, 1000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao criar oferta');
+      setError(err instanceof Error ? err.message : `Erro ao ${isEditing ? 'atualizar' : 'criar'} oferta`);
     } finally {
       setLoading(false);
     }
@@ -131,7 +147,9 @@ export function FormularioOferta() {
 
       {sucesso && (
         <div className="rounded-md bg-green-50 p-3">
-          <p className="text-sm text-green-800">✓ Oferta criada com sucesso!</p>
+          <p className="text-sm text-green-800">
+            ✓ Oferta {isEditing ? 'atualizada' : 'criada'} com sucesso!
+          </p>
         </div>
       )}
 
@@ -140,7 +158,7 @@ export function FormularioOferta() {
         disabled={loading}
         className="w-full bg-blue-600 text-white py-2 px-4 rounded-md font-medium hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
       >
-        {loading ? 'Criando...' : 'Criar Oferta'}
+        {loading ? (isEditing ? 'Salvando...' : 'Criando...') : isEditing ? 'Salvar Alterações' : 'Criar Oferta'}
       </button>
     </form>
   );

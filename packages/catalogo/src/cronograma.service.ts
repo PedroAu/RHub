@@ -1,5 +1,37 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
+import { z } from 'zod';
+
+export const BuscarCronogramaSchema = z.object({
+  ano: z.number().int().min(2000).max(2100),
+  mes: z.number().int().min(1).max(12).optional(),
+  ofertaId: z.string().uuid().optional(),
+});
+
+export function normalizarBuscaCronograma(
+  filtros: {
+    ano?: number;
+    mes?: number;
+    ofertaId?: string;
+  } = {}
+) {
+  const anoPadrao = new Date().getFullYear();
+  const ano = BuscarCronogramaSchema.shape.ano.safeParse(filtros.ano).success
+    ? filtros.ano
+    : anoPadrao;
+  const mes = BuscarCronogramaSchema.shape.mes.safeParse(filtros.mes).success
+    ? filtros.mes
+    : undefined;
+  const ofertaId = BuscarCronogramaSchema.shape.ofertaId.safeParse(filtros.ofertaId).success
+    ? filtros.ofertaId
+    : undefined;
+
+  return BuscarCronogramaSchema.parse({
+    ano,
+    mes,
+    ofertaId,
+  });
+}
 
 export interface CronogramaEntrada {
   id: string;
@@ -36,10 +68,11 @@ export async function buscarCronograma({
   mes,
   ofertaId,
 }: {
-  ano: number;
+  ano?: number;
   mes?: number;
   ofertaId?: string;
-} = { ano: new Date().getFullYear() }): Promise<CronogramaEntrada[]> {
+} = {}): Promise<CronogramaEntrada[]> {
+  const filtros = normalizarBuscaCronograma({ ano, mes, ofertaId });
   const supabase = await getSupabaseClient();
 
   let query = supabase
@@ -52,25 +85,25 @@ export async function buscarCronograma({
       data_inicio,
       data_fim,
       local,
-      oferta:oferta_id(nome)
+      oferta:oferta_id!inner(nome, tipo)
     `
     )
     .not('data_inicio', 'is', null)
-    .in('oferta(tipo)', ['turma_aberta', 'in_company']);
+    .in('oferta.tipo', ['turma_aberta', 'in_company']);
 
-  if (ofertaId) {
-    query = query.eq('oferta_id', ofertaId);
+  if (filtros.ofertaId) {
+    query = query.eq('oferta_id', filtros.ofertaId);
   }
 
-  if (mes) {
-    const dataInicio = new Date(ano, mes - 1, 1).toISOString().split('T')[0];
-    const dataFim = new Date(ano, mes, 0).toISOString().split('T')[0];
+  if (filtros.mes) {
+    const dataInicio = new Date(filtros.ano, filtros.mes - 1, 1).toISOString().split('T')[0];
+    const dataFim = new Date(filtros.ano, filtros.mes, 0).toISOString().split('T')[0];
     query = query
       .gte('data_inicio', dataInicio)
       .lte('data_inicio', dataFim);
   } else {
-    const dataInicio = new Date(ano, 0, 1).toISOString().split('T')[0];
-    const dataFim = new Date(ano, 11, 31).toISOString().split('T')[0];
+    const dataInicio = new Date(filtros.ano, 0, 1).toISOString().split('T')[0];
+    const dataFim = new Date(filtros.ano, 11, 31).toISOString().split('T')[0];
     query = query
       .gte('data_inicio', dataInicio)
       .lte('data_inicio', dataFim);

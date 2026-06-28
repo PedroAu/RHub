@@ -9,11 +9,11 @@
     "packages/*"
   ],
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "lint": "next lint",
-    "typecheck": "tsc --noEmit",
-    "test": "vitest",
+    "dev": "npm run dev --workspace @rhub/web",
+    "build": "npm run build --workspace @rhub/web",
+    "lint": "npm run lint --workspace @rhub/web",
+    "typecheck": "npm run typecheck --workspace @rhub/web",
+    "test": "npm test --workspace @rhub/web",
     "format": "prettier --write '**/*.{ts,tsx,js,jsx,json,md}'"
   },
   "devDependencies": {

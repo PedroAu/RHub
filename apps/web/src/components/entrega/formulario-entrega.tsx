@@ -1,7 +1,11 @@
 'use client';
 
 import { useState } from 'react';
-import { criarEntrega, Oferta, ModalidadeEnum } from '@rhub/catalogo';
+import type { EntregaComOferta, Oferta } from '@rhub/catalogo';
+import {
+  criarEntregaAction,
+  editarEntregaAction,
+} from '@/app/(app)/catalogo/turmas/actions';
 
 const MODALIDADE_OPCOES = [
   { value: 'presencial', label: 'Presencial' },
@@ -10,15 +14,22 @@ const MODALIDADE_OPCOES = [
   { value: 'hibrido', label: 'Híbrido' },
 ];
 
-export function FormularioEntrega({ ofertas }: { ofertas: Oferta[] }) {
-  const [ofertaId, setOfertaId] = useState(ofertas[0]?.id || '');
-  const [modalidade, setModalidade] = useState('presencial');
-  const [dataInicio, setDataInicio] = useState('');
-  const [dataFim, setDataFim] = useState('');
-  const [local, setLocal] = useState('');
+export function FormularioEntrega({
+  ofertas,
+  entrega,
+}: {
+  ofertas: Oferta[];
+  entrega?: EntregaComOferta;
+}) {
+  const [ofertaId, setOfertaId] = useState(entrega?.oferta_id || ofertas[0]?.id || '');
+  const [modalidade, setModalidade] = useState(entrega?.modalidade || 'presencial');
+  const [dataInicio, setDataInicio] = useState(entrega?.data_inicio || '');
+  const [dataFim, setDataFim] = useState(entrega?.data_fim || '');
+  const [local, setLocal] = useState(entrega?.local || '');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [sucesso, setSucesso] = useState(false);
+  const isEditing = Boolean(entrega);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -33,25 +44,35 @@ export function FormularioEntrega({ ofertas }: { ofertas: Oferta[] }) {
     setLoading(true);
 
     try {
-      await criarEntrega({
+      const payload = {
         oferta_id: ofertaId,
         modalidade: modalidade as any,
         data_inicio: dataInicio || null,
         data_fim: dataFim || null,
         local: local || null,
-      });
+      };
+
+      if (entrega) {
+        await editarEntregaAction(entrega.id, payload);
+      } else {
+        await criarEntregaAction(payload);
+      }
 
       setSucesso(true);
-      setDataInicio('');
-      setDataFim('');
-      setLocal('');
-      setModalidade('presencial');
-
       setTimeout(() => {
+        if (entrega) {
+          window.location.assign('/catalogo/turmas');
+          return;
+        }
+
+        setDataInicio('');
+        setDataFim('');
+        setLocal('');
+        setModalidade('presencial');
         window.location.reload();
       }, 1000);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Erro ao criar turma');
+      setError(err instanceof Error ? err.message : `Erro ao ${isEditing ? 'atualizar' : 'criar'} turma`);
     } finally {
       setLoading(false);
     }
@@ -72,11 +93,13 @@ export function FormularioEntrega({ ofertas }: { ofertas: Oferta[] }) {
           required
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
         >
-          {ofertas.filter((o) => o.ativo).map((oferta) => (
+          {ofertas
+            .filter((oferta) => oferta.ativo || oferta.id === ofertaId)
+            .map((oferta) => (
             <option key={oferta.id} value={oferta.id}>
               {oferta.nome}
             </option>
-          ))}
+            ))}
         </select>
       </div>
 
@@ -151,7 +174,9 @@ export function FormularioEntrega({ ofertas }: { ofertas: Oferta[] }) {
 
       {sucesso && (
         <div className="rounded-md bg-green-50 p-3">
-          <p className="text-sm text-green-800">✓ Turma criada com sucesso!</p>
+          <p className="text-sm text-green-800">
+            ✓ Turma {isEditing ? 'atualizada' : 'criada'} com sucesso!
+          </p>
         </div>
       )}
 
@@ -160,7 +185,7 @@ export function FormularioEntrega({ ofertas }: { ofertas: Oferta[] }) {
         disabled={loading}
         className="w-full bg-blue-600 text-white py-2 px-4 rounded-md font-medium hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
       >
-        {loading ? 'Criando...' : 'Criar Turma'}
+        {loading ? (isEditing ? 'Salvando...' : 'Criando...') : isEditing ? 'Salvar Alterações' : 'Criar Turma'}
       </button>
     </form>
   );

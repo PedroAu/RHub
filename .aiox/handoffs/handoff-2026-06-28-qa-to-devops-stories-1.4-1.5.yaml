@@ -1,0 +1,49 @@
+handoff:
+  version: "1.0"
+  timestamp: "2026-06-28T00:51:56Z"
+  from_agent: "qa"
+  to_agent: "devops"
+  last_command: "review"
+
+  story_context:
+    stories: ["1.4", "1.5"]
+    story_titles:
+      - "Cadastro de Turmas (Entregas)"
+      - "Cronograma Anual Derivado das Turmas"
+    story_statuses: ["Done", "Done"]
+    branch: "main"
+    epic_id: "1"
+
+  gate_decisions:
+    - story: "1.4"
+      verdict: "PASS"
+      quality_score: 95
+      gate_file: "docs/qa/gates/1.4-cadastro-turmas.yml"
+    - story: "1.5"
+      verdict: "PASS"
+      quality_score: 95
+      gate_file: "docs/qa/gates/1.5-cronograma-anual.yml"
+
+  files_modified:
+    - "docs/stories/1.4.cadastro-turmas.story.md (QA Results atualizados)"
+    - "docs/stories/1.5.cronograma-anual.story.md (QA Results atualizados)"
+    - "docs/qa/gates/1.4-cadastro-turmas.yml"
+    - "docs/qa/gates/1.5-cronograma-anual.yml"
+
+  decisions:
+    - "Story 1.4: PASS — filtro anual com ano isolado foi corrigido e coberto."
+    - "Story 1.5: PASS — sanitizacao de searchParams e navegacao para edicao foram revalidadas."
+    - "npm run lint passou."
+    - "npm run typecheck passou."
+    - "npm test passou (6 testes)."
+    - "CodeRabbit nao conseguiu executar review automatizado por falta de autenticacao/conectividade no ambiente."
+
+  blockers: []
+
+  notes:
+    - "Stories 1.4 e 1.5 estao liberadas pela QA para a etapa de commit/push."
+    - "Story 1.3 nao faz parte deste handoff; permanece em CONCERNS aguardando novo fix do @dev."
+
+  next_action: "*push stories-1.4-1.5"
+
+consumed: false

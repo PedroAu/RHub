@@ -1,0 +1,52 @@
+handoff:
+  version: "1.0"
+  timestamp: "2026-06-27T23:45:00Z"
+  from_agent: "dev"
+  to_agent: "qa"
+  last_command: "handoff"
+
+  story_context:
+    story_id: "1.3-1.5"
+    story_path: "docs/stories/1.3.cadastro-cursos-tipos-oferta.story.md, docs/stories/1.4.cadastro-turmas.story.md, docs/stories/1.5.cronograma-anual.story.md"
+    story_status: "ReadyForQa"
+    current_task: "Revisar remediacoes aplicadas aos concerns QA das stories 1.3, 1.4 e 1.5"
+    branch: "main"
+
+  source_handoff:
+    path: ".aiox/handoffs/handoff-2026-06-27-qa-to-dev-stories-1.3-1.5-concerns.yaml"
+    gate_decision: "CONCERNS"
+
+  remediations_applied:
+    - "Story 1.3: busca por nome e filtro por tipo movidos para query server-side via listarOfertas({ busca, tipo, incluirInativas })"
+    - "Story 1.3: filtros de catalogo sincronizados na URL para reconsulta server-side com debounce"
+    - "Story 1.4: filtro anual de turmas corrigido para aceitar ano sem mes"
+    - "Story 1.5: filtros invalidos do cronograma saneados antes da consulta com fallback seguro"
+    - "Cobertura automatizada adicionada para os tres fluxos QA em apps/web/src/app/(app)/catalogo/catalogo-query.test.tsx"
+
+  validations:
+    - "npm run lint ✅"
+    - "npm run typecheck ✅"
+    - "npm test ✅ (6 testes passados)"
+
+  files_modified:
+    - "packages/catalogo/src/oferta.service.ts"
+    - "packages/catalogo/src/entrega.service.ts"
+    - "packages/catalogo/src/cronograma.service.ts"
+    - "apps/web/src/app/(app)/catalogo/page.tsx"
+    - "apps/web/src/app/(app)/catalogo/turmas/page.tsx"
+    - "apps/web/src/app/(app)/cronograma/page.tsx"
+    - "apps/web/src/components/oferta/lista-ofertas.tsx"
+    - "apps/web/src/app/(app)/catalogo/catalogo-query.test.tsx"
+    - "docs/stories/1.3.cadastro-cursos-tipos-oferta.story.md"
+    - "docs/stories/1.4.cadastro-turmas.story.md"
+    - "docs/stories/1.5.cronograma-anual.story.md"
+
+  qa_focus:
+    - "Validar que AC3 da story 1.3 agora ocorre no nivel de consulta, nao apenas em filtro client-side"
+    - "Validar que AC3 da story 1.4 cobre filtro por oferta e ano isolado"
+    - "Validar que a story 1.5 nao quebra com searchParams invalidos e preserva filtros validos"
+
+  next_action: "*review"
+  next_command_args: "stories 1.3-1.5"
+
+consumed: true

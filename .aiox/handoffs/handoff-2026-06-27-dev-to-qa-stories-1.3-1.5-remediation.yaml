@@ -1,0 +1,88 @@
+---
+handoff:
+  from_agent: dev
+  to_agent: qa
+  timestamp: "2026-06-27T22:15:00Z"
+  session_id: "codex-cli-2026-06-27-remediation"
+
+story_context:
+  story_id: "1.3-1.5"
+  title: "Remediacao documental e funcional do catalogo/turmas/cronograma"
+  status: "InReview"
+  epic_id: "1"
+  dependencies:
+    - "1.3 — Cadastro de Cursos e Tipos de Oferta"
+    - "1.4 — Cadastro de Turmas (Entregas)"
+    - "1.5 — Cronograma Anual Derivado das Turmas"
+
+acceptance_criteria_coverage:
+  "1.3/AC3": "✅ PASS — busca por nome com debounce, filtro por tipo e visibilidade de inativas"
+  "1.3/AC1": "✅ PASS — fluxo de edicao exposto via /catalogo/ofertas/[id]"
+  "1.4/AC3": "✅ PASS — filtros por oferta e periodo aplicados server-side em /catalogo/turmas"
+  "1.4/AC4": "✅ PASS — validacao de datas mantida no formulario com teste automatizado"
+  "1.5/AC2": "✅ PASS — filtros por ano/mes/oferta executados via searchParams + buscarCronograma()"
+  "1.5/AC4": "✅ PASS — item do cronograma linka para /catalogo/turmas/{id} e trata data final nula"
+
+implementation_summary: |
+  Remediacao aplicada sobre os gaps apontados no handoff devops->dev de 2026-06-27.
+
+  1. **Catalogo (Story 1.3)**:
+     - listagem agora carrega ofertas inativas quando necessario
+     - busca por nome com debounce implementada em ListaOfertas
+     - rota de edicao `/catalogo/ofertas/[id]` adicionada com `editarOfertaAction`
+
+  2. **Turmas (Story 1.4)**:
+     - filtros por oferta/ano/mes adicionados em `/catalogo/turmas`
+     - rota de edicao `/catalogo/turmas/[id]` adicionada com `editarEntregaAction`
+     - formulario reutilizado para criacao e edicao
+
+  3. **Cronograma (Story 1.5)**:
+     - pagina agora filtra server-side por `searchParams`
+     - `buscarCronograma()` recebeu validacao de input e join/filter explicitos
+     - cards do cronograma agora navegam para a edicao da turma
+
+files_modified:
+  created:
+    - .aiox/handoffs/handoff-2026-06-27-dev-to-qa-stories-1.3-1.5-remediation.yaml
+    - apps/web/src/app/(app)/catalogo/ofertas/[id]/page.tsx
+    - apps/web/src/app/(app)/catalogo/turmas/[id]/page.tsx
+    - apps/web/src/components/oferta/oferta-filters.ts
+    - apps/web/src/components/oferta/lista-ofertas.test.ts
+    - apps/web/src/components/entrega/formulario-entrega.test.ts
+    - apps/web/src/components/cronograma/lista-cronograma.test.tsx
+  modified:
+    - apps/web/src/app/(app)/catalogo/actions.ts
+    - apps/web/src/app/(app)/catalogo/page.tsx
+    - apps/web/src/app/(app)/catalogo/turmas/actions.ts
+    - apps/web/src/app/(app)/catalogo/turmas/page.tsx
+    - apps/web/src/app/(app)/cronograma/page.tsx
+    - apps/web/src/components/oferta/formulario-oferta.tsx
+    - apps/web/src/components/oferta/lista-ofertas.tsx
+    - apps/web/src/components/entrega/formulario-entrega.tsx
+    - apps/web/src/components/entrega/lista-entregas.tsx
+    - apps/web/src/components/cronograma/lista-cronograma.tsx
+    - packages/catalogo/src/cronograma.service.ts
+    - docs/stories/1.3.cadastro-cursos-tipos-oferta.story.md
+    - docs/stories/1.4.cadastro-turmas.story.md
+    - docs/stories/1.5.cronograma-anual.story.md
+
+quality_notes: |
+  Gates executados no workspace `@rhub/web`:
+  - `npm run typecheck` ✅
+  - `npm test` ✅ (3 testes)
+  - `npm run lint` ✅
+
+  Cobertura adicionada:
+  - filtragem de ofertas (busca/tipo/inativas)
+  - validacao de datas de entrega
+  - renderizacao do link do cronograma para a edicao da turma
+
+blockers: []
+
+carry_forward:
+  - "QA deve revalidar se a cobertura adicionada e suficiente para fechar a divergencia documental da Epic 1."
+  - "Ha alteracoes nao relacionadas ja presentes no worktree; ignoradas nesta remediacao."
+
+next_action: "*review 1.3, 1.4, 1.5"
+
+consumed: true

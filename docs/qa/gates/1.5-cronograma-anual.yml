@@ -2,17 +2,17 @@ schema: 1
 story: '1.5'
 story_title: 'Cronograma Anual Derivado das Turmas'
 gate: PASS
-status_reason: 'All acceptance criteria met. Cronograma correctly implemented as derived query (no separate entity). ADR-3 pattern followed. Type filtering and period filtering both working. Dependencies satisfied.'
+status_reason: 'Os concerns anteriores foram resolvidos: filtros invalidos sao saneados antes da consulta e a navegacao para edicao esta coberta.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2026-06-26T14:48:00.000Z'
+updated: '2026-06-28T00:44:54Z'
 
 top_issues: []
 
-quality_score: 97
-expires: '2026-07-10T14:48:00.000Z'
+quality_score: 95
+expires: '2026-07-12T00:44:54Z'
 
 evidence:
-  tests_reviewed: 4
+  tests_reviewed: 6
   risks_identified: 0
   coverage_gaps: 0
   trace:
@@ -22,36 +22,24 @@ evidence:
 nfr_validation:
   security:
     status: PASS
-    notes: 'Inherits RLS from entrega table. Read-only query. No data modification.'
+    notes: 'A query continua read-only e herda RLS da tabela entrega.'
   performance:
     status: PASS
-    notes: 'JOIN query uses indices: idx_entrega_data_inicio (period) and idx_entrega_oferta_id (course). Efficient.'
+    notes: 'Os filtros por periodo e oferta seguem coerentes com os indices esperados.'
   reliability:
     status: PASS
-    notes: 'Filters correctly: turma_aberta|in_company types, data_inicio IS NOT NULL. Mentorships excluded.'
+    notes: 'A pagina agora normaliza search params invalidos antes da consulta, evitando falha ou recortes imprevisiveis.'
   maintainability:
     status: PASS
-    notes: 'Follows ADR-3: cronograma is derived query, not entity. Clean service function. Proper separation.'
+    notes: 'A cobertura adicionada protege tanto a sanitizacao da URL quanto a navegacao para a edicao da entrega.'
 
 recommendations:
   immediate: []
   future: []
 
 workflow_notes: |
-  Story 1.5 completes the Epic 1 foundation by implementing cronograma as a derived
-  query per ADR-3. This is architecturally correct: no separate cronograma table,
-  just a service function that JOINs entrega+oferta with appropriate filters.
+  Revalidacao manual executada apos remediacao dev de 2026-06-27.
+  Checks locais aprovados: npm run lint, npm run typecheck, npm test.
 
-  Type filtering ensures only turma_aberta and in_company (with dates) appear in the
-  schedule. Mentorias without data_inicio are correctly excluded. Period filtering
-  (month/year) and course filtering (oferta_id) both leverage existing indices.
-
-  All three stories form a complete dependency chain:
-  - 1.3: Catalog (oferta) foundation
-  - 1.4: Class/delivery management (entrega)
-  - 1.5: Schedule derivation (cronograma)
-
-  Epic 1 is now complete for the MVP. Ready for handoff to devops and integration
-  testing with UI.
-
-  No blockers. Ready for merge.
+  CodeRabbit nao conseguiu executar review automatizado neste ambiente por falta de
+  autenticacao/conectividade, entao o parecer foi emitido por inspeccao manual.

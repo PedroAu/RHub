@@ -9,21 +9,31 @@ export const ModalidadeEnum = z.enum([
   'hibrido',
 ]);
 
-export const CriarEntregaSchema = z.object({
+const EntregaSchemaBase = z.object({
   oferta_id: z.string().uuid('ID da oferta é obrigatório'),
   modalidade: ModalidadeEnum,
   data_inicio: z.string().date().nullable().optional(),
   data_fim: z.string().date().nullable().optional(),
   local: z.string().nullable().optional(),
-}).refine(
-  (data) => {
-    if (!data.data_inicio || !data.data_fim) return true;
-    return new Date(data.data_fim) >= new Date(data.data_inicio);
-  },
+});
+
+function datasEntregaValidas(data: {
+  data_inicio?: string | null;
+  data_fim?: string | null;
+}) {
+  if (!data.data_inicio || !data.data_fim) return true;
+  return new Date(data.data_fim) >= new Date(data.data_inicio);
+}
+
+export const CriarEntregaSchema = EntregaSchemaBase.refine(
+  datasEntregaValidas,
   { message: 'Data de fim deve ser posterior ou igual à data de início', path: ['data_fim'] }
 );
 
-export const EditarEntregaSchema = CriarEntregaSchema.partial();
+export const EditarEntregaSchema = EntregaSchemaBase.partial().refine(
+  datasEntregaValidas,
+  { message: 'Data de fim deve ser posterior ou igual à data de início', path: ['data_fim'] }
+);
 
 export type CriarEntregaInput = z.infer<typeof CriarEntregaSchema>;
 export type EditarEntregaInput = z.infer<typeof EditarEntregaSchema>;
@@ -43,6 +53,7 @@ export interface Entrega {
 export interface EntregaComOferta extends Entrega {
   oferta?: { nome: string; tipo: string };
 }
+
 
 async function getSupabaseClient() {
   const cookieStore = await cookies();
@@ -69,7 +80,7 @@ export async function listarEntregas({
   periodo,
 }: {
   ofertaId?: string;
-  periodo?: { mes: number; ano: number };
+  periodo?: { ano: number; mes?: number };
 } = {}): Promise<EntregaComOferta[]> {
   const supabase = await getSupabaseClient();
 
@@ -82,12 +93,12 @@ export async function listarEntregas({
   }
 
   if (periodo) {
-    const dataInicio = new Date(periodo.ano, periodo.mes - 1, 1)
-      .toISOString()
-      .split('T')[0];
-    const dataFim = new Date(periodo.ano, periodo.mes, 0)
-      .toISOString()
-      .split('T')[0];
+    const dataInicio = periodo.mes
+      ? new Date(periodo.ano, periodo.mes - 1, 1).toISOString().split('T')[0]
+      : new Date(periodo.ano, 0, 1).toISOString().split('T')[0];
+    const dataFim = periodo.mes
+      ? new Date(periodo.ano, periodo.mes, 0).toISOString().split('T')[0]
+      : new Date(periodo.ano, 11, 31).toISOString().split('T')[0];
     query = query
       .gte('data_inicio', dataInicio)
       .lte('data_inicio', dataFim);

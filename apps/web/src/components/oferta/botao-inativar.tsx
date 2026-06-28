@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { inativarOferta } from '@rhub/catalogo';
+import { inativarOfertaAction } from '@/app/(app)/catalogo/actions';
 
 export function BotaoInativar({ ofertaId, onSuccess }: { ofertaId: string; onSuccess: () => void }) {
   const [loading, setLoading] = useState(false);
@@ -14,7 +14,7 @@ export function BotaoInativar({ ofertaId, onSuccess }: { ofertaId: string; onSuc
     setError('');
 
     try {
-      await inativarOferta(ofertaId);
+      await inativarOfertaAction(ofertaId);
       onSuccess();
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Erro ao inativar';

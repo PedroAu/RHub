@@ -66,9 +66,11 @@ async function getSupabaseClient() {
 export async function listarOfertas({
   incluirInativas = false,
   tipo,
+  busca,
 }: {
   incluirInativas?: boolean;
   tipo?: string;
+  busca?: string;
 } = {}): Promise<Oferta[]> {
   const supabase = await getSupabaseClient();
 
@@ -80,6 +82,10 @@ export async function listarOfertas({
 
   if (tipo) {
     query = query.eq('tipo', tipo);
+  }
+
+  if (busca?.trim()) {
+    query = query.ilike('nome', `%${busca.trim()}%`);
   }
 
   const { data, error } = await query.order('nome');
