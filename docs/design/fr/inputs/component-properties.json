@@ -1,0 +1,1190 @@
+{
+  "summary": {
+    "button": {
+      "states": {
+        "default": {
+          "border-radius": {
+            "most_common": "100px",
+            "most_common_count": 4,
+            "total_declarations": 4,
+            "all_values": [
+              {
+                "value": "100px",
+                "count": 4
+              }
+            ]
+          },
+          "padding": {
+            "most_common": "10px 18px",
+            "most_common_count": 1,
+            "total_declarations": 4,
+            "all_values": [
+              {
+                "value": "10px 18px",
+                "count": 1
+              },
+              {
+                "value": "16px 32px",
+                "count": 1
+              },
+              {
+                "value": "16px 30px",
+                "count": 1
+              },
+              {
+                "value": "16px 28px",
+                "count": 1
+              }
+            ]
+          },
+          "font-weight": {
+            "most_common": "600",
+            "most_common_count": 4,
+            "total_declarations": 4,
+            "all_values": [
+              {
+                "value": "600",
+                "count": 4
+              }
+            ]
+          },
+          "font-size": {
+            "most_common": "16px",
+            "most_common_count": 3,
+            "total_declarations": 4,
+            "all_values": [
+              {
+                "value": "16px",
+                "count": 3
+              },
+              {
+                "value": "13.5px",
+                "count": 1
+              }
+            ]
+          },
+          "cursor": {
+            "most_common": "none",
+            "most_common_count": 3,
+            "total_declarations": 5,
+            "all_values": [
+              {
+                "value": "none",
+                "count": 3
+              },
+              {
+                "value": "pointer",
+                "count": 2
+              }
+            ]
+          },
+          "color": {
+            "most_common": "#0d0815",
+            "most_common_count": 2,
+            "total_declarations": 4,
+            "all_values": [
+              {
+                "value": "#0d0815",
+                "count": 2
+              },
+              {
+                "value": "#fff",
+                "count": 1
+              },
+              {
+                "value": "var(--ink)",
+                "count": 1
+              }
+            ]
+          },
+          "transition": {
+            "most_common": "transform .2s,background .25s,border-color .25s,color .25s",
+            "most_common_count": 1,
+            "total_declarations": 3,
+            "all_values": [
+              {
+                "value": "transform .2s,background .25s,border-color .25s,color .25s",
+                "count": 1
+              },
+              {
+                "value": "transform .2s",
+                "count": 1
+              },
+              {
+                "value": ".25s",
+                "count": 1
+              }
+            ]
+          }
+        },
+        "hover": {
+          "transform": {
+            "most_common": "translateY(-2px)",
+            "most_common_count": 2,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "translateY(-2px)",
+                "count": 2
+              }
+            ]
+          },
+          "color": {
+            "most_common": "var(--lime)",
+            "most_common_count": 1,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "var(--lime)",
+                "count": 1
+              },
+              {
+                "value": "#0d0815",
+                "count": 1
+              }
+            ]
+          }
+        }
+      },
+      "variants": {
+        "ghost": {
+          "color": {
+            "most_common": "#0d0815",
+            "most_common_count": 1,
+            "total_declarations": 1,
+            "all_values": [
+              {
+                "value": "#0d0815",
+                "count": 1
+              }
+            ]
+          }
+        }
+      },
+      "border-radius": {
+        "most_common": "100px",
+        "most_common_count": 4,
+        "total_declarations": 4,
+        "all_values": [
+          {
+            "value": "100px",
+            "count": 4
+          }
+        ]
+      },
+      "padding": {
+        "most_common": "10px 18px",
+        "most_common_count": 1,
+        "total_declarations": 4,
+        "all_values": [
+          {
+            "value": "10px 18px",
+            "count": 1
+          },
+          {
+            "value": "16px 32px",
+            "count": 1
+          },
+          {
+            "value": "16px 30px",
+            "count": 1
+          },
+          {
+            "value": "16px 28px",
+            "count": 1
+          }
+        ]
+      },
+      "font-weight": {
+        "most_common": "600",
+        "most_common_count": 4,
+        "total_declarations": 4,
+        "all_values": [
+          {
+            "value": "600",
+            "count": 4
+          }
+        ]
+      },
+      "font-size": {
+        "most_common": "16px",
+        "most_common_count": 3,
+        "total_declarations": 4,
+        "all_values": [
+          {
+            "value": "16px",
+            "count": 3
+          },
+          {
+            "value": "13.5px",
+            "count": 1
+          }
+        ]
+      },
+      "cursor": {
+        "most_common": "none",
+        "most_common_count": 3,
+        "total_declarations": 5,
+        "all_values": [
+          {
+            "value": "none",
+            "count": 3
+          },
+          {
+            "value": "pointer",
+            "count": 2
+          }
+        ]
+      },
+      "color": {
+        "most_common": "#0d0815",
+        "most_common_count": 2,
+        "total_declarations": 4,
+        "all_values": [
+          {
+            "value": "#0d0815",
+            "count": 2
+          },
+          {
+            "value": "#fff",
+            "count": 1
+          },
+          {
+            "value": "var(--ink)",
+            "count": 1
+          }
+        ]
+      },
+      "transition": {
+        "most_common": "transform .2s,background .25s,border-color .25s,color .25s",
+        "most_common_count": 1,
+        "total_declarations": 3,
+        "all_values": [
+          {
+            "value": "transform .2s,background .25s,border-color .25s,color .25s",
+            "count": 1
+          },
+          {
+            "value": "transform .2s",
+            "count": 1
+          },
+          {
+            "value": ".25s",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "card": {
+      "states": {
+        "default": {
+          "border-radius": {
+            "most_common": "24px",
+            "most_common_count": 1,
+            "total_declarations": 3,
+            "all_values": [
+              {
+                "value": "24px",
+                "count": 1
+              },
+              {
+                "value": "50%",
+                "count": 1
+              },
+              {
+                "value": "100px",
+                "count": 1
+              }
+            ]
+          },
+          "padding": {
+            "most_common": "38px 34px 34px",
+            "most_common_count": 1,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "38px 34px 34px",
+                "count": 1
+              },
+              {
+                "value": "5px 12px",
+                "count": 1
+              }
+            ]
+          },
+          "transition": {
+            "most_common": "transform .5s cubic-bezier(.16,1,.3,1),border-color .3s",
+            "most_common_count": 1,
+            "total_declarations": 3,
+            "all_values": [
+              {
+                "value": "transform .5s cubic-bezier(.16,1,.3,1),border-color .3s",
+                "count": 1
+              },
+              {
+                "value": "border-color .3s",
+                "count": 1
+              },
+              {
+                "value": "opacity .4s",
+                "count": 1
+              }
+            ]
+          },
+          "opacity": {
+            "most_common": "0",
+            "most_common_count": 1,
+            "total_declarations": 1,
+            "all_values": [
+              {
+                "value": "0",
+                "count": 1
+              }
+            ]
+          },
+          "transform": {
+            "most_common": "translate(-50%,-50%)",
+            "most_common_count": 1,
+            "total_declarations": 1,
+            "all_values": [
+              {
+                "value": "translate(-50%,-50%)",
+                "count": 1
+              }
+            ]
+          },
+          "font-weight": {
+            "most_common": "500",
+            "most_common_count": 1,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "500",
+                "count": 1
+              },
+              {
+                "value": "600",
+                "count": 1
+              }
+            ]
+          },
+          "font-size": {
+            "most_common": "26px",
+            "most_common_count": 1,
+            "total_declarations": 3,
+            "all_values": [
+              {
+                "value": "26px",
+                "count": 1
+              },
+              {
+                "value": "15.5px",
+                "count": 1
+              },
+              {
+                "value": "12px",
+                "count": 1
+              }
+            ]
+          },
+          "color": {
+            "most_common": "var(--mut)",
+            "most_common_count": 1,
+            "total_declarations": 1,
+            "all_values": [
+              {
+                "value": "var(--mut)",
+                "count": 1
+              }
+            ]
+          }
+        },
+        "hover": {
+          "opacity": {
+            "most_common": ".4",
+            "most_common_count": 1,
+            "total_declarations": 1,
+            "all_values": [
+              {
+                "value": ".4",
+                "count": 1
+              }
+            ]
+          }
+        }
+      },
+      "variants": {},
+      "border-radius": {
+        "most_common": "24px",
+        "most_common_count": 1,
+        "total_declarations": 3,
+        "all_values": [
+          {
+            "value": "24px",
+            "count": 1
+          },
+          {
+            "value": "50%",
+            "count": 1
+          },
+          {
+            "value": "100px",
+            "count": 1
+          }
+        ]
+      },
+      "padding": {
+        "most_common": "38px 34px 34px",
+        "most_common_count": 1,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "38px 34px 34px",
+            "count": 1
+          },
+          {
+            "value": "5px 12px",
+            "count": 1
+          }
+        ]
+      },
+      "transition": {
+        "most_common": "transform .5s cubic-bezier(.16,1,.3,1),border-color .3s",
+        "most_common_count": 1,
+        "total_declarations": 3,
+        "all_values": [
+          {
+            "value": "transform .5s cubic-bezier(.16,1,.3,1),border-color .3s",
+            "count": 1
+          },
+          {
+            "value": "border-color .3s",
+            "count": 1
+          },
+          {
+            "value": "opacity .4s",
+            "count": 1
+          }
+        ]
+      },
+      "opacity": {
+        "most_common": "0",
+        "most_common_count": 1,
+        "total_declarations": 1,
+        "all_values": [
+          {
+            "value": "0",
+            "count": 1
+          }
+        ]
+      },
+      "transform": {
+        "most_common": "translate(-50%,-50%)",
+        "most_common_count": 1,
+        "total_declarations": 1,
+        "all_values": [
+          {
+            "value": "translate(-50%,-50%)",
+            "count": 1
+          }
+        ]
+      },
+      "font-weight": {
+        "most_common": "500",
+        "most_common_count": 1,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "500",
+            "count": 1
+          },
+          {
+            "value": "600",
+            "count": 1
+          }
+        ]
+      },
+      "font-size": {
+        "most_common": "26px",
+        "most_common_count": 1,
+        "total_declarations": 3,
+        "all_values": [
+          {
+            "value": "26px",
+            "count": 1
+          },
+          {
+            "value": "15.5px",
+            "count": 1
+          },
+          {
+            "value": "12px",
+            "count": 1
+          }
+        ]
+      },
+      "color": {
+        "most_common": "var(--mut)",
+        "most_common_count": 1,
+        "total_declarations": 1,
+        "all_values": [
+          {
+            "value": "var(--mut)",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "input": {
+      "states": {
+        "default": {
+          "border-radius": {
+            "most_common": "14px",
+            "most_common_count": 2,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "14px",
+                "count": 2
+              }
+            ]
+          },
+          "padding": {
+            "most_common": "15px 18px",
+            "most_common_count": 2,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "15px 18px",
+                "count": 2
+              }
+            ]
+          },
+          "font-size": {
+            "most_common": "15px",
+            "most_common_count": 2,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "15px",
+                "count": 2
+              }
+            ]
+          },
+          "color": {
+            "most_common": "var(--ink)",
+            "most_common_count": 2,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "var(--ink)",
+                "count": 2
+              }
+            ]
+          },
+          "transition": {
+            "most_common": "border-color .25s",
+            "most_common_count": 2,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "border-color .25s",
+                "count": 2
+              }
+            ]
+          },
+          "outline": {
+            "most_common": "none",
+            "most_common_count": 2,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "none",
+                "count": 2
+              }
+            ]
+          }
+        }
+      },
+      "variants": {},
+      "border-radius": {
+        "most_common": "14px",
+        "most_common_count": 2,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "14px",
+            "count": 2
+          }
+        ]
+      },
+      "padding": {
+        "most_common": "15px 18px",
+        "most_common_count": 2,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "15px 18px",
+            "count": 2
+          }
+        ]
+      },
+      "font-size": {
+        "most_common": "15px",
+        "most_common_count": 2,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "15px",
+            "count": 2
+          }
+        ]
+      },
+      "color": {
+        "most_common": "var(--ink)",
+        "most_common_count": 2,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "var(--ink)",
+            "count": 2
+          }
+        ]
+      },
+      "transition": {
+        "most_common": "border-color .25s",
+        "most_common_count": 2,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "border-color .25s",
+            "count": 2
+          }
+        ]
+      },
+      "outline": {
+        "most_common": "none",
+        "most_common_count": 2,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "none",
+            "count": 2
+          }
+        ]
+      }
+    },
+    "badge": {
+      "states": {
+        "default": {
+          "font-weight": {
+            "most_common": "400",
+            "most_common_count": 1,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "400",
+                "count": 1
+              },
+              {
+                "value": "600",
+                "count": 1
+              }
+            ]
+          },
+          "font-size": {
+            "most_common": "14px",
+            "most_common_count": 1,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "14px",
+                "count": 1
+              },
+              {
+                "value": "12px",
+                "count": 1
+              }
+            ]
+          },
+          "color": {
+            "most_common": "var(--mut)",
+            "most_common_count": 1,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "var(--mut)",
+                "count": 1
+              },
+              {
+                "value": "var(--lime)",
+                "count": 1
+              }
+            ]
+          },
+          "border-radius": {
+            "most_common": "100px",
+            "most_common_count": 1,
+            "total_declarations": 1,
+            "all_values": [
+              {
+                "value": "100px",
+                "count": 1
+              }
+            ]
+          },
+          "padding": {
+            "most_common": "4px 12px",
+            "most_common_count": 1,
+            "total_declarations": 1,
+            "all_values": [
+              {
+                "value": "4px 12px",
+                "count": 1
+              }
+            ]
+          }
+        }
+      },
+      "variants": {},
+      "font-weight": {
+        "most_common": "400",
+        "most_common_count": 1,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "400",
+            "count": 1
+          },
+          {
+            "value": "600",
+            "count": 1
+          }
+        ]
+      },
+      "font-size": {
+        "most_common": "14px",
+        "most_common_count": 1,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "14px",
+            "count": 1
+          },
+          {
+            "value": "12px",
+            "count": 1
+          }
+        ]
+      },
+      "color": {
+        "most_common": "var(--mut)",
+        "most_common_count": 1,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "var(--mut)",
+            "count": 1
+          },
+          {
+            "value": "var(--lime)",
+            "count": 1
+          }
+        ]
+      },
+      "border-radius": {
+        "most_common": "100px",
+        "most_common_count": 1,
+        "total_declarations": 1,
+        "all_values": [
+          {
+            "value": "100px",
+            "count": 1
+          }
+        ]
+      },
+      "padding": {
+        "most_common": "4px 12px",
+        "most_common_count": 1,
+        "total_declarations": 1,
+        "all_values": [
+          {
+            "value": "4px 12px",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "link": {
+      "states": {
+        "default": {
+          "color": {
+            "most_common": "var(--lime)",
+            "most_common_count": 3,
+            "total_declarations": 10,
+            "all_values": [
+              {
+                "value": "var(--lime)",
+                "count": 3
+              },
+              {
+                "value": "#fff",
+                "count": 2
+              },
+              {
+                "value": "#0d0815",
+                "count": 2
+              },
+              {
+                "value": "inherit",
+                "count": 1
+              },
+              {
+                "value": "var(--ink)",
+                "count": 1
+              }
+            ]
+          },
+          "font-weight": {
+            "most_common": "600",
+            "most_common_count": 3,
+            "total_declarations": 4,
+            "all_values": [
+              {
+                "value": "600",
+                "count": 3
+              },
+              {
+                "value": "500",
+                "count": 1
+              }
+            ]
+          },
+          "font-size": {
+            "most_common": "14px",
+            "most_common_count": 2,
+            "total_declarations": 4,
+            "all_values": [
+              {
+                "value": "14px",
+                "count": 2
+              },
+              {
+                "value": "38px",
+                "count": 1
+              },
+              {
+                "value": "15px",
+                "count": 1
+              }
+            ]
+          },
+          "transition": {
+            "most_common": "transform .25s ease",
+            "most_common_count": 1,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "transform .25s ease",
+                "count": 1
+              },
+              {
+                "value": "transform .2s",
+                "count": 1
+              }
+            ]
+          },
+          "padding": {
+            "most_common": "13px 26px",
+            "most_common_count": 2,
+            "total_declarations": 3,
+            "all_values": [
+              {
+                "value": "13px 26px",
+                "count": 2
+              },
+              {
+                "value": "10px 0",
+                "count": 1
+              }
+            ]
+          },
+          "cursor": {
+            "most_common": "none",
+            "most_common_count": 2,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "none",
+                "count": 2
+              }
+            ]
+          },
+          "border-radius": {
+            "most_common": "100px",
+            "most_common_count": 2,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "100px",
+                "count": 2
+              }
+            ]
+          }
+        },
+        "hover": {
+          "color": {
+            "most_common": "var(--lime)",
+            "most_common_count": 2,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "var(--lime)",
+                "count": 2
+              }
+            ]
+          },
+          "transform": {
+            "most_common": "translateY(3px)",
+            "most_common_count": 1,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "translateY(3px)",
+                "count": 1
+              },
+              {
+                "value": "translateY(-2px)",
+                "count": 1
+              }
+            ]
+          }
+        }
+      },
+      "variants": {},
+      "color": {
+        "most_common": "var(--lime)",
+        "most_common_count": 3,
+        "total_declarations": 10,
+        "all_values": [
+          {
+            "value": "var(--lime)",
+            "count": 3
+          },
+          {
+            "value": "#fff",
+            "count": 2
+          },
+          {
+            "value": "#0d0815",
+            "count": 2
+          },
+          {
+            "value": "inherit",
+            "count": 1
+          },
+          {
+            "value": "var(--ink)",
+            "count": 1
+          }
+        ]
+      },
+      "font-weight": {
+        "most_common": "600",
+        "most_common_count": 3,
+        "total_declarations": 4,
+        "all_values": [
+          {
+            "value": "600",
+            "count": 3
+          },
+          {
+            "value": "500",
+            "count": 1
+          }
+        ]
+      },
+      "font-size": {
+        "most_common": "14px",
+        "most_common_count": 2,
+        "total_declarations": 4,
+        "all_values": [
+          {
+            "value": "14px",
+            "count": 2
+          },
+          {
+            "value": "38px",
+            "count": 1
+          },
+          {
+            "value": "15px",
+            "count": 1
+          }
+        ]
+      },
+      "transition": {
+        "most_common": "transform .25s ease",
+        "most_common_count": 1,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "transform .25s ease",
+            "count": 1
+          },
+          {
+            "value": "transform .2s",
+            "count": 1
+          }
+        ]
+      },
+      "padding": {
+        "most_common": "13px 26px",
+        "most_common_count": 2,
+        "total_declarations": 3,
+        "all_values": [
+          {
+            "value": "13px 26px",
+            "count": 2
+          },
+          {
+            "value": "10px 0",
+            "count": 1
+          }
+        ]
+      },
+      "cursor": {
+        "most_common": "none",
+        "most_common_count": 2,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "none",
+            "count": 2
+          }
+        ]
+      },
+      "border-radius": {
+        "most_common": "100px",
+        "most_common_count": 2,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "100px",
+            "count": 2
+          }
+        ]
+      }
+    },
+    "nav": {
+      "states": {
+        "default": {
+          "padding": {
+            "most_common": "0 32px",
+            "most_common_count": 1,
+            "total_declarations": 1,
+            "all_values": [
+              {
+                "value": "0 32px",
+                "count": 1
+              }
+            ]
+          }
+        }
+      },
+      "variants": {},
+      "padding": {
+        "most_common": "0 32px",
+        "most_common_count": 1,
+        "total_declarations": 1,
+        "all_values": [
+          {
+            "value": "0 32px",
+            "count": 1
+          }
+        ]
+      }
+    },
+    "label": {
+      "states": {
+        "default": {
+          "font-weight": {
+            "most_common": "600",
+            "most_common_count": 1,
+            "total_declarations": 1,
+            "all_values": [
+              {
+                "value": "600",
+                "count": 1
+              }
+            ]
+          },
+          "font-size": {
+            "most_common": "13px",
+            "most_common_count": 2,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "13px",
+                "count": 2
+              }
+            ]
+          },
+          "color": {
+            "most_common": "var(--lime)",
+            "most_common_count": 1,
+            "total_declarations": 2,
+            "all_values": [
+              {
+                "value": "var(--lime)",
+                "count": 1
+              },
+              {
+                "value": "var(--mut)",
+                "count": 1
+              }
+            ]
+          }
+        }
+      },
+      "variants": {},
+      "font-weight": {
+        "most_common": "600",
+        "most_common_count": 1,
+        "total_declarations": 1,
+        "all_values": [
+          {
+            "value": "600",
+            "count": 1
+          }
+        ]
+      },
+      "font-size": {
+        "most_common": "13px",
+        "most_common_count": 2,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "13px",
+            "count": 2
+          }
+        ]
+      },
+      "color": {
+        "most_common": "var(--lime)",
+        "most_common_count": 1,
+        "total_declarations": 2,
+        "all_values": [
+          {
+            "value": "var(--lime)",
+            "count": 1
+          },
+          {
+            "value": "var(--mut)",
+            "count": 1
+          }
+        ]
+      }
+    }
+  }
+}

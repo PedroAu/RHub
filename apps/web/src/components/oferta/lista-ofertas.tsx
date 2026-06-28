@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { Oferta } from '@rhub/catalogo';
 import { BotaoInativar } from './botao-inativar';
+import { aplicarInativacaoNaLista } from './oferta-filters';
 
 const TIPO_LABELS: Record<string, { label: string; cor: string }> = {
   turma_aberta: { label: 'Turma Aberta', cor: 'bg-blue-100 text-blue-800' },
@@ -93,7 +94,7 @@ export function ListaOfertas({
   }, [buscaDebounced, filtroTipo, mostrarInativas, router, searchParams]);
 
   const handleInativar = (id: string) => {
-    setOfertas(ofertas.map((o) => (o.id === id ? { ...o, ativo: false } : o)));
+    setOfertas((current) => aplicarInativacaoNaLista(current, id, mostrarInativas));
   };
 
   return (

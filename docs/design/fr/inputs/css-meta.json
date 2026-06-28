@@ -1,0 +1,11 @@
+{
+  "external": [
+    "https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap",
+    "https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&display=swap"
+  ],
+  "preload": [],
+  "inline_style_blocks": 1,
+  "inline_style_attrs": 11,
+  "imports_resolved": 0,
+  "failed": []
+}

@@ -1,0 +1,57 @@
+[
+  {
+    "name": "--lime",
+    "declarations": 1,
+    "references": 44
+  },
+  {
+    "name": "--mut",
+    "declarations": 1,
+    "references": 26
+  },
+  {
+    "name": "--line",
+    "declarations": 1,
+    "references": 24
+  },
+  {
+    "name": "--ink",
+    "declarations": 1,
+    "references": 9
+  },
+  {
+    "name": "--pink",
+    "declarations": 1,
+    "references": 9
+  },
+  {
+    "name": "--violet",
+    "declarations": 1,
+    "references": 7
+  },
+  {
+    "name": "--card",
+    "declarations": 1,
+    "references": 7
+  },
+  {
+    "name": "--blue",
+    "declarations": 1,
+    "references": 6
+  },
+  {
+    "name": "--gc",
+    "declarations": 10,
+    "references": 5
+  },
+  {
+    "name": "--bg",
+    "declarations": 1,
+    "references": 3
+  },
+  {
+    "name": "--yellow",
+    "declarations": 1,
+    "references": 3
+  }
+]

@@ -1,0 +1,142 @@
+[
+  {
+    "selector": "/* ── inline <style> #1 ── */ :root",
+    "name": "--bg",
+    "value": "#0d0815",
+    "is_alias": false,
+    "line": 67
+  },
+  {
+    "selector": "/* ── inline <style> #1 ── */ :root",
+    "name": "--ink",
+    "value": "#f4eeff",
+    "is_alias": false,
+    "line": 67
+  },
+  {
+    "selector": "/* ── inline <style> #1 ── */ :root",
+    "name": "--mut",
+    "value": "#a99cc4",
+    "is_alias": false,
+    "line": 67
+  },
+  {
+    "selector": "/* ── inline <style> #1 ── */ :root",
+    "name": "--pink",
+    "value": "#ff3d81",
+    "is_alias": false,
+    "line": 67
+  },
+  {
+    "selector": "/* ── inline <style> #1 ── */ :root",
+    "name": "--blue",
+    "value": "#3d7bff",
+    "is_alias": false,
+    "line": 67
+  },
+  {
+    "selector": "/* ── inline <style> #1 ── */ :root",
+    "name": "--lime",
+    "value": "#c6ff3d",
+    "is_alias": false,
+    "line": 67
+  },
+  {
+    "selector": "/* ── inline <style> #1 ── */ :root",
+    "name": "--violet",
+    "value": "#9b5cff",
+    "is_alias": false,
+    "line": 67
+  },
+  {
+    "selector": "/* ── inline <style> #1 ── */ :root",
+    "name": "--yellow",
+    "value": "#ffd23d",
+    "is_alias": false,
+    "line": 67
+  },
+  {
+    "selector": "/* ── inline <style> #1 ── */ :root",
+    "name": "--card",
+    "value": "rgba(255,255,255,.04)",
+    "is_alias": false,
+    "line": 67
+  },
+  {
+    "selector": "/* ── inline <style> #1 ── */ :root",
+    "name": "--line",
+    "value": "rgba(255,255,255,.1)",
+    "is_alias": false,
+    "line": 67
+  },
+  {
+    "selector": "/* ── inline style=\"\" attr ── */ .__inline1",
+    "name": "--gc",
+    "value": "var(--pink)",
+    "is_alias": true,
+    "line": 373
+  },
+  {
+    "selector": "/* ── inline style=\"\" attr ── */ .__inline2",
+    "name": "--gc",
+    "value": "var(--blue)",
+    "is_alias": true,
+    "line": 377
+  },
+  {
+    "selector": "/* ── inline style=\"\" attr ── */ .__inline3",
+    "name": "--gc",
+    "value": "var(--yellow)",
+    "is_alias": true,
+    "line": 380
+  },
+  {
+    "selector": "/* ── inline style=\"\" attr ── */ .__inline4",
+    "name": "--gc",
+    "value": "var(--violet)",
+    "is_alias": true,
+    "line": 383
+  },
+  {
+    "selector": "/* ── inline style=\"\" attr ── */ .__inline5",
+    "name": "--gc",
+    "value": "var(--pink)",
+    "is_alias": true,
+    "line": 386
+  },
+  {
+    "selector": "/* ── inline style=\"\" attr ── */ .__inline6",
+    "name": "--gc",
+    "value": "var(--yellow)",
+    "is_alias": true,
+    "line": 389
+  },
+  {
+    "selector": "/* ── inline style=\"\" attr ── */ .__inline7",
+    "name": "--gc",
+    "value": "var(--lime)",
+    "is_alias": true,
+    "line": 392
+  },
+  {
+    "selector": "/* ── inline style=\"\" attr ── */ .__inline8",
+    "name": "--gc",
+    "value": "var(--violet)",
+    "is_alias": true,
+    "line": 395
+  },
+  {
+    "selector": "/* ── inline style=\"\" attr ── */ .__inline9",
+    "name": "--gc",
+    "value": "var(--blue)",
+    "is_alias": true,
+    "line": 398
+  },
+  {
+    "selector": "/* ── inline style=\"\" attr ── */ .__inline10",
+    "name": "--gc",
+    "value": "var(--pink)",
+    "is_alias": true,
+    "line": 401
+  }
+]

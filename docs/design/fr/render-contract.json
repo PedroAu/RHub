@@ -1,0 +1,191 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "url": "https://www.hugostawiarski.fr/"
+  },
+  "theme": {
+    "default": "dark",
+    "default_mode": "dark",
+    "supports_dark": false,
+    "supports_dark_reason": "dark-default surface; no toggle inferred from dark composition",
+    "declared_default": "dark",
+    "confidence": "high",
+    "inferred_from_surface": "dark",
+    "surface": "#0d0815",
+    "surface_alt": "#3d7bff",
+    "text": "#f4eeff",
+    "muted": "#a99cc4",
+    "border": "rgba(255, 255, 255, 0.1)",
+    "accent": "#c6ff3d"
+  },
+  "native_vars": {
+    "supports_dark": false,
+    "has_explicit_dark_scope": false,
+    "preferred_selector": null,
+    "preferred_count": 0,
+    "light": {
+      "--gc": "var(--pink)",
+      "--bg": "#0d0815",
+      "--ink": "#f4eeff",
+      "--mut": "#a99cc4",
+      "--pink": "#ff3d81",
+      "--blue": "#3d7bff",
+      "--lime": "#c6ff3d",
+      "--violet": "#9b5cff",
+      "--yellow": "#ffd23d",
+      "--card": "rgba(255,255,255,.04)",
+      "--line": "rgba(255,255,255,.1)"
+    },
+    "dark": {},
+    "preferred": {}
+  },
+  "components": {
+    "button": {
+      "renderable": true,
+      "base": {
+        "bg": "#c6ff3d",
+        "text": "#0d0815",
+        "border_color": "#c6ff3d",
+        "border_width": "1px",
+        "radius": "100px",
+        "padding": "10px 18px",
+        "font_size": "16px",
+        "font_weight": "600",
+        "transition": "transform .2s,background .25s,border-color .25s,color .25s"
+      },
+      "variants": {
+        "primary": {
+          "renderable": true,
+          "missing": [],
+          "bg": "#c6ff3d",
+          "text": "#0d0815",
+          "border_color": "#c6ff3d",
+          "border_width": "1px",
+          "radius": "100px",
+          "padding": "10px 18px",
+          "font_size": "16px",
+          "font_weight": "600",
+          "transition": "transform .2s,background .25s,border-color .25s,color .25s"
+        },
+        "secondary": {
+          "renderable": true,
+          "missing": [],
+          "bg": "transparent",
+          "text": "#f4eeff",
+          "border_color": "rgba(255, 255, 255, 0.1)",
+          "border_width": "1px",
+          "radius": "100px",
+          "padding": "10px 18px",
+          "font_size": "16px",
+          "font_weight": "600",
+          "transition": "transform .2s,background .25s,border-color .25s,color .25s"
+        }
+      },
+      "states": {
+        "hover": {
+          "text": "var(--lime, #c6ff3d)",
+          "transform": "translateY(-2px)"
+        },
+        "active": {},
+        "disabled": {},
+        "focus_visible": {}
+      },
+      "source_confidence": "medium"
+    },
+    "card": {
+      "renderable": true,
+      "base": {
+        "bg": "rgba(255, 255, 255, 0.04)",
+        "text": "var(--mut, #a99cc4)",
+        "border_color": "rgba(255, 255, 255, 0.1)",
+        "border_width": "1px",
+        "radius": "24px",
+        "padding": "38px 34px 34px",
+        "transition": "transform .5s cubic-bezier(.16,1,.3,1),border-color .3s"
+      },
+      "states": {
+        "hover": {
+          "opacity": ".4"
+        }
+      },
+      "variants": {},
+      "source_confidence": "medium"
+    },
+    "input": {
+      "renderable": true,
+      "base": {
+        "bg": "#0d0815",
+        "text": "var(--ink, #f4eeff)",
+        "border_color": "rgba(255, 255, 255, 0.1)",
+        "border_width": "1px",
+        "radius": "14px",
+        "padding": "15px 18px",
+        "transition": "border-color .25s"
+      },
+      "states": {},
+      "variants": {},
+      "source_confidence": "medium"
+    },
+    "badge": {
+      "renderable": true,
+      "base": {
+        "text": "var(--mut, #a99cc4)",
+        "radius": "100px",
+        "padding": "4px 12px",
+        "font_size": "14px",
+        "font_weight": "400"
+      },
+      "states": {},
+      "variants": {},
+      "source_confidence": "thin"
+    },
+    "link": {
+      "renderable": true,
+      "base": {
+        "text": "var(--lime, #c6ff3d)",
+        "radius": "100px",
+        "padding": "13px 26px",
+        "font_size": "14px",
+        "font_weight": "600"
+      },
+      "states": {
+        "hover": {
+          "text": "var(--lime, #c6ff3d)",
+          "transform": "translateY(3px)"
+        }
+      },
+      "variants": {},
+      "source_confidence": "medium"
+    },
+    "nav": {
+      "renderable": true,
+      "base": {
+        "text": "#f4eeff",
+        "padding": "0 32px"
+      },
+      "states": {},
+      "variants": {},
+      "source_confidence": "thin"
+    },
+    "label": {
+      "renderable": true,
+      "base": {
+        "text": "var(--lime, #c6ff3d)",
+        "font_size": "13px",
+        "font_weight": "600"
+      },
+      "states": {},
+      "variants": {},
+      "source_confidence": "thin"
+    }
+  },
+  "warnings": [
+    {
+      "code": "component_non_flow_transform",
+      "message": "card base transform is layout-destructive and was ignored by render cleanup.",
+      "severity": "medium",
+      "component": "card",
+      "scope": "base"
+    }
+  ]
+}

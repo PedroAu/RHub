@@ -21,3 +21,17 @@ export function filtrarOfertas(
       (buscaNormalizada === '' || oferta.nome.toLowerCase().includes(buscaNormalizada))
   );
 }
+
+export function aplicarInativacaoNaLista(
+  ofertas: Oferta[],
+  ofertaId: string,
+  mostrarInativas: boolean
+) {
+  if (mostrarInativas) {
+    return ofertas.map((oferta) =>
+      oferta.id === ofertaId ? { ...oferta, ativo: false } : oferta
+    );
+  }
+
+  return ofertas.filter((oferta) => oferta.id !== ofertaId);
+}

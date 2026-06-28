@@ -1,0 +1,7 @@
+{
+  "default": "dark",
+  "confidence": "medium",
+  "signals": [
+    "theme-color=\"#0d0815\" luminance=0.04 → dark"
+  ]
+}

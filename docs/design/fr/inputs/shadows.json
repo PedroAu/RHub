@@ -1,0 +1,22 @@
+[
+  {
+    "value": "0 18px 50px rgba(0,0,0,.45)",
+    "count": 1
+  },
+  {
+    "value": "0 12px 34px rgba(0,0,0,.4)",
+    "count": 1
+  },
+  {
+    "value": "0 0 12px var(--lime)",
+    "count": 1
+  },
+  {
+    "value": "0 30px 80px rgba(0,0,0,.5)",
+    "count": 1
+  },
+  {
+    "value": "0 30px 90px rgba(0,0,0,.6)",
+    "count": 1
+  }
+]

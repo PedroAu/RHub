@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "url": "https://www.hugostawiarski.fr/",
+  "provider": "claude-cli",
+  "phases": {
+    "phase_1_fetch": 1435,
+    "phase_2_collect": 1775,
+    "phase_3_detect": 21,
+    "phase_4_markdown": 21,
+    "phase_5_prompt": 1,
+    "phase_6_llm": 160244,
+    "phase_7_log": 10,
+    "phase_8_preview": 4
+  },
+  "wall_clock_ms": 172741,
+  "reuse": {
+    "enabled": true,
+    "previous_run": null,
+    "hits": 0,
+    "trace": {
+      "fetch": "MISS",
+      "collect": "MISS",
+      "detect": "MISS",
+      "markdown": "MISS",
+      "llm": "MISS"
+    }
+  },
+  "llm": {
+    "model": "claude-opus-4-7",
+    "provider": "claude-cli",
+    "reused": false,
+    "input_tokens": 37,
+    "output_tokens": 15995,
+    "cache_read_tokens": 254445,
+    "cache_creation_tokens": 79837,
+    "turns_used": 11,
+    "retries": 0,
+    "max_turns_hit": false,
+    "cost_estimate": {
+      "usd": 3.0788,
+      "source": "sdk-usage",
+      "model": "claude-opus-4-7",
+      "breakdown": {
+        "input_usd": 0.0006,
+        "output_usd": 1.1996,
+        "cache_read_usd": 0.3817,
+        "cache_write_usd": 1.4969
+      }
+    }
+  }
+}

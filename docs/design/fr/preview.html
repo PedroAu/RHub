@@ -1,0 +1,2571 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Hugo Stawiarski — DESIGN.md Preview</title>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&amp;display=swap" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/themes/prism.min.css" />
+<style>@font-face {
+  font-family: "Clash Display";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("") format("woff2"), url("https://cdn.fontshare.com/wf/2GQIT54GKQY3JRFTSHS4ARTRNRQISSAA/3CIP5EBHRRHE5FVQU3VFROPUERNDSTDF/JTSL5QESUXATU47LCPUNHZQBDDIWDOSW.woff") format("woff"), url("https://cdn.fontshare.com/wf/2GQIT54GKQY3JRFTSHS4ARTRNRQISSAA/3CIP5EBHRRHE5FVQU3VFROPUERNDSTDF/JTSL5QESUXATU47LCPUNHZQBDDIWDOSW.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Clash Display";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("") format("woff2"), url("https://cdn.fontshare.com/wf/FPDAZ2S6SW4QMSRIIKNNGTPM6VIXYMKO/5HNPQ453FRLIQWV2FNOBUU3FKTDZQVSG/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.woff") format("woff"), url("https://cdn.fontshare.com/wf/FPDAZ2S6SW4QMSRIIKNNGTPM6VIXYMKO/5HNPQ453FRLIQWV2FNOBUU3FKTDZQVSG/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "Clash Display";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("https://cdn.fontshare.com/wf/BFBSY7LX5W2U2EROCLVVTQP4VS7S4PC3/IIUX4FGTMD2LK2VWD3RVTAS4SSMUN7B5/53RZKGODFYDW3QHTIL7IPOWTBCSUEZK7.woff2") format("woff2"), url("https://cdn.fontshare.com/wf/BFBSY7LX5W2U2EROCLVVTQP4VS7S4PC3/IIUX4FGTMD2LK2VWD3RVTAS4SSMUN7B5/53RZKGODFYDW3QHTIL7IPOWTBCSUEZK7.woff") format("woff"), url("https://cdn.fontshare.com/wf/BFBSY7LX5W2U2EROCLVVTQP4VS7S4PC3/IIUX4FGTMD2LK2VWD3RVTAS4SSMUN7B5/53RZKGODFYDW3QHTIL7IPOWTBCSUEZK7.ttf") format("truetype");
+}</style>
+<style>
+  :root { --bg:#fafafa; --fg:#000; --dim:#888; --line:#e5e5e5; --accent:#000; }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--fg);font-family:ui-sans-serif,system-ui,sans-serif;padding:32px;line-height:1.4}
+  header{display:flex;flex-direction:column;gap:8px;margin-bottom:32px;border-bottom:4px solid var(--fg);padding-bottom:16px}
+  .header-identity{display:flex;align-items:flex-start;gap:20px}
+  .favicon{width:64px;height:64px;border:2px solid var(--fg);background:#fff;flex-shrink:0;object-fit:contain;padding:6px;box-shadow:2px 2px 0 0 #000}
+  .favicon-placeholder{width:64px;height:64px;border:2px dashed var(--line);flex-shrink:0}
+  .header-text{flex:1;min-width:0}
+  .brand-name{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.12em;color:var(--dim);margin-bottom:4px}
+  h1{font-size:48px;font-weight:800;letter-spacing:-0.02em;margin:0}
+  .subtitle{color:var(--dim);font-family:ui-monospace,monospace;font-size:13px;text-transform:uppercase;letter-spacing:0.08em}
+  section{margin-bottom:48px}
+  section h2{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;border-bottom:2px solid var(--fg);padding-bottom:6px;margin-bottom:16px}
+  .name-pill{display:inline-block;background:#000;color:#fff;font-family:ui-monospace,monospace;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.1em;padding:6px 12px;border:2px solid #000;box-shadow:2px 2px 0 0 #000;margin-bottom:16px}
+  .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:16px}
+  .swatch{display:flex;flex-direction:column;border:2px solid var(--fg);background:#fff;box-shadow:2px 2px 0 0 #000;cursor:pointer;font:inherit;text-align:left;padding:0;transition:transform .12s,box-shadow .12s}
+  .swatch:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 0 #000}
+  .swatch-fill{height:80px;border-bottom:2px solid var(--fg)}
+  .swatch-meta{padding:10px}
+  .swatch-key{font-family:ui-monospace,monospace;font-size:10px;font-weight:700;text-transform:uppercase;color:var(--dim);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .swatch-val{font-family:ui-monospace,monospace;font-size:12px;font-weight:700}
+  .type-row{display:flex;flex-direction:column;gap:8px;border-left:4px solid var(--fg);padding-left:16px;padding-block:6px;margin-bottom:24px}
+  .type-label{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+  .chip{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;text-transform:uppercase;background:#f0f0f0;border:1px solid #ccc;padding:2px 8px}
+  .dim{color:var(--dim);font-family:ui-monospace,monospace;font-size:12px}
+  .type-sample{word-break:break-word}
+  .scale-row{display:flex;flex-wrap:wrap;align-items:flex-end;gap:24px}
+  .space-cell,.radius-cell{display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer}
+  .space-block{background:#000;box-shadow:2px 2px 0 0 #000}
+  .radius-block{width:64px;height:64px;background:#fff;border:4px solid #000;box-shadow:2px 2px 0 0 #000}
+  .space-key,.radius-key{font-family:ui-monospace,monospace;font-size:10px;font-weight:700;text-transform:uppercase}
+  .space-val,.radius-val{font-family:ui-monospace,monospace;font-size:10px;color:var(--dim)}
+  pre{background:#fff;border:2px solid var(--fg);box-shadow:4px 4px 0 0 #000;padding:20px;overflow:auto;font-size:13px;line-height:1.5;max-height:600px}
+  details{border:2px solid var(--fg);background:#fff;padding:12px 16px;margin-top:16px;box-shadow:2px 2px 0 0 #000}
+  details summary{cursor:pointer;font-family:ui-monospace,monospace;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em}
+  .empty{color:var(--dim);font-family:ui-monospace,monospace;font-size:12px;font-style:italic}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#000;color:#fff;font-family:ui-monospace,monospace;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;padding:10px 16px;border:2px solid #000;box-shadow:2px 2px 0 0 #000;opacity:0;pointer-events:none;transition:opacity .2s}
+  .toast.show{opacity:1}
+  .meta-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-family:ui-monospace,monospace;font-size:12px}
+  .meta-grid dt{color:var(--dim);text-transform:uppercase;letter-spacing:0.06em;font-weight:700}
+  .meta-grid dd{margin:0;word-break:break-all}
+
+  /* Component preview (live tokens) */
+  .preview-token-source{font-family:ui-monospace,monospace;font-size:11px;color:var(--dim);margin-bottom:10px;background:#f5f5f5;border:1px solid #ddd;padding:8px 12px;overflow-wrap:break-word}
+  .preview-token-source code{background:#fff;border:1px solid #ddd;padding:1px 5px;font-size:10px}
+
+  /* Hero zone — full-width brand showcase */
+  .preview-hero{padding:48px 40px 56px;border:2px solid var(--fg);box-shadow:4px 4px 0 0 #000;margin-bottom:24px;display:flex;flex-direction:column;gap:16px;align-items:flex-start;overflow:hidden}
+  .hero-eyebrow{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase}
+  .hero-display{font-size:clamp(32px,5vw,56px);font-weight:600;line-height:1.05;margin:0;max-width:80%;overflow-wrap:break-word}
+  .hero-lead{font-size:16px;line-height:1.5;margin:0;max-width:600px;overflow-wrap:break-word}
+  .hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+
+  .preview-stage{border:2px solid var(--fg);box-shadow:4px 4px 0 0 #000;padding:32px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 40px}
+  @media (max-width:720px){.preview-stage{grid-template-columns:1fr}}
+  .preview-card{display:flex;flex-direction:column;gap:12px;align-items:flex-start;min-width:0;overflow:hidden}
+  .preview-card-wide{grid-column:1/-1}
+  .preview-card>*{max-width:100%}
+  .preview-card h4{margin:0;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--dim);font-family:ui-monospace,monospace}
+
+  .ds-btn{display:inline-flex;align-items:center;justify-content:center;padding:12px 24px;font-weight:500;font-size:14px;cursor:pointer;text-decoration:none;font-family:inherit;line-height:1.2;transition:opacity .15s,transform .12s;max-width:100%;white-space:nowrap}
+  .ds-btn:hover{opacity:0.92;transform:translateY(-1px)}
+  .ds-btn-large{padding:14px 28px;font-size:15px;font-weight:600}
+
+  .ds-card{padding:24px;display:flex;flex-direction:column;gap:10px;width:100%;min-width:0;overflow-wrap:break-word;word-break:break-word}
+  .ds-card-editorial{padding:28px;gap:14px}
+  .card-eyebrow{font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase}
+  .ds-card-title{font-weight:400;font-size:24px;line-height:1.15;overflow-wrap:break-word;hyphens:auto;margin:0}
+  .ds-card-body{font-size:14px;line-height:1.55;overflow-wrap:break-word;margin:0}
+  .card-meta{display:flex;align-items:center;gap:10px;font-size:10px;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-top:4px}
+  .meta-dot{display:inline-block;width:3px;height:3px;border-radius:50%}
+  .card-cta-row{display:flex;gap:14px;align-items:center;margin-top:8px}
+
+  .ds-input{width:100%;padding:12px 14px;font-size:14px;font-family:inherit;box-sizing:border-box}
+  .ds-badge{display:inline-flex;align-items:center;padding:5px 14px;font-size:11px;font-weight:600;font-family:inherit;letter-spacing:0.02em;line-height:1.2;white-space:nowrap}
+  .ds-alert{padding:14px 18px;display:flex;gap:10px;align-items:flex-start;font-size:13px;width:100%;overflow-wrap:break-word;line-height:1.5}
+  .ds-alert>*{min-width:0}
+
+  /* KPI tile */
+  .kpi-tile{padding:24px;display:flex;flex-direction:column;gap:6px;width:100%}
+  .kpi-label{font-size:10px;font-weight:700;letter-spacing:0.14em;text-transform:uppercase}
+  .kpi-value{font-size:42px;font-weight:600;line-height:1;letter-spacing:-0.02em;margin:4px 0 6px}
+  .kpi-trend{font-size:12px;font-weight:600}
+
+  /* Code block */
+  .ds-code{padding:18px;font-size:13px;line-height:1.6;width:100%;overflow:auto;margin:0;white-space:pre}
+
+  /* Type hierarchy stack */
+  .hierarchy-stack{display:flex;flex-direction:column;gap:14px;width:100%}
+  .h-eyebrow{font-size:11px;font-weight:700;letter-spacing:0.12em;text-transform:uppercase}
+  .h-display{font-size:clamp(28px,4vw,44px);font-weight:600;line-height:1.1;margin:0}
+  .h-body{font-size:15px;line-height:1.6;margin:0}
+
+  /* WCAG contrast matrix */
+  .matrix-wrap{overflow:auto;border:2px solid var(--fg);background:#fff;box-shadow:4px 4px 0 0 #000}
+  table.matrix{border-collapse:collapse;font-family:ui-monospace,monospace;font-size:11px}
+  table.matrix th,table.matrix td{border:1px solid var(--line);padding:4px 6px;text-align:center;min-width:64px}
+  table.matrix thead th{background:#f5f5f5;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;position:sticky;top:0}
+  table.matrix tbody th{background:#f5f5f5;text-align:left;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;position:sticky;left:0;z-index:1}
+  td.cm-cell{cursor:help;font-weight:700}
+  td.cm-fail{background:#fde2e2;color:#7a1414}
+  td.cm-aa{background:#fff7d6;color:#7a4f00}
+  td.cm-aaa{background:#d9f5dd;color:#0a4a1a}
+  .matrix-legend{display:flex;gap:16px;font-family:ui-monospace,monospace;font-size:11px;margin-top:12px;flex-wrap:wrap}
+  .matrix-legend span{display:inline-flex;align-items:center;gap:6px}
+  .matrix-legend i{display:inline-block;width:12px;height:12px;border:1px solid var(--line)}
+
+  /* Export buttons */
+  .export-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+  .export-btn{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid var(--fg);box-shadow:2px 2px 0 0 #000;padding:8px 14px;font-family:ui-monospace,monospace;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;cursor:pointer;transition:transform .12s,box-shadow .12s}
+  .export-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 0 #000;background:#000;color:#fff}
+  .export-btn-primary{background:#000;color:#fff;font-size:12px;padding:10px 18px;box-shadow:3px 3px 0 0 #000}
+  .export-btn-primary:hover{background:#fff;color:#000}
+
+  /* Technical section (collapsed by default) */
+  .technical-section{margin-top:64px}
+  .technical-section>details{border:2px dashed var(--line);background:transparent;box-shadow:none;padding:0}
+  .technical-section>details>summary{padding:14px 18px;cursor:pointer;font-family:ui-monospace,monospace;color:var(--dim);text-transform:none;letter-spacing:0;list-style:none}
+  .technical-section>details>summary::before{content:"▸ ";color:var(--dim)}
+  .technical-section>details[open]>summary::before{content:"▾ "}
+  .technical-section>details>summary h2{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--dim);border:none;padding:0;display:inline-block}
+  .technical-section>details>summary:hover h2{color:var(--fg)}
+  .tech-content{padding:8px 18px 24px;border-top:1px dashed var(--line)}
+  .tech-content h3{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--dim);font-family:ui-monospace,monospace;margin:24px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--line)}
+  .tech-content h3:first-child{margin-top:8px}
+
+  /* B1 — CSS vars table */
+  .vars-table-wrap{overflow:auto;border:2px solid var(--fg);background:#fff;box-shadow:4px 4px 0 0 #000;max-height:480px}
+  table.vars-table{border-collapse:collapse;width:100%;font-family:ui-monospace,monospace;font-size:11px}
+  table.vars-table th,table.vars-table td{border-bottom:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+  table.vars-table thead th{background:#f5f5f5;font-weight:700;text-transform:uppercase;letter-spacing:0.04em;position:sticky;top:0}
+  table.vars-table tbody tr{cursor:pointer}
+  table.vars-table tbody tr:hover{background:#fafa00}
+  .var-row.is-alias{display:none}
+  body.show-aliases .var-row.is-alias{display:table-row;opacity:0.6}
+  .pill-prim{color:#0a4a1a;font-weight:700}
+  .pill-alias{color:#7a4f00}
+  .show-aliases-toggle{display:inline-flex;align-items:center;gap:6px;font-family:ui-monospace,monospace;font-size:11px;text-transform:uppercase;letter-spacing:0.06em;color:var(--dim);margin-top:10px;cursor:pointer}
+  .dim-label{color:var(--dim);text-transform:uppercase;letter-spacing:0.06em;font-weight:700;font-style:italic}
+
+  /* B2 — @font-face cards */
+  .fontface-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+  .fontface-card{border:2px solid var(--fg);background:#fff;box-shadow:2px 2px 0 0 #000;padding:14px}
+  .fontface-family{font-weight:800;font-size:14px}
+  .url-line{font-family:ui-monospace,monospace;font-size:10px;word-break:break-all;color:var(--dim);margin-top:4px}
+
+  /* B3 — Usage graph */
+  .usage-grid{display:flex;flex-direction:column;gap:4px;border:2px solid var(--fg);background:#fff;box-shadow:4px 4px 0 0 #000;padding:14px;max-height:420px;overflow:auto}
+  .usage-row{display:grid;grid-template-columns:minmax(180px,30%) 1fr auto;gap:12px;align-items:center}
+  .usage-name{font-size:11px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .usage-bar{display:inline-block;height:10px;background:#000;min-width:1px}
+  .usage-count{font-size:10px;color:var(--dim)}
+  .mono{font-family:ui-monospace,monospace}
+
+  /* C2 — confidence dots */
+  .conf-dot{display:inline-block;font-family:ui-monospace,monospace;font-size:8px;letter-spacing:1px;margin-left:6px;vertical-align:middle;cursor:help}
+  .conf-high{color:#0a4a1a}
+  .conf-medium{color:#7a4f00}
+  .conf-low{color:#7a1414}
+  .conf-unknown{color:#999}
+
+  /* A3 + C2 — header badges */
+  .header-badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+  .badge{display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,monospace;font-size:11px;font-weight:700;padding:4px 10px;border:2px solid var(--fg);text-transform:uppercase;letter-spacing:0.06em}
+  .badge-pass{background:#d9f5dd;color:#0a4a1a}
+  .badge-warn{background:#fff7d6;color:#7a4f00}
+  .badge-fail{background:#fde2e2;color:#7a1414}
+  .badge-skip{background:#f0f0f0;color:#666}
+  .badge-conf-high{background:#d9f5dd;color:#0a4a1a;text-transform:none}
+  .badge-conf-medium{background:#fff7d6;color:#7a4f00;text-transform:none}
+  .badge-conf-low{background:#fde2e2;color:#7a1414;text-transform:none}
+
+  /* S2 — usage count badge on swatches */
+  .swatch-usage{display:inline-block;font-family:ui-monospace,monospace;font-size:9px;font-weight:700;padding:1px 5px;margin-left:4px;border-radius:2px}
+  .use-hot{background:#0a4a1a;color:#fff}
+  .use-warm{background:#7a4f00;color:#fff}
+  .use-cold{background:#e5e5e5;color:#333}
+  .use-zero{background:transparent;color:var(--dim);border:1px dashed var(--line)}
+
+  /* A2 — Quality score card */
+  .quality-score{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start;background:#fff;border:2px solid var(--fg);box-shadow:4px 4px 0 0 #000;padding:24px;margin-bottom:48px}
+  .score-grade-block{display:flex;flex-direction:column;align-items:center;gap:4px;padding-right:24px;border-right:1px dashed var(--line);min-width:120px}
+  .score-grade{font-size:96px;font-weight:800;line-height:1;letter-spacing:-0.04em}
+  .score-grade-A{color:#0a4a1a}
+  .score-grade-B{color:#3a7a1a}
+  .score-grade-C{color:#7a4f00}
+  .score-grade-D{color:#a04a1a}
+  .score-grade-F{color:#7a1414}
+  .score-overall{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--dim)}
+  .score-categories{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+  .cat-row{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--line);background:#fafafa}
+  .cat-name{font-family:ui-monospace,monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--dim)}
+  .cat-grade-row{display:flex;align-items:baseline;gap:8px}
+  .cat-grade{font-size:24px;font-weight:800;line-height:1}
+  .cat-num{font-family:ui-monospace,monospace;font-size:11px;color:var(--dim)}
+  .cat-value{font-family:ui-monospace,monospace;font-size:10px;color:var(--dim)}
+  .cat-ideal{font-family:ui-monospace,monospace;font-size:9px;color:var(--dim);font-style:italic}
+
+  /* A1 — Drift report */
+  .drift-section{background:#fff;border:2px solid var(--fg);box-shadow:4px 4px 0 0 #000;padding:24px;margin-bottom:48px}
+  .drift-verdict{display:inline-flex;align-items:center;gap:8px;font-family:ui-monospace,monospace;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;padding:8px 14px;border:2px solid var(--fg);box-shadow:2px 2px 0 0 #000;margin-bottom:16px}
+  .verdict-in-sync{background:#d9f5dd;color:#0a4a1a}
+  .verdict-minor-drift{background:#fff7d6;color:#7a4f00}
+  .verdict-notable-drift{background:#fde2e2;color:#a04a1a}
+  .verdict-major-drift{background:#7a1414;color:#fff}
+  .drift-summary-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-bottom:16px}
+  .drift-stat{padding:10px;border:1px solid var(--line);background:#fafafa;font-family:ui-monospace,monospace}
+  .drift-stat-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--dim)}
+  .drift-stat-value{font-size:24px;font-weight:800;margin-top:4px}
+  .drift-table{border-collapse:collapse;width:100%;font-family:ui-monospace,monospace;font-size:11px;margin-top:12px}
+  .drift-table th,.drift-table td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left}
+  .drift-table th{background:#f5f5f5;text-transform:uppercase;letter-spacing:0.06em;font-size:10px}
+  .drift-swatch{display:inline-block;width:14px;height:14px;border:1px solid #ccc;vertical-align:middle;margin-right:6px}
+
+  /* S1 — Breakpoints */
+  .breakpoints-row{display:flex;gap:8px;flex-wrap:wrap}
+  .breakpoint-chip{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;background:#fff;border:2px solid var(--fg);box-shadow:2px 2px 0 0 #000;padding:4px 10px}
+  .breakpoint-chip span{color:var(--dim);font-weight:400;margin-left:4px}
+
+  /* S3/S4 — Dark mode toggle + indicator */
+  .dark-toggle{display:inline-flex;align-items:center;gap:6px;background:#000;color:#fff;border:2px solid var(--fg);padding:6px 12px;cursor:pointer;font-family:ui-monospace,monospace;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.06em}
+  .dark-indicator{display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,monospace;font-size:10px;color:var(--dim)}
+
+  /* E1 — Logo display */
+  .logo-display{display:flex;flex-direction:column;align-items:center;gap:24px;padding:48px 24px;border:2px solid var(--fg);box-shadow:4px 4px 0 0 #000}
+  .logo-img{max-width:300px;max-height:120px;object-fit:contain}
+  .logo-inline-svg{display:flex;align-items:center;justify-content:center;width:300px;height:120px}
+  .logo-inline-svg svg{max-width:100%;max-height:100%;width:auto;height:auto;fill:currentColor}
+  .logo-meta{display:flex;flex-wrap:wrap;gap:18px;font-family:ui-monospace,monospace;font-size:11px;color:var(--dim);justify-content:center}
+  .logo-meta-item{display:inline-flex;gap:6px;align-items:center}
+  .logo-meta-label{font-weight:700;text-transform:uppercase;letter-spacing:0.06em;color:var(--fg)}
+  .logo-meta a{color:var(--dim);word-break:break-all}
+
+  /* D6 — Component variants matrix */
+  .variant-matrix{padding:24px;border:2px solid var(--fg);box-shadow:4px 4px 0 0 #000;overflow:auto}
+  table.variant-table{border-collapse:separate;border-spacing:0 12px;width:100%}
+  .variant-table th{font-family:ui-monospace,monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--dim);text-align:center;padding:6px 12px;border-bottom:1px solid var(--line)}
+  .variant-table th:first-child{text-align:left}
+  .variant-table td{padding:8px 12px;text-align:center;vertical-align:middle}
+  .variant-row-label{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;text-align:left !important;color:var(--dim);padding-right:24px !important;white-space:nowrap}
+
+  /* E2 — Shadow ladder */
+  .shadow-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:32px 24px;padding:32px;border:2px solid var(--fg);box-shadow:4px 4px 0 0 #000}
+  .shadow-card{display:flex;flex-direction:column;align-items:center;gap:12px;cursor:pointer}
+  .shadow-block{width:120px;height:80px;border:1px solid rgba(0,0,0,0.05)}
+  .shadow-meta{display:flex;flex-direction:column;align-items:center;gap:2px;font-family:ui-monospace,monospace;font-size:10px;text-align:center}
+  .shadow-rank{font-size:18px;font-weight:800;color:var(--fg)}
+  .shadow-count{color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:0.06em}
+  .shadow-value{color:var(--dim);font-size:9px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+  /* E3 — Motion tokens */
+  .motion-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:24px}
+  .motion-block{background:#fff;border:2px solid var(--fg);box-shadow:2px 2px 0 0 #000;padding:18px}
+  .motion-block-title{font-family:ui-monospace,monospace;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--dim);margin-bottom:12px}
+  .motion-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+  .motion-chip{display:inline-flex;align-items:center;gap:4px;font-family:ui-monospace,monospace;font-size:11px;font-weight:700;background:#f5f5f5;border:1px solid var(--line);padding:4px 10px;cursor:pointer}
+  .motion-chip span{color:var(--dim);font-weight:400}
+  .motion-chip:hover{background:#000;color:#fff}
+  .motion-demo{display:flex;flex-direction:column;gap:8px}
+  .motion-demo-row{display:flex;align-items:center;gap:12px}
+  .motion-demo-label{font-family:ui-monospace,monospace;font-size:10px;color:var(--dim);min-width:60px}
+  .motion-track{flex:1;height:14px;background:#f5f5f5;position:relative;border:1px solid var(--line);overflow:hidden}
+  .motion-ball{position:absolute;top:1px;left:1px;width:12px;height:12px;border-radius:50%;animation:motion-slide var(--motion-d, 1s) cubic-bezier(0.4, 0, 0.2, 1) infinite alternate}
+  @keyframes motion-slide{0%{left:1px}100%{left:calc(100% - 13px)}}
+  .motion-keyframes{display:flex;flex-wrap:wrap;gap:5px}
+  .kf-chip{font-family:ui-monospace,monospace;font-size:10px;background:#f5f5f5;border:1px solid var(--line);padding:2px 8px;color:var(--dim)}
+
+  /* F — Stack fingerprint */
+  .stack-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;background:#fff;border:2px solid var(--fg);box-shadow:4px 4px 0 0 #000;padding:24px}
+  .stack-kind{display:flex;flex-direction:column;gap:8px}
+  .stack-kind-label{font-family:ui-monospace,monospace;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:var(--dim);padding-bottom:4px;border-bottom:1px solid var(--line)}
+  .stack-tags{display:flex;flex-wrap:wrap;gap:6px}
+  .stack-tag{display:inline-flex;align-items:center;font-family:ui-monospace,monospace;font-size:11px;font-weight:600;background:#0a4a1a;color:#fff;padding:4px 10px;cursor:help}
+
+  /* A3 — Lint findings */
+  .lint-section{background:#fff;border:2px solid var(--fg);box-shadow:4px 4px 0 0 #000;padding:16px;margin-bottom:48px}
+  .lint-section h2{margin-top:0}
+  .lint-list{display:flex;flex-direction:column;gap:6px;font-family:ui-monospace,monospace;font-size:12px}
+  .lint-row{display:flex;gap:8px;align-items:flex-start;padding:6px 8px;border-left:3px solid;background:#fafafa}
+  .lint-error{border-left-color:#7a1414}
+  .lint-warn{border-left-color:#7a4f00}
+  .lint-tag{font-weight:700;font-size:10px;letter-spacing:0.06em;background:#000;color:#fff;padding:2px 6px;flex-shrink:0}
+  .lint-error .lint-tag{background:#7a1414}
+  .lint-warn .lint-tag{background:#7a4f00}
+</style>
+</head>
+<body>
+  <header>
+    <div class="header-identity">
+      <div class="favicon-placeholder"></div>
+      <div class="header-text">
+        <div class="brand-name">Hugo Stawiarski</div>
+        <h1>DESIGN.md preview</h1>
+        <div class="subtitle">extracted from <a href="https://www.hugostawiarski.fr/" target="_blank">https://www.hugostawiarski.fr/</a></div>
+      </div>
+    </div>
+    <div class="header-badges">
+      <span class="badge badge-skip" title="Lint did not run">lint: skipped</span>
+      
+          <span class="badge badge-conf-high" title="Sourced from CSS vars / @font-face">●●● 26 high</span>
+          <span class="badge badge-conf-medium" title="Sourced from non-var CSS declarations">●●○ 0 medium</span>
+          <span class="badge badge-conf-low" title="Inferred without direct CSS source">●○○ 66 low</span>
+        
+      
+      
+      <span class="badge" style="background:#f0f0f0;color:#333" title="820px · 640px · 980px · 760px · 900px">📐 5 breakpoints</span>
+      <span class="badge" style="background:#0a4a1a;color:#fff" title="Google Analytics / GTM">🧱 1 stack signals</span>
+    </div>
+  </header>
+
+  
+
+  <div class="name-pill">Hugo Stawiarski</div>
+
+  
+
+  
+  <section>
+    <h2>Stack fingerprint</h2>
+    <p class="dim" style="font-family:ui-monospace,monospace;font-size:11px;margin-bottom:12px">1 technology signals detected from HTML + CSS source.</p>
+    <div class="stack-grid">
+      
+          <div class="stack-kind">
+            <div class="stack-kind-label">analytics</div>
+            <div class="stack-tags">
+              <span class="stack-tag" title="gtag or googletagmanager">Google Analytics / GTM</span>
+            </div>
+          </div>
+        
+    </div>
+  </section>
+  
+
+  
+  <section>
+    <h2>Visual archetype</h2>
+    <p class="dim" style="font-family:ui-monospace,monospace;font-size:11px;margin-bottom:12px">
+      Style classification against canonical archetypes (shadcn-neutral,
+      apple-glass, carbon-enterprise, polaris-friendly, ...).
+      Complementary to the technical Stack fingerprint above.
+    </p>
+    <div class="stack-grid">
+      <div class="stack-kind">
+        <div class="stack-kind-label">primary archetype</div>
+        <div class="stack-tags">
+          <span class="stack-tag" style="background:#0a4a1a;color:#fff" title="Matched apple-glass on: radius_scale=high, color_saturation=very-low, spacing_density=very-roomy, typography_weight=regular-medium-semibold-bold, shadow_intensity=strong, surface_treatment=glass.">
+            apple-glass
+             · 100%
+          </span>
+        </div>
+      </div>
+      
+      <div class="stack-kind">
+        <div class="stack-kind-label">extracted signals</div>
+        <div class="stack-tags">
+          <span class="stack-tag" style="background:#1f2937;color:#fff">radius scale: high</span><span class="stack-tag" style="background:#1f2937;color:#fff">color saturation: very-low</span><span class="stack-tag" style="background:#1f2937;color:#fff">spacing density: very-roomy</span><span class="stack-tag" style="background:#1f2937;color:#fff">typography weight: regular-medium-semibold-bold</span><span class="stack-tag" style="background:#1f2937;color:#fff">shadow intensity: strong</span><span class="stack-tag" style="background:#1f2937;color:#fff">surface treatment: glass</span>
+        </div>
+      </div>
+    </div>
+    
+    <p class="dim" style="font-family:ui-monospace,monospace;font-size:11px;margin-top:12px;line-height:1.5">
+      <strong>Why this archetype:</strong> Matched apple-glass on: radius_scale=high, color_saturation=very-low, spacing_density=very-roomy, typography_weight=regular-medium-semibold-bold, shadow_intensity=strong, surface_treatment=glass.
+    </p>
+    
+    
+    <details style="margin-top:12px;font-family:ui-monospace,monospace;font-size:11px">
+      <summary style="cursor:pointer;color:var(--dim)">Show all archetype scores</summary>
+      <ul style="margin-top:8px;list-style:none;padding-left:0">
+        <li style="display:flex;justify-content:space-between;padding:2px 0"><span>apple-glass</span><span>100.0%</span></li><li style="display:flex;justify-content:space-between;padding:2px 0"><span>marketing-gradient</span><span>75.0%</span></li><li style="display:flex;justify-content:space-between;padding:2px 0"><span>polaris-friendly</span><span>64.7%</span></li><li style="display:flex;justify-content:space-between;padding:2px 0"><span>shadcn-neutral</span><span>47.1%</span></li><li style="display:flex;justify-content:space-between;padding:2px 0"><span>porsche-precision</span><span>37.5%</span></li><li style="display:flex;justify-content:space-between;padding:2px 0"><span>material-elevation</span><span>31.3%</span></li><li style="display:flex;justify-content:space-between;padding:2px 0"><span>carbon-enterprise</span><span>20.0%</span></li><li style="display:flex;justify-content:space-between;padding:2px 0"><span>brutalist-mono</span><span>18.8%</span></li><li style="display:flex;justify-content:space-between;padding:2px 0"><span>community-polished</span><span>13.3%</span></li><li style="display:flex;justify-content:space-between;padding:2px 0"><span>govuk-conservative</span><span>0.0%</span></li><li style="display:flex;justify-content:space-between;padding:2px 0"><span>ant-china-enterprise</span><span>0.0%</span></li>
+      </ul>
+    </details>
+    
+  </section>
+  
+
+  
+
+  <section>
+    <h2>Export tokens</h2>
+    <div class="export-row">
+      <button class="export-btn export-btn-primary" data-export="design-md">Copy DESIGN.md</button>
+      <button class="export-btn export-btn-primary" data-export="agent-prompt" title="Paste into v0, Cursor, Claude, Lovable">Copy as AI agent prompt 🤖</button>
+      <button class="export-btn" data-export="tailwind">Copy as Tailwind config</button>
+      <button class="export-btn" data-export="css-vars">Copy as CSS variables</button>
+      <button class="export-btn" data-export="dtcg">Copy as DTCG JSON</button>
+      <button class="export-btn" data-export="style-dictionary">Copy as Style Dictionary</button>
+      <button class="export-btn" data-export="raw-json">Copy raw tokens.json</button>
+    </div>
+  </section>
+
+  <section>
+    <h2>Colors</h2>
+    <div class="swatches">
+      <button class="swatch" data-copy="#0d0815" title="high confidence — css_var (--bg) · used 15× in CSS">
+        <div class="swatch-fill" style="background:#0d0815"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">surface <span class="conf-dot conf-high" title="high confidence — css_var (--bg) · used 15× in CSS">●●●</span></div>
+          <div class="swatch-val">#0d0815 <span class="swatch-usage use-warm">15×</span></div>
+        </div>
+      </button>
+      <button class="swatch" data-copy="#c6ff3d" title="high confidence — css_var (--lime) · used 1× in CSS">
+        <div class="swatch-fill" style="background:#c6ff3d"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">primary <span class="conf-dot conf-high" title="high confidence — css_var (--lime) · used 1× in CSS">●●●</span></div>
+          <div class="swatch-val">#c6ff3d <span class="swatch-usage use-cold">1×</span></div>
+        </div>
+      </button>
+      <button class="swatch" data-copy="#3d7bff" title="high confidence — css_var (--blue) · used 1× in CSS">
+        <div class="swatch-fill" style="background:#3d7bff"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">secondary <span class="conf-dot conf-high" title="high confidence — css_var (--blue) · used 1× in CSS">●●●</span></div>
+          <div class="swatch-val">#3d7bff <span class="swatch-usage use-cold">1×</span></div>
+        </div>
+      </button>
+      <button class="swatch" data-copy="#ff3d81" title="high confidence — css_var (--pink) · used 1× in CSS">
+        <div class="swatch-fill" style="background:#ff3d81"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">tertiary <span class="conf-dot conf-high" title="high confidence — css_var (--pink) · used 1× in CSS">●●●</span></div>
+          <div class="swatch-val">#ff3d81 <span class="swatch-usage use-cold">1×</span></div>
+        </div>
+      </button>
+      <button class="swatch" data-copy="#f4eeff" title="high confidence — css_var (--ink) · used 1× in CSS">
+        <div class="swatch-fill" style="background:#f4eeff"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">text <span class="conf-dot conf-high" title="high confidence — css_var (--ink) · used 1× in CSS">●●●</span></div>
+          <div class="swatch-val">#f4eeff <span class="swatch-usage use-cold">1×</span></div>
+        </div>
+      </button>
+      <button class="swatch" data-copy="#a99cc4" title="high confidence — css_var (--mut) · used 1× in CSS">
+        <div class="swatch-fill" style="background:#a99cc4"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">text-muted <span class="conf-dot conf-high" title="high confidence — css_var (--mut) · used 1× in CSS">●●●</span></div>
+          <div class="swatch-val">#a99cc4 <span class="swatch-usage use-cold">1×</span></div>
+        </div>
+      </button>
+      <button class="swatch" data-copy="#ff3d52" title="low confidence — inferred (inferred from color palette) · used 1× in CSS">
+        <div class="swatch-fill" style="background:#ff3d52"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">error <span class="conf-dot conf-low" title="low confidence — inferred (inferred from color palette) · used 1× in CSS">●○○</span></div>
+          <div class="swatch-val">#ff3d52 <span class="swatch-usage use-cold">1×</span></div>
+        </div>
+      </button>
+      <button class="swatch" data-copy="#c6ff3d" title="high confidence — css_var (--lime) · used 1× in CSS">
+        <div class="swatch-fill" style="background:#c6ff3d"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">success <span class="conf-dot conf-high" title="high confidence — css_var (--lime) · used 1× in CSS">●●●</span></div>
+          <div class="swatch-val">#c6ff3d <span class="swatch-usage use-cold">1×</span></div>
+        </div>
+      </button>
+      <button class="swatch" data-copy="#c6ff3d" title="high confidence — css_var (--lime) · used 1× in CSS">
+        <div class="swatch-fill" style="background:#c6ff3d"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">lime <span class="conf-dot conf-high" title="high confidence — css_var (--lime) · used 1× in CSS">●●●</span></div>
+          <div class="swatch-val">#c6ff3d <span class="swatch-usage use-cold">1×</span></div>
+        </div>
+      </button>
+      <button class="swatch" data-copy="#9b5cff" title="high confidence — css_var (--violet) · used 1× in CSS">
+        <div class="swatch-fill" style="background:#9b5cff"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">violet <span class="conf-dot conf-high" title="high confidence — css_var (--violet) · used 1× in CSS">●●●</span></div>
+          <div class="swatch-val">#9b5cff <span class="swatch-usage use-cold">1×</span></div>
+        </div>
+      </button>
+      <button class="swatch" data-copy="#ffd23d" title="high confidence — css_var (--yellow) · used 1× in CSS">
+        <div class="swatch-fill" style="background:#ffd23d"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">yellow <span class="conf-dot conf-high" title="high confidence — css_var (--yellow) · used 1× in CSS">●●●</span></div>
+          <div class="swatch-val">#ffd23d <span class="swatch-usage use-cold">1×</span></div>
+        </div>
+      </button>
+      <button class="swatch" data-copy="#ffffff" title="high confidence — css_var (--line) · not directly referenced">
+        <div class="swatch-fill" style="background:#ffffff"></div>
+        <div class="swatch-meta">
+          <div class="swatch-key">border <span class="conf-dot conf-high" title="high confidence — css_var (--line) · not directly referenced">●●●</span></div>
+          <div class="swatch-val">#ffffff <span class="swatch-usage use-zero">—</span></div>
+        </div>
+      </button></div>
+  </section>
+
+  <section>
+    <h2>Component preview (live tokens)</h2>
+    <div class="preview-token-source" style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <div style="flex:1;min-width:0">
+        <strong>Token source:</strong>
+        <code>preview_tokens</code> (LLM-resolved, 16 keys) · <code>card</code>
+      </div>
+      <button id="dark-toggle" class="dark-toggle" style="display:none">🌙 dark mode</button>
+    </div>
+
+    <!-- HERO ZONE — brand identity at full impact -->
+    <div class="preview-hero" style="background:#0d0815;color:#f4eeff;font-family:Outfit,ui-sans-serif,system-ui,sans-serif;border-radius:24px">
+      <div class="hero-eyebrow" style="font-family:ui-monospace,ui-monospace,monospace;color:#c6ff3d">HUGO STAWIARSKI · DESIGN SYSTEM</div>
+      <h1 class="hero-display" style="font-family:&#39;Clash Display&#39;,ui-serif,Georgia,serif;color:#f4eeff;letter-spacing:-0.025em">Construisons ensemble !</h1>
+      <p class="hero-lead" style="font-family:Outfit,ui-sans-serif,sans-serif;color:#a99cc4">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</p>
+      <div class="hero-actions">
+        <button class="ds-btn ds-btn-large" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px">
+          Get started <span style="margin-left:6px">→</span>
+        </button>
+        <button class="ds-btn ds-btn-large" style="background:transparent;color:#f4eeff;border:1px solid #ffffff;border-radius:100px">
+          Documentation
+        </button>
+      </div>
+    </div>
+
+    <!-- COMPONENT GRID -->
+    <div class="preview-stage" style="background:#0d0815;color:#f4eeff;font-family:Outfit,ui-sans-serif,system-ui,sans-serif">
+      <div class="preview-card">
+        <h4>Buttons</h4>
+        <button class="ds-btn ds-btn-large" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px">
+          Primary action <span style="margin-left:4px">→</span>
+        </button>
+        <button class="ds-btn ds-btn-large" style="background:transparent;color:#f4eeff;border:1px solid #ffffff;border-radius:100px">
+          Secondary
+        </button>
+        <button class="ds-btn ds-btn-tertiary" style="background:transparent;color:#3d7bff;border:0;text-decoration:underline;justify-content:flex-start;padding-left:0">
+          Tertiary link →
+        </button>
+      </div>
+
+      <div class="preview-card">
+        <h4>Editorial card</h4>
+        <article class="ds-card ds-card-editorial" style="background:#ffffff;border:1px solid #ffffff;border-radius:24px">
+          <div class="card-eyebrow" style="font-family:ui-monospace,ui-monospace,monospace;color:#c6ff3d">FEATURE</div>
+          <div class="ds-card-title" style="font-family:&#39;Clash Display&#39;,ui-serif,Georgia,serif;color:#f4eeff">Construisons ensemble !</div>
+          <div class="ds-card-body" style="color:#a99cc4">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+          <div class="card-meta" style="font-family:ui-monospace,ui-monospace,monospace;color:#a99cc4">
+            <span>3 MIN READ</span>
+            <span class="meta-dot" style="background:#ffffff"></span>
+            <span>UPDATED TODAY</span>
+          </div>
+          <div class="card-cta-row">
+            <button class="ds-btn" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px;font-size:13px">Read more</button>
+            <button class="ds-btn ds-btn-tertiary" style="background:transparent;color:#3d7bff;border:0;font-size:13px;padding:0;text-decoration:underline">Save</button>
+          </div>
+        </article>
+      </div>
+
+      <div class="preview-card">
+        <h4>Input + badges</h4>
+        <input class="ds-input" type="text" placeholder="hello@example.com" style="background:#ffffff;color:#f4eeff;border:1px solid #ffffff;border-radius:14px" />
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          <span class="ds-badge" style="background:#c6ff3d;color:#0d0815;border-radius:100px">Featured</span>
+          <span class="ds-badge" style="background:transparent;color:#f4eeff;border:1px solid #ffffff;border-radius:100px">Outline</span>
+          <span class="ds-badge" style="background:#c6ff3d;color:#0d0815;border-radius:100px">● Live</span>
+          <span class="ds-badge" style="background:#ff3d52;color:#0d0815;border-radius:100px">● Error</span>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <h4>KPI tile</h4>
+        <div class="kpi-tile" style="background:#ffffff;border:1px solid #ffffff;border-radius:24px">
+          <div class="kpi-label" style="font-family:ui-monospace,ui-monospace,monospace;color:#a99cc4">MONTHLY ACTIVE</div>
+          <div class="kpi-value" style="font-family:&#39;Clash Display&#39;,ui-serif,Georgia,serif;color:#f4eeff;letter-spacing:-0.02em">128.4K</div>
+          <div class="kpi-trend" style="color:#c6ff3d;font-family:ui-monospace,ui-monospace,monospace">↑ 12.4% vs last month</div>
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <h4>Alerts</h4>
+        <div class="ds-alert" style="background:#ffffff;color:#f4eeff;border-left:3px solid #c6ff3d;border-radius:3px">
+          <strong>Success</strong> — Your DESIGN.md was extracted with full provenance.
+        </div>
+        <div class="ds-alert" style="background:#ffffff;color:#f4eeff;border-left:3px solid #c6ff3d;border-radius:3px">
+          <strong>Note</strong> — Token usage graph shows 11 unique tokens.
+        </div>
+        <div class="ds-alert" style="background:#ffffff;color:#f4eeff;border-left:3px solid #ff3d52;border-radius:3px">
+          <strong>Error</strong> — Could not load some stylesheets.
+        </div>
+      </div>
+
+      <div class="preview-card">
+        <h4>Code block</h4>
+        <pre class="ds-code" style="background:#ffffff;color:#f4eeff;border:1px solid #ffffff;border-radius:3px;font-family:ui-monospace,ui-monospace,monospace"><span style="color:#a99cc4">// design.tokens.ts</span>
+<span style="color:#c6ff3d">export const</span> tokens = {
+  primary:   <span style="color:#c6ff3d">"#c6ff3d"</span>,
+  surface:   <span style="color:#c6ff3d">"#0d0815"</span>,
+  text:      <span style="color:#c6ff3d">"#f4eeff"</span>,
+};</pre>
+      </div>
+
+      <div class="preview-card preview-card-wide">
+        <h4>Type hierarchy</h4>
+        <div class="hierarchy-stack">
+          <div class="h-eyebrow" style="font-family:ui-monospace,ui-monospace,monospace;color:#c6ff3d">EYEBROW · MONO</div>
+          <div class="h-display" style="font-family:&#39;Clash Display&#39;,ui-serif,Georgia,serif;color:#f4eeff;letter-spacing:-0.025em">Construisons ensemble !</div>
+          <div class="h-body" style="font-family:Outfit,ui-sans-serif,sans-serif;color:#a99cc4">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+          <a href="#" style="color:#c6ff3d;font-family:Outfit;text-decoration:underline">Read more →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section>
+    <h2>Logo</h2>
+    <div class="logo-display" style="background:#0d0815;color:#f4eeff">
+      <img src="undefined" alt="logo" class="logo-img" />
+      <div class="logo-meta">
+        <div class="logo-meta-item"><span class="logo-meta-label">source</span> <code>favicon (fallback)</code></div>
+        <div class="logo-meta-item"><span class="logo-meta-label">format</span> image/png</div>
+        <div class="logo-meta-item"><span class="logo-meta-label">size</span> 0.2KB</div>
+        <div class="logo-meta-item"><span class="logo-meta-label">url</span> <a href="data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; viewBox=&#39;0 0 100 100&#39;%3E%3Crect width=&#39;100&#39; height=&#39;100&#39; rx=&#39;22&#39; fill=&#39;%230d0815&#39;/%3E%3Ctext x=&#39;50&#39; y=&#39;68&#39; font-size=&#39;52&#39; font-family=&#39;Arial&#39; font-weight=&#39;bold&#39; fill=&#39;%23c6ff3d&#39; text-anchor=&#39;middle&#39;%3EHS%3C/text%3E%3C/svg%3E" target="_blank" style="color:#f4eeff">data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39;…</a></div>
+      </div>
+    </div>
+  </section>
+  
+
+  <!-- D6 — Component variant matrix (button states + sizes + variants) -->
+  <section>
+    <h2>Component variants matrix</h2>
+    <p class="dim" style="font-family:ui-monospace,monospace;font-size:11px;margin-bottom:12px">Each cell renders a single button using the live tokens. Use this to audit the full surface of the component at a glance.</p>
+    <div class="variant-matrix" style="background:#0d0815">
+      <table class="variant-table" style="color:#f4eeff;font-family:Outfit,ui-sans-serif,sans-serif">
+        <thead>
+          <tr><th></th><th>SM</th><th>MD</th><th>LG</th></tr>
+        </thead>
+        <tbody>
+          
+            <tr>
+              <td class="variant-row-label">Primary · default</td>
+              
+                <td>
+                  <button class="ds-btn" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px;opacity:1;padding:6px 12px;font-size:12px;">
+                    Action SM
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px;opacity:1;padding:10px 20px;font-size:14px;">
+                    Action MD
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px;opacity:1;padding:14px 28px;font-size:16px;">
+                    Action LG
+                  </button>
+                </td>
+              
+            </tr>
+          
+            <tr>
+              <td class="variant-row-label">Primary · hover</td>
+              
+                <td>
+                  <button class="ds-btn" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px;opacity:0.9;padding:6px 12px;font-size:12px;">
+                    Action SM
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px;opacity:0.9;padding:10px 20px;font-size:14px;">
+                    Action MD
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px;opacity:0.9;padding:14px 28px;font-size:16px;">
+                    Action LG
+                  </button>
+                </td>
+              
+            </tr>
+          
+            <tr>
+              <td class="variant-row-label">Primary · disabled</td>
+              
+                <td>
+                  <button class="ds-btn" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px;opacity:0.4;padding:6px 12px;font-size:12px;">
+                    Action SM
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px;opacity:0.4;padding:10px 20px;font-size:14px;">
+                    Action MD
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:#c6ff3d;color:#0d0815;border:1px solid #c6ff3d;border-radius:100px;opacity:0.4;padding:14px 28px;font-size:16px;">
+                    Action LG
+                  </button>
+                </td>
+              
+            </tr>
+          
+            <tr>
+              <td class="variant-row-label">Secondary · default</td>
+              
+                <td>
+                  <button class="ds-btn" style="background:transparent;color:#f4eeff;border:1px solid #ffffff;border-radius:100px;opacity:1;padding:6px 12px;font-size:12px;">
+                    Action SM
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:transparent;color:#f4eeff;border:1px solid #ffffff;border-radius:100px;opacity:1;padding:10px 20px;font-size:14px;">
+                    Action MD
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:transparent;color:#f4eeff;border:1px solid #ffffff;border-radius:100px;opacity:1;padding:14px 28px;font-size:16px;">
+                    Action LG
+                  </button>
+                </td>
+              
+            </tr>
+          
+            <tr>
+              <td class="variant-row-label">Secondary · hover</td>
+              
+                <td>
+                  <button class="ds-btn" style="background:transparent;color:#f4eeff;border:1px solid #ffffff;border-radius:100px;opacity:0.7;padding:6px 12px;font-size:12px;">
+                    Action SM
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:transparent;color:#f4eeff;border:1px solid #ffffff;border-radius:100px;opacity:0.7;padding:10px 20px;font-size:14px;">
+                    Action MD
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:transparent;color:#f4eeff;border:1px solid #ffffff;border-radius:100px;opacity:0.7;padding:14px 28px;font-size:16px;">
+                    Action LG
+                  </button>
+                </td>
+              
+            </tr>
+          
+            <tr>
+              <td class="variant-row-label">Tertiary · default</td>
+              
+                <td>
+                  <button class="ds-btn" style="background:transparent;color:#3d7bff;border:1px solid transparent;border-radius:100px;opacity:1;padding:6px 12px;font-size:12px;text-decoration:underline">
+                    Link SM
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:transparent;color:#3d7bff;border:1px solid transparent;border-radius:100px;opacity:1;padding:10px 20px;font-size:14px;text-decoration:underline">
+                    Link MD
+                  </button>
+                </td>
+              
+                <td>
+                  <button class="ds-btn" style="background:transparent;color:#3d7bff;border:1px solid transparent;border-radius:100px;opacity:1;padding:14px 28px;font-size:16px;text-decoration:underline">
+                    Link LG
+                  </button>
+                </td>
+              
+            </tr>
+          
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h2>Spacing</h2>
+    <div class="scale-row"><div class="space-cell" data-copy="4px"><div class="space-block" style="width:8px;height:8px"></div><div class="space-key">xs</div><div class="space-val">4px</div></div><div class="space-cell" data-copy="8px"><div class="space-block" style="width:10.666666666666666px;height:10.666666666666666px"></div><div class="space-key">sm</div><div class="space-val">8px</div></div><div class="space-cell" data-copy="16px"><div class="space-block" style="width:21.333333333333332px;height:21.333333333333332px"></div><div class="space-key">md</div><div class="space-val">16px</div></div><div class="space-cell" data-copy="24px"><div class="space-block" style="width:32px;height:32px"></div><div class="space-key">lg</div><div class="space-val">24px</div></div><div class="space-cell" data-copy="32px"><div class="space-block" style="width:42.666666666666664px;height:42.666666666666664px"></div><div class="space-key">xl</div><div class="space-val">32px</div></div><div class="space-cell" data-copy="48px"><div class="space-block" style="width:64px;height:64px"></div><div class="space-key">2xl</div><div class="space-val">48px</div></div></div>
+  </section>
+
+  <section>
+    <h2>Radius</h2>
+    <div class="scale-row"><div class="radius-cell" data-copy="3px"><div class="radius-block" style="border-radius:3px"></div><div class="radius-key">sm</div><div class="radius-val">3px</div></div><div class="radius-cell" data-copy="14px"><div class="radius-block" style="border-radius:14px"></div><div class="radius-key">md</div><div class="radius-val">14px</div></div><div class="radius-cell" data-copy="24px"><div class="radius-block" style="border-radius:24px"></div><div class="radius-key">lg</div><div class="radius-val">24px</div></div><div class="radius-cell" data-copy="100px"><div class="radius-block" style="border-radius:32px"></div><div class="radius-key">full</div><div class="radius-val">100px</div></div><div class="radius-cell" data-copy="9999px"><div class="radius-block" style="border-radius:32px"></div><div class="radius-key">xl</div><div class="radius-val">full</div></div></div>
+  </section>
+
+  
+  <section>
+    <h2>Shadows · elevation ladder</h2>
+    <p class="dim" style="font-family:ui-monospace,monospace;font-size:11px;margin-bottom:12px">5 unique shadow values found in source CSS. Cards rendered live with the shadow applied.</p>
+    <div class="shadow-grid" style="background:#0d0815">
+      
+        <div class="shadow-card" data-copy="0 18px 50px rgba(0,0,0,.45)" title="Click to copy box-shadow value">
+          <div class="shadow-block" style="background:#ffffff;box-shadow:0 18px 50px rgba(0,0,0,.45);border-radius:24px"></div>
+          <div class="shadow-meta">
+            <div class="shadow-rank">1</div>
+            <div class="shadow-count">1× use</div>
+            <div class="shadow-value">0 18px 50px rgba(0,0,0,.45)</div>
+          </div>
+        </div>
+      
+        <div class="shadow-card" data-copy="0 12px 34px rgba(0,0,0,.4)" title="Click to copy box-shadow value">
+          <div class="shadow-block" style="background:#ffffff;box-shadow:0 12px 34px rgba(0,0,0,.4);border-radius:24px"></div>
+          <div class="shadow-meta">
+            <div class="shadow-rank">2</div>
+            <div class="shadow-count">1× use</div>
+            <div class="shadow-value">0 12px 34px rgba(0,0,0,.4)</div>
+          </div>
+        </div>
+      
+        <div class="shadow-card" data-copy="0 0 12px var(--lime)" title="Click to copy box-shadow value">
+          <div class="shadow-block" style="background:#ffffff;box-shadow:0 0 12px var(--lime);border-radius:24px"></div>
+          <div class="shadow-meta">
+            <div class="shadow-rank">3</div>
+            <div class="shadow-count">1× use</div>
+            <div class="shadow-value">0 0 12px var(--lime)</div>
+          </div>
+        </div>
+      
+        <div class="shadow-card" data-copy="0 30px 80px rgba(0,0,0,.5)" title="Click to copy box-shadow value">
+          <div class="shadow-block" style="background:#ffffff;box-shadow:0 30px 80px rgba(0,0,0,.5);border-radius:24px"></div>
+          <div class="shadow-meta">
+            <div class="shadow-rank">4</div>
+            <div class="shadow-count">1× use</div>
+            <div class="shadow-value">0 30px 80px rgba(0,0,0,.5)</div>
+          </div>
+        </div>
+      
+        <div class="shadow-card" data-copy="0 30px 90px rgba(0,0,0,.6)" title="Click to copy box-shadow value">
+          <div class="shadow-block" style="background:#ffffff;box-shadow:0 30px 90px rgba(0,0,0,.6);border-radius:24px"></div>
+          <div class="shadow-meta">
+            <div class="shadow-rank">5</div>
+            <div class="shadow-count">1× use</div>
+            <div class="shadow-value">0 30px 90px rgba(0,0,0,.6)</div>
+          </div>
+        </div>
+      
+    </div>
+  </section>
+  
+
+  
+  <section>
+    <h2>Motion tokens</h2>
+    <div class="motion-grid">
+      
+        <div class="motion-block">
+          <div class="motion-block-title">Durations</div>
+          <div class="motion-chips">
+            <span class="motion-chip" data-copy="25s" title="12× declarations">25s <span>12×</span></span><span class="motion-chip" data-copy="4s" title="11× declarations">4s <span>11×</span></span><span class="motion-chip" data-copy="3s" title="11× declarations">3s <span>11×</span></span><span class="motion-chip" data-copy="2s" title="6× declarations">2s <span>6×</span></span><span class="motion-chip" data-copy="35s" title="4× declarations">35s <span>4×</span></span><span class="motion-chip" data-copy="1s" title="2× declarations">1s <span>2×</span></span><span class="motion-chip" data-copy="6s" title="2× declarations">6s <span>2×</span></span><span class="motion-chip" data-copy="5s" title="2× declarations">5s <span>2×</span></span><span class="motion-chip" data-copy="9s" title="2× declarations">9s <span>2×</span></span><span class="motion-chip" data-copy="8s" title="1× declarations">8s <span>1×</span></span>
+          </div>
+          <!-- Live demo: ball animates with each duration -->
+          <div class="motion-demo">
+            
+              <div class="motion-demo-row">
+                <span class="motion-demo-label">25s</span>
+                <div class="motion-track">
+                  <div class="motion-ball" style="--motion-d:25s;background:#c6ff3d"></div>
+                </div>
+              </div>
+            
+              <div class="motion-demo-row">
+                <span class="motion-demo-label">4s</span>
+                <div class="motion-track">
+                  <div class="motion-ball" style="--motion-d:4s;background:#c6ff3d"></div>
+                </div>
+              </div>
+            
+              <div class="motion-demo-row">
+                <span class="motion-demo-label">3s</span>
+                <div class="motion-track">
+                  <div class="motion-ball" style="--motion-d:3s;background:#c6ff3d"></div>
+                </div>
+              </div>
+            
+              <div class="motion-demo-row">
+                <span class="motion-demo-label">2s</span>
+                <div class="motion-track">
+                  <div class="motion-ball" style="--motion-d:2s;background:#c6ff3d"></div>
+                </div>
+              </div>
+            
+          </div>
+        </div>
+      
+      
+        <div class="motion-block">
+          <div class="motion-block-title">Easings</div>
+          <div class="motion-chips">
+            <span class="motion-chip" data-copy="cubic-bezier(.16,1,.3,1)" title="7× declarations">cubic-bezier(.16,1,.3,1) <span>7×</span></span><span class="motion-chip" data-copy="cubic-bezier(.7,0,.2,1)" title="2× declarations">cubic-bezier(.7,0,.2,1) <span>2×</span></span>
+          </div>
+        </div>
+      
+      
+        <div class="motion-block">
+          <div class="motion-block-title">@keyframes (8)</div>
+          <div class="motion-keyframes">
+            <span class="kf-chip">drift1</span><span class="kf-chip">drift2</span><span class="kf-chip">drift3</span><span class="kf-chip">up</span><span class="kf-chip">fill</span><span class="kf-chip">pulse</span><span class="kf-chip">shine</span><span class="kf-chip">slide</span>
+          </div>
+        </div>
+      
+    </div>
+  </section>
+  
+
+  <section>
+    <h2>@font-face declarations</h2>
+    
+    <div class="fontface-grid">
+      
+        <div class="fontface-card">
+          <div class="fontface-family">Outfit</div>
+          <dl class="meta-grid" style="margin-top:8px">
+            <dt>weight</dt><dd>300</dd>
+            <dt>style</dt><dd>normal</dd>
+            <dt>display</dt><dd>swap</dd>
+            
+            <dt>formats</dt><dd>truetype</dd>
+          </dl>
+          <details style="margin-top:10px"><summary>1 src url(s)</summary><div class="url-line">https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4W61C4E.ttf</div></details>
+        </div>
+      
+        <div class="fontface-card">
+          <div class="fontface-family">Outfit</div>
+          <dl class="meta-grid" style="margin-top:8px">
+            <dt>weight</dt><dd>400</dd>
+            <dt>style</dt><dd>normal</dd>
+            <dt>display</dt><dd>swap</dd>
+            
+            <dt>formats</dt><dd>truetype</dd>
+          </dl>
+          <details style="margin-top:10px"><summary>1 src url(s)</summary><div class="url-line">https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4TC1C4E.ttf</div></details>
+        </div>
+      
+        <div class="fontface-card">
+          <div class="fontface-family">Outfit</div>
+          <dl class="meta-grid" style="margin-top:8px">
+            <dt>weight</dt><dd>500</dd>
+            <dt>style</dt><dd>normal</dd>
+            <dt>display</dt><dd>swap</dd>
+            
+            <dt>formats</dt><dd>truetype</dd>
+          </dl>
+          <details style="margin-top:10px"><summary>1 src url(s)</summary><div class="url-line">https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4QK1C4E.ttf</div></details>
+        </div>
+      
+        <div class="fontface-card">
+          <div class="fontface-family">Outfit</div>
+          <dl class="meta-grid" style="margin-top:8px">
+            <dt>weight</dt><dd>600</dd>
+            <dt>style</dt><dd>normal</dd>
+            <dt>display</dt><dd>swap</dd>
+            
+            <dt>formats</dt><dd>truetype</dd>
+          </dl>
+          <details style="margin-top:10px"><summary>1 src url(s)</summary><div class="url-line">https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4e6yC4E.ttf</div></details>
+        </div>
+      
+        <div class="fontface-card">
+          <div class="fontface-family">Outfit</div>
+          <dl class="meta-grid" style="margin-top:8px">
+            <dt>weight</dt><dd>700</dd>
+            <dt>style</dt><dd>normal</dd>
+            <dt>display</dt><dd>swap</dd>
+            
+            <dt>formats</dt><dd>truetype</dd>
+          </dl>
+          <details style="margin-top:10px"><summary>1 src url(s)</summary><div class="url-line">https://fonts.gstatic.com/s/outfit/v15/QGYyz_MVcBeNP4NjuGObqx1XmO1I4deyC4E.ttf</div></details>
+        </div>
+      
+        <div class="fontface-card">
+          <div class="fontface-family">Clash Display</div>
+          <dl class="meta-grid" style="margin-top:8px">
+            <dt>weight</dt><dd>500</dd>
+            <dt>style</dt><dd>normal</dd>
+            <dt>display</dt><dd>swap</dd>
+            
+            <dt>formats</dt><dd>woff2, woff, truetype</dd>
+          </dl>
+          <details style="margin-top:10px"><summary>3 src url(s)</summary><div class="url-line">//cdn.fontshare.com/wf/2GQIT54GKQY3JRFTSHS4ARTRNRQISSAA/3CIP5EBHRRHE5FVQU3VFROPUERNDSTDF/JTSL5QESUXATU47LCPUNHZQBDDIWDOSW.woff2</div><div class="url-line">//cdn.fontshare.com/wf/2GQIT54GKQY3JRFTSHS4ARTRNRQISSAA/3CIP5EBHRRHE5FVQU3VFROPUERNDSTDF/JTSL5QESUXATU47LCPUNHZQBDDIWDOSW.woff</div><div class="url-line">//cdn.fontshare.com/wf/2GQIT54GKQY3JRFTSHS4ARTRNRQISSAA/3CIP5EBHRRHE5FVQU3VFROPUERNDSTDF/JTSL5QESUXATU47LCPUNHZQBDDIWDOSW.ttf</div></details>
+        </div>
+      
+        <div class="fontface-card">
+          <div class="fontface-family">Clash Display</div>
+          <dl class="meta-grid" style="margin-top:8px">
+            <dt>weight</dt><dd>600</dd>
+            <dt>style</dt><dd>normal</dd>
+            <dt>display</dt><dd>swap</dd>
+            
+            <dt>formats</dt><dd>woff2, woff, truetype</dd>
+          </dl>
+          <details style="margin-top:10px"><summary>3 src url(s)</summary><div class="url-line">//cdn.fontshare.com/wf/FPDAZ2S6SW4QMSRIIKNNGTPM6VIXYMKO/5HNPQ453FRLIQWV2FNOBUU3FKTDZQVSG/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.woff2</div><div class="url-line">//cdn.fontshare.com/wf/FPDAZ2S6SW4QMSRIIKNNGTPM6VIXYMKO/5HNPQ453FRLIQWV2FNOBUU3FKTDZQVSG/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.woff</div><div class="url-line">//cdn.fontshare.com/wf/FPDAZ2S6SW4QMSRIIKNNGTPM6VIXYMKO/5HNPQ453FRLIQWV2FNOBUU3FKTDZQVSG/Z3MGHFHX6DCTLQ55LJYRJ5MDCZPMFZU6.ttf</div></details>
+        </div>
+      
+        <div class="fontface-card">
+          <div class="fontface-family">Clash Display</div>
+          <dl class="meta-grid" style="margin-top:8px">
+            <dt>weight</dt><dd>700</dd>
+            <dt>style</dt><dd>normal</dd>
+            <dt>display</dt><dd>swap</dd>
+            
+            <dt>formats</dt><dd>woff2, woff, truetype</dd>
+          </dl>
+          <details style="margin-top:10px"><summary>3 src url(s)</summary><div class="url-line">//cdn.fontshare.com/wf/BFBSY7LX5W2U2EROCLVVTQP4VS7S4PC3/IIUX4FGTMD2LK2VWD3RVTAS4SSMUN7B5/53RZKGODFYDW3QHTIL7IPOWTBCSUEZK7.woff2</div><div class="url-line">//cdn.fontshare.com/wf/BFBSY7LX5W2U2EROCLVVTQP4VS7S4PC3/IIUX4FGTMD2LK2VWD3RVTAS4SSMUN7B5/53RZKGODFYDW3QHTIL7IPOWTBCSUEZK7.woff</div><div class="url-line">//cdn.fontshare.com/wf/BFBSY7LX5W2U2EROCLVVTQP4VS7S4PC3/IIUX4FGTMD2LK2VWD3RVTAS4SSMUN7B5/53RZKGODFYDW3QHTIL7IPOWTBCSUEZK7.ttf</div></details>
+        </div>
+      
+    </div>
+    
+  </section>
+
+  <section>
+    <h2>Typography</h2>
+    
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">display-hero <span class="conf-dot conf-low" title="low confidence (5 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Clash Display · 600 · 148px</span>
+        </div>
+        <div class="type-sample" style="font-family:'Clash Display', sans-serif;font-size:148px;font-weight:600;line-height:0.92;letter-spacing:-0.035em;">Construisons ensemble !</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">display-large <span class="conf-dot conf-low" title="low confidence (5 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Clash Display · 600 · 90px</span>
+        </div>
+        <div class="type-sample" style="font-family:'Clash Display', sans-serif;font-size:90px;font-weight:600;line-height:1.12;letter-spacing:-0.03em;">Construisons ensemble !</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">section-heading <span class="conf-dot conf-low" title="low confidence (5 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Clash Display · 600 · 72px</span>
+        </div>
+        <div class="type-sample" style="font-family:'Clash Display', sans-serif;font-size:72px;font-weight:600;line-height:1.02;letter-spacing:-0.025em;">Construisons ensemble !</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">subheading-large <span class="conf-dot conf-low" title="low confidence (5 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Clash Display · 600 · 52px</span>
+        </div>
+        <div class="type-sample" style="font-family:'Clash Display', sans-serif;font-size:52px;font-weight:600;line-height:1.05;letter-spacing:-0.02em;">Construisons ensemble !</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">subheading <span class="conf-dot conf-low" title="low confidence (5 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Clash Display · 600 · 26px</span>
+        </div>
+        <div class="type-sample" style="font-family:'Clash Display', sans-serif;font-size:26px;font-weight:600;line-height:1.12;letter-spacing:-0.01em;">Construisons ensemble !</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">body-large <span class="conf-dot conf-low" title="low confidence (4 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Outfit · 400 · 19px</span>
+        </div>
+        <div class="type-sample" style="font-family:Outfit, sans-serif;font-size:19px;font-weight:400;line-height:1.45;">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">body <span class="conf-dot conf-low" title="low confidence (4 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Outfit · 400 · 16px</span>
+        </div>
+        <div class="type-sample" style="font-family:Outfit, sans-serif;font-size:16px;font-weight:400;line-height:1.5;">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">body-small <span class="conf-dot conf-low" title="low confidence (4 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Outfit · 400 · 14px</span>
+        </div>
+        <div class="type-sample" style="font-family:Outfit, sans-serif;font-size:14px;font-weight:400;line-height:1.5;">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">button <span class="conf-dot conf-low" title="low confidence (4 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Outfit · 600 · 16px</span>
+        </div>
+        <div class="type-sample" style="font-family:Outfit, sans-serif;font-size:16px;font-weight:600;line-height:1.4;">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">button-small <span class="conf-dot conf-low" title="low confidence (4 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Outfit · 600 · 13.5px</span>
+        </div>
+        <div class="type-sample" style="font-family:Outfit, sans-serif;font-size:13.5px;font-weight:600;line-height:1.4;">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">link <span class="conf-dot conf-low" title="low confidence (4 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Outfit · 600 · 14px</span>
+        </div>
+        <div class="type-sample" style="font-family:Outfit, sans-serif;font-size:14px;font-weight:600;line-height:1.5;">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">caption <span class="conf-dot conf-low" title="low confidence (5 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Outfit · 600 · 13px</span>
+        </div>
+        <div class="type-sample" style="font-family:Outfit, sans-serif;font-size:13px;font-weight:600;line-height:1.45;letter-spacing:0.18em;">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">caption-small <span class="conf-dot conf-low" title="low confidence (4 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Outfit · 500 · 12px</span>
+        </div>
+        <div class="type-sample" style="font-family:Outfit, sans-serif;font-size:12px;font-weight:500;line-height:1.5;">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">label <span class="conf-dot conf-low" title="low confidence (6 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Outfit · 600 · 13px</span>
+        </div>
+        <div class="type-sample" style="font-family:Outfit, sans-serif;font-size:13px;font-weight:600;line-height:1.45;letter-spacing:0.18em;">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+      </div>
+      <div class="type-row">
+        <div class="type-label">
+          <span class="chip">micro <span class="conf-dot conf-low" title="low confidence (4 properties) — hover individual specs for source">●○○</span></span>
+          <span class="dim">Outfit · 500 · 11px</span>
+        </div>
+        <div class="type-sample" style="font-family:Outfit, sans-serif;font-size:11px;font-weight:500;line-height:1.45;">Hugo Stawiarski Développeur web, Magento, électronique &amp; IA</div>
+      </div>
+  </section>
+
+  <section>
+    <h2>Token usage graph</h2>
+    
+    <p class="dim" style="font-family:ui-monospace,monospace;font-size:11px;margin-bottom:12px">Most-referenced tokens are canonical. Zero references suggest legacy/dead tokens.</p>
+    <div class="usage-grid">
+      <div class="usage-row">
+          <span class="mono usage-name">--lime</span>
+          <span class="usage-bar" style="width:100%"></span>
+          <span class="mono usage-count">44× refs · 1× decl</span>
+        </div><div class="usage-row">
+          <span class="mono usage-name">--mut</span>
+          <span class="usage-bar" style="width:78%"></span>
+          <span class="mono usage-count">26× refs · 1× decl</span>
+        </div><div class="usage-row">
+          <span class="mono usage-name">--line</span>
+          <span class="usage-bar" style="width:72%"></span>
+          <span class="mono usage-count">24× refs · 1× decl</span>
+        </div><div class="usage-row">
+          <span class="mono usage-name">--ink</span>
+          <span class="usage-bar" style="width:27%"></span>
+          <span class="mono usage-count">9× refs · 1× decl</span>
+        </div><div class="usage-row">
+          <span class="mono usage-name">--pink</span>
+          <span class="usage-bar" style="width:27%"></span>
+          <span class="mono usage-count">9× refs · 1× decl</span>
+        </div><div class="usage-row">
+          <span class="mono usage-name">--violet</span>
+          <span class="usage-bar" style="width:21%"></span>
+          <span class="mono usage-count">7× refs · 1× decl</span>
+        </div><div class="usage-row">
+          <span class="mono usage-name">--card</span>
+          <span class="usage-bar" style="width:21%"></span>
+          <span class="mono usage-count">7× refs · 1× decl</span>
+        </div><div class="usage-row">
+          <span class="mono usage-name">--blue</span>
+          <span class="usage-bar" style="width:18%"></span>
+          <span class="mono usage-count">6× refs · 1× decl</span>
+        </div><div class="usage-row">
+          <span class="mono usage-name">--gc</span>
+          <span class="usage-bar" style="width:15%"></span>
+          <span class="mono usage-count">5× refs · 10× decl</span>
+        </div><div class="usage-row">
+          <span class="mono usage-name">--bg</span>
+          <span class="usage-bar" style="width:9%"></span>
+          <span class="mono usage-count">3× refs · 1× decl</span>
+        </div><div class="usage-row">
+          <span class="mono usage-name">--yellow</span>
+          <span class="usage-bar" style="width:9%"></span>
+          <span class="mono usage-count">3× refs · 1× decl</span>
+        </div>
+    </div>
+    
+  </section>
+
+  <section>
+    <h2>Native CSS tokens (ground truth)</h2>
+    
+    <p class="dim" style="font-family:ui-monospace,monospace;font-size:11px;margin-bottom:12px">20 declarations found · primitives shown first, aliases (var-of-var) hidden by default</p>
+    <div class="vars-table-wrap">
+      <table class="vars-table">
+        <thead><tr><th>name</th><th>value</th><th>scope</th><th>refs</th><th>kind</th></tr></thead>
+        <tbody id="cssvars-tbody">
+          <tr class="var-row is-primitive" data-copy="#0d0815" title="Click to copy">
+              <td class="mono">--bg</td>
+              <td class="mono"><span style="display:inline-block;width:14px;height:14px;background:#0d0815;border:1px solid #ccc;vertical-align:middle;margin-right:6px"></span>#0d0815</td>
+              <td class="mono dim">/* ── inline &lt;style&gt; #1 ── */ :root</td>
+              <td class="mono">3</td>
+              <td class="mono pill-prim">primitive</td>
+            </tr><tr class="var-row is-primitive" data-copy="#f4eeff" title="Click to copy">
+              <td class="mono">--ink</td>
+              <td class="mono"><span style="display:inline-block;width:14px;height:14px;background:#f4eeff;border:1px solid #ccc;vertical-align:middle;margin-right:6px"></span>#f4eeff</td>
+              <td class="mono dim">/* ── inline &lt;style&gt; #1 ── */ :root</td>
+              <td class="mono">9</td>
+              <td class="mono pill-prim">primitive</td>
+            </tr><tr class="var-row is-primitive" data-copy="#a99cc4" title="Click to copy">
+              <td class="mono">--mut</td>
+              <td class="mono"><span style="display:inline-block;width:14px;height:14px;background:#a99cc4;border:1px solid #ccc;vertical-align:middle;margin-right:6px"></span>#a99cc4</td>
+              <td class="mono dim">/* ── inline &lt;style&gt; #1 ── */ :root</td>
+              <td class="mono">26</td>
+              <td class="mono pill-prim">primitive</td>
+            </tr><tr class="var-row is-primitive" data-copy="#ff3d81" title="Click to copy">
+              <td class="mono">--pink</td>
+              <td class="mono"><span style="display:inline-block;width:14px;height:14px;background:#ff3d81;border:1px solid #ccc;vertical-align:middle;margin-right:6px"></span>#ff3d81</td>
+              <td class="mono dim">/* ── inline &lt;style&gt; #1 ── */ :root</td>
+              <td class="mono">9</td>
+              <td class="mono pill-prim">primitive</td>
+            </tr><tr class="var-row is-primitive" data-copy="#3d7bff" title="Click to copy">
+              <td class="mono">--blue</td>
+              <td class="mono"><span style="display:inline-block;width:14px;height:14px;background:#3d7bff;border:1px solid #ccc;vertical-align:middle;margin-right:6px"></span>#3d7bff</td>
+              <td class="mono dim">/* ── inline &lt;style&gt; #1 ── */ :root</td>
+              <td class="mono">6</td>
+              <td class="mono pill-prim">primitive</td>
+            </tr><tr class="var-row is-primitive" data-copy="#c6ff3d" title="Click to copy">
+              <td class="mono">--lime</td>
+              <td class="mono"><span style="display:inline-block;width:14px;height:14px;background:#c6ff3d;border:1px solid #ccc;vertical-align:middle;margin-right:6px"></span>#c6ff3d</td>
+              <td class="mono dim">/* ── inline &lt;style&gt; #1 ── */ :root</td>
+              <td class="mono">44</td>
+              <td class="mono pill-prim">primitive</td>
+            </tr><tr class="var-row is-primitive" data-copy="#9b5cff" title="Click to copy">
+              <td class="mono">--violet</td>
+              <td class="mono"><span style="display:inline-block;width:14px;height:14px;background:#9b5cff;border:1px solid #ccc;vertical-align:middle;margin-right:6px"></span>#9b5cff</td>
+              <td class="mono dim">/* ── inline &lt;style&gt; #1 ── */ :root</td>
+              <td class="mono">7</td>
+              <td class="mono pill-prim">primitive</td>
+            </tr><tr class="var-row is-primitive" data-copy="#ffd23d" title="Click to copy">
+              <td class="mono">--yellow</td>
+              <td class="mono"><span style="display:inline-block;width:14px;height:14px;background:#ffd23d;border:1px solid #ccc;vertical-align:middle;margin-right:6px"></span>#ffd23d</td>
+              <td class="mono dim">/* ── inline &lt;style&gt; #1 ── */ :root</td>
+              <td class="mono">3</td>
+              <td class="mono pill-prim">primitive</td>
+            </tr><tr class="var-row is-primitive" data-copy="rgba(255,255,255,.04)" title="Click to copy">
+              <td class="mono">--card</td>
+              <td class="mono"><span style="display:inline-block;width:14px;height:14px;background:rgba(255,255,255,.04);border:1px solid #ccc;vertical-align:middle;margin-right:6px"></span>rgba(255,255,255,.04)</td>
+              <td class="mono dim">/* ── inline &lt;style&gt; #1 ── */ :root</td>
+              <td class="mono">7</td>
+              <td class="mono pill-prim">primitive</td>
+            </tr><tr class="var-row is-primitive" data-copy="rgba(255,255,255,.1)" title="Click to copy">
+              <td class="mono">--line</td>
+              <td class="mono"><span style="display:inline-block;width:14px;height:14px;background:rgba(255,255,255,.1);border:1px solid #ccc;vertical-align:middle;margin-right:6px"></span>rgba(255,255,255,.1)</td>
+              <td class="mono dim">/* ── inline &lt;style&gt; #1 ── */ :root</td>
+              <td class="mono">24</td>
+              <td class="mono pill-prim">primitive</td>
+            </tr><tr class="var-row is-alias" data-copy="var(--pink)" title="Click to copy">
+              <td class="mono">--gc</td>
+              <td class="mono">var(--pink)</td>
+              <td class="mono dim">/* ── inline style=&quot;&quot; attr ── */ .__inline1</td>
+              <td class="mono">5</td>
+              <td class="mono pill-alias">alias</td>
+            </tr><tr class="var-row is-alias" data-copy="var(--blue)" title="Click to copy">
+              <td class="mono">--gc</td>
+              <td class="mono">var(--blue)</td>
+              <td class="mono dim">/* ── inline style=&quot;&quot; attr ── */ .__inline2</td>
+              <td class="mono">5</td>
+              <td class="mono pill-alias">alias</td>
+            </tr><tr class="var-row is-alias" data-copy="var(--yellow)" title="Click to copy">
+              <td class="mono">--gc</td>
+              <td class="mono">var(--yellow)</td>
+              <td class="mono dim">/* ── inline style=&quot;&quot; attr ── */ .__inline3</td>
+              <td class="mono">5</td>
+              <td class="mono pill-alias">alias</td>
+            </tr><tr class="var-row is-alias" data-copy="var(--violet)" title="Click to copy">
+              <td class="mono">--gc</td>
+              <td class="mono">var(--violet)</td>
+              <td class="mono dim">/* ── inline style=&quot;&quot; attr ── */ .__inline4</td>
+              <td class="mono">5</td>
+              <td class="mono pill-alias">alias</td>
+            </tr><tr class="var-row is-alias" data-copy="var(--pink)" title="Click to copy">
+              <td class="mono">--gc</td>
+              <td class="mono">var(--pink)</td>
+              <td class="mono dim">/* ── inline style=&quot;&quot; attr ── */ .__inline5</td>
+              <td class="mono">5</td>
+              <td class="mono pill-alias">alias</td>
+            </tr><tr class="var-row is-alias" data-copy="var(--yellow)" title="Click to copy">
+              <td class="mono">--gc</td>
+              <td class="mono">var(--yellow)</td>
+              <td class="mono dim">/* ── inline style=&quot;&quot; attr ── */ .__inline6</td>
+              <td class="mono">5</td>
+              <td class="mono pill-alias">alias</td>
+            </tr><tr class="var-row is-alias" data-copy="var(--lime)" title="Click to copy">
+              <td class="mono">--gc</td>
+              <td class="mono">var(--lime)</td>
+              <td class="mono dim">/* ── inline style=&quot;&quot; attr ── */ .__inline7</td>
+              <td class="mono">5</td>
+              <td class="mono pill-alias">alias</td>
+            </tr><tr class="var-row is-alias" data-copy="var(--violet)" title="Click to copy">
+              <td class="mono">--gc</td>
+              <td class="mono">var(--violet)</td>
+              <td class="mono dim">/* ── inline style=&quot;&quot; attr ── */ .__inline8</td>
+              <td class="mono">5</td>
+              <td class="mono pill-alias">alias</td>
+            </tr><tr class="var-row is-alias" data-copy="var(--blue)" title="Click to copy">
+              <td class="mono">--gc</td>
+              <td class="mono">var(--blue)</td>
+              <td class="mono dim">/* ── inline style=&quot;&quot; attr ── */ .__inline9</td>
+              <td class="mono">5</td>
+              <td class="mono pill-alias">alias</td>
+            </tr><tr class="var-row is-alias" data-copy="var(--pink)" title="Click to copy">
+              <td class="mono">--gc</td>
+              <td class="mono">var(--pink)</td>
+              <td class="mono dim">/* ── inline style=&quot;&quot; attr ── */ .__inline10</td>
+              <td class="mono">5</td>
+              <td class="mono pill-alias">alias</td>
+            </tr>
+        </tbody>
+      </table>
+    </div>
+    <label class="show-aliases-toggle">
+      <input type="checkbox" id="show-aliases" /> show aliases
+    </label>
+    
+  </section>
+
+  <section>
+    <h2>WCAG contrast matrix</h2>
+    <div id="contrast-matrix" class="matrix-wrap"><p class="empty" style="padding:16px">Computing…</p></div>
+    <div class="matrix-legend">
+      <span><i style="background:#d9f5dd"></i> AAA (≥7.0)</span>
+      <span><i style="background:#fff7d6"></i> AA (≥4.5)</span>
+      <span><i style="background:#fde2e2"></i> Fail (&lt;4.5)</span>
+      <span style="color:var(--dim)">cell shows ratio · hover for status</span>
+    </div>
+  </section>
+
+  <section>
+    <h2>DESIGN.md (raw)</h2>
+    <pre><code class="language-markdown">---
+name: Hugo Stawiarski
+colors:
+  primary: &quot;#c6ff3d&quot;
+  secondary: &quot;#3d7bff&quot;
+  tertiary: &quot;#ff3d81&quot;
+  surface: &quot;#0d0815&quot;
+  text: &quot;#f4eeff&quot;
+  text-muted: &quot;#a99cc4&quot;
+  border: &quot;#ffffff&quot;
+  error: &quot;#ff3d52&quot;
+  success: &quot;#c6ff3d&quot;
+  lime: &quot;#c6ff3d&quot;
+  violet: &quot;#9b5cff&quot;
+  yellow: &quot;#ffd23d&quot;
+typography:
+  display-hero:
+    fontFamily: &quot;Clash Display, sans-serif&quot;
+    fontSize: &quot;148px&quot;
+    fontWeight: &quot;600&quot;
+    lineHeight: &quot;0.92&quot;
+    letterSpacing: &quot;-0.035em&quot;
+  display-large:
+    fontFamily: &quot;Clash Display, sans-serif&quot;
+    fontSize: &quot;90px&quot;
+    fontWeight: &quot;600&quot;
+    lineHeight: &quot;1.12&quot;
+    letterSpacing: &quot;-0.03em&quot;
+  section-heading:
+    fontFamily: &quot;Clash Display, sans-serif&quot;
+    fontSize: &quot;72px&quot;
+    fontWeight: &quot;600&quot;
+    lineHeight: &quot;1.02&quot;
+    letterSpacing: &quot;-0.025em&quot;
+  subheading-large:
+    fontFamily: &quot;Clash Display, sans-serif&quot;
+    fontSize: &quot;52px&quot;
+    fontWeight: &quot;600&quot;
+    lineHeight: &quot;1.05&quot;
+    letterSpacing: &quot;-0.02em&quot;
+  subheading:
+    fontFamily: &quot;Clash Display, sans-serif&quot;
+    fontSize: &quot;26px&quot;
+    fontWeight: &quot;600&quot;
+    lineHeight: &quot;1.12&quot;
+    letterSpacing: &quot;-0.01em&quot;
+  body-large:
+    fontFamily: &quot;Outfit, system-ui, sans-serif&quot;
+    fontSize: &quot;19px&quot;
+    fontWeight: &quot;400&quot;
+    lineHeight: &quot;1.45&quot;
+  body:
+    fontFamily: &quot;Outfit, system-ui, sans-serif&quot;
+    fontSize: &quot;16px&quot;
+    fontWeight: &quot;400&quot;
+    lineHeight: &quot;1.5&quot;
+  body-small:
+    fontFamily: &quot;Outfit, system-ui, sans-serif&quot;
+    fontSize: &quot;14px&quot;
+    fontWeight: &quot;400&quot;
+    lineHeight: &quot;1.5&quot;
+  button:
+    fontFamily: &quot;Outfit, system-ui, sans-serif&quot;
+    fontSize: &quot;16px&quot;
+    fontWeight: &quot;600&quot;
+    lineHeight: &quot;1.4&quot;
+  button-small:
+    fontFamily: &quot;Outfit, system-ui, sans-serif&quot;
+    fontSize: &quot;13.5px&quot;
+    fontWeight: &quot;600&quot;
+    lineHeight: &quot;1.4&quot;
+  link:
+    fontFamily: &quot;Outfit, system-ui, sans-serif&quot;
+    fontSize: &quot;14px&quot;
+    fontWeight: &quot;600&quot;
+    lineHeight: &quot;1.5&quot;
+  caption:
+    fontFamily: &quot;Outfit, system-ui, sans-serif&quot;
+    fontSize: &quot;13px&quot;
+    fontWeight: &quot;600&quot;
+    lineHeight: &quot;1.45&quot;
+    letterSpacing: &quot;0.18em&quot;
+  caption-small:
+    fontFamily: &quot;Outfit, system-ui, sans-serif&quot;
+    fontSize: &quot;12px&quot;
+    fontWeight: &quot;500&quot;
+    lineHeight: &quot;1.5&quot;
+  label:
+    fontFamily: &quot;Outfit, system-ui, sans-serif&quot;
+    fontSize: &quot;13px&quot;
+    fontWeight: &quot;600&quot;
+    lineHeight: &quot;1.45&quot;
+    letterSpacing: &quot;0.18em&quot;
+    textTransform: &quot;uppercase&quot;
+  micro:
+    fontFamily: &quot;Outfit, system-ui, sans-serif&quot;
+    fontSize: &quot;11px&quot;
+    fontWeight: &quot;500&quot;
+    lineHeight: &quot;1.45&quot;
+rounded:
+  none: &quot;0px&quot;
+  sm: &quot;3px&quot;
+  md: &quot;14px&quot;
+  lg: &quot;24px&quot;
+  full: &quot;100px&quot;
+  xl: &quot;9999px&quot;
+spacing:
+  xs: &quot;4px&quot;
+  sm: &quot;8px&quot;
+  md: &quot;16px&quot;
+  lg: &quot;24px&quot;
+  xl: &quot;32px&quot;
+  2xl: &quot;48px&quot;
+preview_tokens:
+  button_primary_bg: &quot;#c6ff3d&quot;
+  button_primary_text: &quot;#0d0815&quot;
+  button_primary_border: &quot;#c6ff3d&quot;
+  button_secondary_bg: &quot;transparent&quot;
+  button_secondary_text: &quot;#f4eeff&quot;
+  button_secondary_border: &quot;rgba(255, 255, 255, 0.1)&quot;
+  button_tertiary_text: &quot;#3d7bff&quot;
+  surface_bg: &quot;#0d0815&quot;
+  card_bg: &quot;rgba(255, 255, 255, 0.04)&quot;
+  text: &quot;#f4eeff&quot;
+  text_muted: &quot;#a99cc4&quot;
+  border: &quot;rgba(255, 255, 255, 0.1)&quot;
+  accent: &quot;#c6ff3d&quot;
+  button_radius: &quot;100px&quot;
+  card_radius: &quot;24px&quot;
+  input_radius: &quot;14px&quot;
+components:
+  button-primary:
+    bg: &quot;#c6ff3d&quot;
+    text: &quot;#0d0815&quot;
+    border: &quot;#c6ff3d&quot;
+    radius: &quot;100px&quot;
+    padding: &quot;16px 32px&quot;
+    font: &quot;16px Outfit weight 600&quot;
+    hover_bg: &quot;#b3e600&quot;
+    hover_transform: &quot;translateY(-2px)&quot;
+  button-secondary:
+    bg: &quot;transparent&quot;
+    text: &quot;#f4eeff&quot;
+    border: &quot;rgba(255, 255, 255, 0.1)&quot;
+    radius: &quot;100px&quot;
+    padding: &quot;16px 32px&quot;
+    font: &quot;16px Outfit weight 600&quot;
+    hover_border: &quot;#c6ff3d&quot;
+    hover_text: &quot;#c6ff3d&quot;
+  button-ghost:
+    bg: &quot;transparent&quot;
+    text: &quot;#0d0815&quot;
+    border: &quot;transparent&quot;
+    radius: &quot;100px&quot;
+    padding: &quot;10px 18px&quot;
+    font: &quot;13.5px Outfit weight 600&quot;
+  card:
+    bg: &quot;rgba(255, 255, 255, 0.04)&quot;
+    border: &quot;rgba(255, 255, 255, 0.1)&quot;
+    radius: &quot;24px&quot;
+    padding: &quot;38px 34px 34px&quot;
+    shadow: &quot;0 12px 34px rgba(0, 0, 0, 0.4)&quot;
+  input-text:
+    bg: &quot;transparent&quot;
+    text: &quot;#f4eeff&quot;
+    border: &quot;rgba(255, 255, 255, 0.1)&quot;
+    radius: &quot;14px&quot;
+    padding: &quot;15px 18px&quot;
+    font: &quot;15px Outfit weight 400&quot;
+    focus_border: &quot;#c6ff3d&quot;
+    focus_text: &quot;#f4eeff&quot;
+  badge-default:
+    bg: &quot;transparent&quot;
+    text: &quot;#a99cc4&quot;
+    border: &quot;transparent&quot;
+    radius: &quot;100px&quot;
+    padding: &quot;4px 12px&quot;
+    font: &quot;14px Outfit weight 400&quot;
+  link:
+    color: &quot;#c6ff3d&quot;
+    font: &quot;14px Outfit weight 600&quot;
+    hover_color: &quot;#c6ff3d&quot;
+    hover_transform: &quot;translateY(3px)&quot;
+  nav-header:
+    bg: &quot;transparent&quot;
+    text: &quot;#f4eeff&quot;
+    height: &quot;84px&quot;
+    padding: &quot;0 32px&quot;
+    mix_blend_mode: &quot;difference&quot;
+---
+
+## 1. Visual Theme &amp; Atmosphere
+
+Hugo Stawiarski&#39;s portfolio embodies a **premium developer aesthetic** rooted in high contrast, vibrant energy, and polished minimalism. The design system centers on a dark purple-black foundation (`#0d0815`) paired with luminous lime accents (`#c6ff3d`) that pop dramatically against neutral surfaces. This is distinctly **apple-glass**: generous whitespace, soft surface treatments with glassmorphic overlays, roomy vertical breathing room, and smooth animations that reward interaction.
+
+The typographic voice uses two complementary families—**Clash Display** for bold headlines (weight 600–700, tight tracking) and **Outfit** for body text (weight 300–600, clean and modern). Clash Display&#39;s geometric character conveys technical confidence, while Outfit&#39;s open proportions keep the design approachable. Hero sections employ dramatic clamp() sizing (responsive 48px–148px) to scale gracefully from mobile to desktop, with animated text reveals and gradient overlays. Interaction is playful: buttons lift on hover (`translateY(-2px)`), cards glow with subtle gradients, and a custom cursor (14px lime dot) reinforces the brand&#39;s attention to detail.
+
+Shadow depth is **intentional but restrained**—blurred orb gradients in the background (pink, violet, blue, lime) create atmospheric depth without visual chaos. The card system uses layered transparency (`rgba(255,255,255,.04)` backgrounds on dark surfaces) to suggest elevation while maintaining the dark theme&#39;s integrity. Border styling is whisper-thin (1px, `rgba(255,255,255,.1)`) and upgrades to lime on hover, signaling interactivity with precision.
+
+**Key Characteristics:**
+- Dark mode with lime brand accent—high-contrast, energetic, premium
+- Clamp()-based responsive typography—single scale for all breakpoints
+- 100px pill-shaped buttons and components—bold, rounded, inviting
+- Glassmorphic card surfaces—transparent overlays with minimal borders
+- Animated background orbs—drift animations, screen blend mode, non-intrusive
+- Smooth state transitions—`.25s`–`.5s` cubic-bezier easing, purposeful movement
+- Custom cursor system—branded 14px lime dot, 72px pink on interactive elements
+- Four-column service card grid—tilt effect, colored top borders per category
+
+---
+
+## 2. Color Palette &amp; Roles
+
+### Primary: Lime Green (`#c6ff3d`)
+Brand identity color used in the logo hero, call-to-action buttons, accent lines, and hover states. **44 references** across the system. Semantic roles: primary CTA, link color, focus ring, active indicator, scrollbar, custom cursor.
+
+### Secondary: Blue (`#3d7bff`)
+Supporting action color for secondary CTAs, links in dark sections, and gradient overlays. 6 references. Used in animated background orbs and form focus states when lime is already the primary.
+
+### Tertiary: Hot Pink (`#ff3d81`)
+Accent color for highlights, hover states in gradients, and Easter egg interactions (gravity mode, aliens). 9 references. Appears in the primary brand gradient alongside violet and blue.
+
+### Brand &amp; Dark: Deep Purple-Black (`#0d0815`)
+Page background and inverse text on lime CTA buttons. 15 hex usages detected. Semantic role: neutral, dark immersive sections, footer background.
+
+### Accent Colors: Violet &amp; Yellow
+- **Violet** (`#9b5cff`): Decorative gradient component, animation orbs, premium pricing tiers
+- **Yellow** (`#ffd23d`): Secondary accent, star ratings, badge highlights
+
+### Interactive: Hover &amp; Focus States
+- Link hover: stays lime, slight `translateY(3px)` upward motion
+- Button hover: lime CTA lifts with `translateY(-2px)`, brightens to `#b3e600` on very light devices
+- Card hover: border upgrades to `rgba(255,255,255,.25)`, glow layer fades in
+- Input focus: border becomes lime, no outline (outline: none applied)
+
+### Neutral Scale: Muted Purples
+- **Primary text** (`#f4eeff`): Light off-white for body text on dark
+- **Secondary text** (`#a99cc4`): Muted purple for helper text, labels, metadata (26 references)
+- **Disabled text**: inherits from secondary or lighter alpha variant
+
+### Surface &amp; Borders
+- **Card surface**: `rgba(255,255,255,.04)` — barely-visible white, ultra-translucent
+- **Border**: `rgba(255,255,255,.1)` — whisper-thin, 10% white on dark
+- **Elevated border** (hover): `rgba(255,255,255,.25)` — brightens for emphasis
+- **Decorative lines**: `rgba(255,255,255,.1)` used in dividers, step separators
+
+### Shadow Colors
+Drop shadows are **dark-based with slight desaturation**: `rgba(0,0,0,.4)` to `rgba(0,0,0,.45)`, layered with ambient shadows like `rgba(0,0,0,.6)` for depth on floating elements. No blue/warm tints in shadows—pure black opacity for maximum contrast against lime accents.
+
+### Color Philosophy
+The palette is anchored on a **high-contrast dark mode** that maximizes lime&#39;s vibrancy and readability. Lime is chosen as primary not for frequency (most-used color is actually `--line` with 24 references), but for **brand identity**: it&#39;s the mark of Hugo&#39;s developer persona—technical, energetic, forward-looking. The muted purples (`#a99cc4`) soften secondary content, keeping hierarchy clear without noise. Supporting colors (blue, pink, violet) form a gradient narrative in backgrounds and animations, suggesting technical depth and creative range without overwhelming the dark theme. The system **avoids pure white text** (`#fff` appears in only 10 places, mostly in alternate dark modes or Easter eggs) in favor of `#f4eeff`, which is softer on the eyes against `#0d0815` and reinforces the brand&#39;s premium polish.
+
+---
+
+## 3. Typography Rules
+
+### Font Family
+**Primary:** Outfit (Google Fonts, weights 300–700)
+- Geometric sans-serif, clean and modern
+- Used for body, buttons, labels, navigation
+- 5 weights available: 300 (light), 400 (regular), 500 (medium), 600 (semibold), 700 (bold)
+
+**Display:** Clash Display (Fontshare, weights 500–700)
+- Distinctive geometric typeface with personality
+- Used for headlines, hero text, large numbers, section titles
+- 3 weights available: 500, 600, 700
+- Tight negative tracking (−0.01em to −0.035em) reinforces authority
+
+**Fallback:** `system-ui, sans-serif` for web safety
+
+**Font-Display:** `swap` (fonts load asynchronously, fallback renders immediately)
+
+### Hierarchy
+
+| Role | Font | Size | Weight | Line Height | Letter Spacing | Features | Notes |
+|------|------|------|--------|-------------|----------------|----------|-------|
+| display-hero | Clash Display | clamp(48px, 11vw, 148px) | 600 | 0.92 | -0.035em | — | Animated reveal, gradient on 2nd line |
+| display-large | Clash Display | clamp(36px, 8vw, 90px) | 600 | 1.12 | -0.03em | — | Loader animation, section intros |
+| section-heading | Clash Display | clamp(34px, 6vw, 72px) | 600 | 1.02 | -0.025em | — | &quot;Services&quot;, &quot;About&quot;, &quot;Work&quot; sections |
+| subheading-large | Clash Display | clamp(30px, 4.5vw, 52px) | 600 | 1.05 | -0.02em | — | &quot;About&quot; person name, card titles |
+| subheading | Clash Display | 26px | 600 | 1.12 | -0.01em | — | Service card headings, stat labels |
+| body-large | Outfit | 19px | 400 | 1.45 | 0 | — | Hero subtitle, featured paragraphs |
+| body | Outfit | 16px | 400 | 1.5 | 0 | — | Standard paragraph, form labels |
+| body-small | Outfit | 14px | 400 | 1.5 | 0 | — | Metadata, timestamps, secondary copy |
+| button | Outfit | 16px | 600 | 1.4 | 0 | — | CTA buttons (primary, secondary) |
+| button-small | Outfit | 13.5px | 600 | 1.4 | 0 | — | Easter egg bar buttons, small CTAs |
+| link | Outfit | 14px | 600 | 1.5 | 0 | — | Inline links, navigation, breadcrumbs |
+| caption | Outfit | 13px | 600 | 1.45 | 0.18em | — | Section labels (&quot;ABOUT&quot;, &quot;SERVICES&quot;), uppercase |
+| caption-small | Outfit | 12px | 500 | 1.5 | 0 | — | Tag labels in service cards, badges |
+| label | Outfit | 13px | 600 | 1.45 | 0.18em | uppercase | Form labels, uppercase category markers |
+| micro | Outfit | 11px | 500 | 1.45 | 0 | — | Scrollbar hint, legal footer text |
+
+### Principles
+1. **Tight tracking on display fonts.** Clash Display gets negative letter-spacing (−0.025em to −0.035em) to convey authority and density. Never positive-track headlines—it looks loose and breaks brand confidence.
+2. **Clamp() for responsive sizing.** All heading sizes use `clamp(min, preferred, max)` to scale fluidly. No media queries needed for most typography—the scale handles mobile-to-desktop automatically.
+3. **Line-height under 1 for tight headlines.** display-hero uses 0.92, subheading-large uses 1.05. This creates compact, premium spacing. Body text relaxes to 1.45–1.5 for readability.
+4. **Weight 600 is the button default.** Buttons and prominent links always use weight 600 (semibold Outfit). Weight 700 is reserved for display numbers (stat counts, card titles).
+5. **Uppercase labels with letter-spacing.** Section labels (&quot;ABOUT&quot;, &quot;SERVICES&quot;) are uppercase Outfit 13px weight 600 with 0.18em spacing. Never italicize them—straight, authoritative, clear.
+6. **Avoid weight 300 in body text.** Weight 300 (light) is Clash Display&#39;s headline voice. Body always starts at 400 (Outfit). Mixing 300-weight Outfit in body text breaks readability on small screens.
+
+---
+
+## 4. Components
+
+### Buttons
+
+**Primary Lime** (`button-primary`)
+- Background: `#c6ff3d`
+- Text: `#0d0815` (dark text on bright lime for max contrast)
+- Border: `#c6ff3d` (solid, no outline)
+- Radius: 100px (pill-shaped, full rounding)
+- Padding: 16px 32px (spacious, touchable)
+- Font: 16px Outfit weight 600
+- Cursor: `cursor: none` (custom cursor active)
+- Hover: `transform: translateY(-2px)` + background dims to `#b3e600`
+- Use: Primary CTAs—&quot;Démarrer un projet&quot;, &quot;Contact&quot;, main call-to-action links
+- Transition: `transform .2s, background .25s`
+
+**Secondary** (`button-secondary`)
+- Background: transparent
+- Text: `#f4eeff` (light)
+- Border: `rgba(255,255,255,.1)` (1px, thin hairline)
+- Radius: 100px
+- Padding: 16px 32px
+- Font: 16px Outfit weight 600
+- Hover: border upgrades to lime, text becomes lime, no background fill
+- Use: Secondary actions—&quot;Voir mes réalisations&quot;, form cancel buttons
+- Transition: `border-color .25s, color .25s`
+
+**Ghost** (`button-ghost`)
+- Background: transparent
+- Text: `#0d0815` (on light backgrounds or cards)
+- Border: transparent
+- Radius: 100px
+- Padding: 10px 18px (compact)
+- Font: 13.5px Outfit weight 600
+- Use: Easter egg buttons (gravity, aliens), tertiary actions, minimal contexts
+- Transition: instant (no state change)
+
+### Cards &amp; Containers
+
+**Standard Card** (`card`)
+- Background: `rgba(255,255,255,.04)` (ultra-translucent white)
+- Border: `rgba(255,255,255,.1)` (1px, subtle)
+- Radius: 24px (rounded but not pill-like)
+- Padding: 38px 34px 34px (generous internal space)
+- Shadow: `0 12px 34px rgba(0,0,0,.4)` (single depth shadow)
+- Hover: border upgrades to `rgba(255,255,255,.25)`, optional glow layer appears
+- Use: Service cards, project previews, testimonial boxes, FAQ items
+- Transition: `border-color .3s, transform .5s cubic-bezier(.16,1,.3,1)`
+- Top accent bar: optional 3px colored top border (lime, blue, pink per category)
+
+**Service Card Variant** (with tilt effect + glow)
+- Same base as Standard Card
+- Added: 3D transform on hover (`transform-style: preserve-3d`)
+- Added: radial glow layer (positioned, `pointer-events: none`)
+- Added: colored top bar (`background: var(--gc)`) — dynamic per inline `--gc` variable
+- Hover transform: slight lift + subtle 3D tilt (max 5–8°)
+
+**Feature Card** (gradient background variant)
+- Background: `linear-gradient(140deg, rgba(155,92,255,.16), rgba(255,61,129,.08))` (violet + pink)
+- Uses same radius, padding, hover as standard card
+- Border: `rgba(255,255,255,.1)` (no upgrade on hover—gradient is already prominent)
+
+### Inputs &amp; Forms
+
+**Text Input** (`input-text`)
+- Background: transparent (or slight wash `rgba(255,255,255,.04)` optional)
+- Text: `#f4eeff`
+- Border: `rgba(255,255,255,.1)` (1px)
+- Radius: 14px (softer than pills, more compact)
+- Padding: 15px 18px
+- Font: 15px Outfit weight 400
+- Outline: none (custom border handles focus)
+- Placeholder: muted color `#a99cc4` at 60% opacity
+- Focus state: border becomes `#c6ff3d`, text remains `#f4eeff`
+- Transition: `border-color .25s`
+- Use: Email fields, contact form inputs, search boxes
+
+**Textarea** (same base as input-text, but vertically stretchable)
+
+**Form Label** (`label`)
+- Font: 13px Outfit weight 600
+- Color: `#a99cc4` (muted)
+- Letter-spacing: 0.18em
+- Text-transform: uppercase
+- Margin-bottom: 8px
+- Use: &quot;Nom&quot;, &quot;Email&quot;, &quot;Message&quot;
+
+### Badges &amp; Tags
+
+**Default Badge** (`badge-default`)
+- Background: transparent
+- Text: `#a99cc4` (muted)
+- Border: 1px `rgba(255,255,255,.16)` (very faint)
+- Radius: 100px (full pill)
+- Padding: 4px 12px (compact)
+- Font: 14px Outfit weight 400
+- Use: Technology tags in service cards (&quot;JavaScriptPHPPython&quot;), skill pills
+- Hover: no state change (purely decorative in most contexts)
+
+**Highlight Badge** (inline lime)
+- Background: transparent
+- Text: `#c6ff3d` (lime)
+- Border: 1px `#c6ff3d` (lime border)
+- Radius: 100px
+- Padding: 4px 12px
+- Font: 12px Outfit weight 600
+- Use: &quot;NEW&quot; badges, &quot;SOON&quot; badges on shop items
+- Hover: none (static)
+
+### Links &amp; Navigation
+
+**Text Link** (`link`)
+- Color: `#c6ff3d` (lime)
+- Font: 14px Outfit weight 600
+- Text-decoration: none
+- Hover: color stays lime, `transform: translateY(3px)` (downward motion, opposite of buttons)
+- Use: Inline text links, navigation items, footer links
+
+**Navigation Link (header)** (`nav-header`)
+- Base color: `#f4eeff`
+- Font: 14px Outfit weight 500
+- Hover: color becomes lime
+- Underline indicator: 2px white bar underneath, 0.3s ease animation
+- Use: Header navigation (&quot;Projets&quot;, &quot;Boutique&quot;, &quot;Blog&quot;, &quot;Contact&quot;)
+
+**Gravity Button** (special Easter egg nav link)
+- Icon: SVG (up/down arrow)
+- Color: white (normal), lime on hover
+- Transform: `translateY(3px)` on hover
+- Use: &quot;Mode gravité&quot; toggle in header
+
+### Decorative Elements
+
+**Animated Background Orbs**
+- Four floating gradient circles positioned at corners/edges
+- Colors: pink, violet, blue, lime (each bound to a CSS variable `--gc`)
+- Filter: `blur(70px) saturate(140%)` on container
+- Mix-blend-mode: `screen` (additive blending)
+- Animation: drift 18–26s ease-in-out infinite, slightly offset timing
+- Purpose: atmospheric depth, non-intrusive brand color presence
+
+**Grain Overlay** (`#grain`)
+- SVG fractal noise pattern (120×120 grid)
+- Opacity: 0.05 (nearly invisible)
+- Position: fixed, full viewport
+- Purpose: texture, subtle visual interest
+
+**Custom Cursor**
+- Active cursor: 14px lime circle (`border-radius: 50%`)
+- Large cursor: 72px pink circle on hoverable elements (buttons, links, cards)
+- Transition: 0.25s for size/color changes
+- Desktop-only: `@media(hover: none) { cursor: auto }` on mobile
+
+**Scrollbar Indicator** (`.scrollbar`)
+- Height: 3px (thin line)
+- Background: lime (`var(--lime)`)
+- Position: fixed top-left
+- Width animates from 0–100% as page scrolls
+
+**Top Border Accent** (on service cards)
+- Height: 3px
+- Color: `var(--gc)` (per-card inline CSS variable, rotates through lime/blue/pink/violet)
+- Opacity: 0.85
+- Purpose: quick visual category marker
+
+---
+
+## 5. Layout Principles
+
+### Spacing System
+**Base unit: 8px.** All spacing is a multiple of 8 (4px, 8px, 12px, 16px, 24px, 32px, 48px, etc.).
+
+- **xs:** 4px (micro-spacing between inline elements)
+- **sm:** 8px (gap between label + input, small component padding)
+- **md:** 16px (button padding horizontal, card inner spacing)
+- **lg:** 24px (section vertical spacing, gap between adjacent components)
+- **xl:** 32px (wrapper horizontal padding, major section separation)
+- **2xl:** 48px (hero section spacing, large whitespace blocks)
+
+### Grid &amp; Container
+- **Wrapper max-width:** 1200px (`.wrap` class)
+- **Horizontal padding:** 32px (on tablet/desktop), 16px (mobile)
+- **Service grid:** `grid-template-columns: repeat(2, 1fr)` at desktop, 1 column on mobile
+- **Domain grid:** `grid-template-columns: repeat(3, 1fr)` at desktop, 2 columns at 980px, 1 column at 640px
+- **Project list:** full-width, no grid (vertical stack with borders)
+- **Steps timeline:** `grid-template-columns: repeat(4, 1fr)` (4 steps: Cadrage, Design, Développement, Livraison)
+- **Shop grid:** `grid-template-columns: repeat(4, 1fr)` (4-column product card layout)
+
+### Whitespace Philosophy
+Hugo&#39;s design treats whitespace as **active design**, not empty space. Sections employ 120px vertical padding (top and bottom) to create breathing room between major content blocks. Hero section uses 48px margin-bottom before the midline (between headline and CTA buttons), then 34px above the floating portrait image. Service cards maintain 38px top padding and 34px bottom padding internally—this asymmetry (38/34) creates subtle visual rhythm.
+
+The footer and contact sections are anchored by generously spaced form elements and social proof testimonials. Each testimonial card gets 34px internal padding, with 22px gap between cards. This spaciousness reinforces the premium, unhurried tone of the brand: there&#39;s room to breathe, room to think, room to respond to the &quot;Construisons ensemble&quot; (Let&#39;s build together) call-to-action.
+
+### Border Radius Scale
+- **none:** 0px (sharp corners, rare—mostly for decorative overlays)
+- **sm:** 3px (sharp accent lines, horizontal dividers)
+- **md:** 14px (form inputs, subtle rounding)
+- **lg:** 24px (card surfaces, portrait frames, section dividers)
+- **full/pill:** 100px (buttons, pills, avatars, badge backgrounds, cursor)
+
+### Section Padding
+- **Standard section:** `padding: 120px 0` (top and bottom)
+- **Hero section:** `padding: 120px 0 60px` (less bottom padding to nest into next section)
+- **Footer:** `padding: 60px 0 40px` (compressed, minimal)
+
+---
+
+## 6. Depth &amp; Elevation
+
+Depth in Hugo&#39;s system is communicated through **subtle shadow layering, border intensity, and blend modes**—never through thick drop shadows or material-design-style elevation cards. The visual language respects the dark theme&#39;s inherent minimalism.
+
+| Level | Treatment | Use | Shadow | Border |
+|-------|-----------|-----|--------|--------|
+| Flat | No shadow, no border | Background fills, text, inline elements | none | none |
+| Surface | Transparent white overlay (4% opacity) | Card backgrounds, container fills | none | 1px rgba(255,255,255,.1) |
+| Elevated | Surface + soft shadow | Floating cards, hover state cards | 0 12px 34px rgba(0,0,0,.4) | 1px rgba(255,255,255,.25) |
+| Deep | Shadow + gradient overlay | Modal backdrops, overlay panels | 0 18px 50px rgba(0,0,0,.45) | 1px rgba(255,255,255,.1) |
+| Focus/Ring | No fill, lime border | Form focus states, keyboard navigation | none | 1px solid #c6ff3d or 2px ring |
+
+**Hover-state transitions:** Most cards upgrade from Surface to Elevated on hover (shadow appears, border brightens). The transition uses `cubic-bezier(.16, 1, .3, 1)` (a bouncy easing) over 0.5 seconds, creating a playful &quot;pop&quot; effect.
+
+### Shadow Philosophy
+Hugo&#39;s shadows are **pure black (no color tint)**—`rgba(0,0,0,.4)` to `rgba(0,0,0,.6)`. This choice maximizes contrast against the lime accent color and keeps the palette clean. There is **no blue-shifted or warm-tinted shadow**—that&#39;s reserved for skeuomorphic or material designs. The dark background (`#0d0815`) is already low-contrast, so shadows are generous (up to 50px blur) but sparse in deployment. They appear only on elevated surfaces (floating action buttons, modals, floating cards), not on every nested element.
+
+A secondary ambient shadow (lighter, large blur) sits below primary shadows to suggest distant ambient light: `0 30px 80px rgba(0,0,0,.5)` is used on the project peek preview. This creates a &quot;light from above&quot; metaphor without resorting to colored shadows.
+
+---
+
+## 7. Do&#39;s and Don&#39;ts
+
+### Do&#39;s
+
+✅ **Do use Clash Display weight 600–700 for all headlines.** Outfit is body text only. Clash Display&#39;s geometric character is essential to brand recognition—mixing weights or using Outfit for headlines breaks the identity.
+
+✅ **Do apply negative tracking (−0.02em to −0.035em) on Clash Display headlines.** The tight spacing reinforces authority and density. Positive tracking or default spacing makes headlines look weak and inconsistent with source.
+
+✅ **Do make primary CTA buttons lime (`#c6ff3d`) with dark text (`#0d0815`) on a dark background.** The contrast is striking and intentional. Secondary buttons stay transparent with lime borders.
+
+✅ **Do use 100px border-radius on buttons and pills.** Full rounding is a signature of this brand. Buttons with 8px or 16px rounding feel generic and misaligned.
+
+✅ **Do use clamp() for heading sizing.** `clamp(min, preferred, max)` ensures typography scales smoothly across all breakpoints with one declaration. Never hardcode font-sizes for different breakpoints.
+
+✅ **Do keep input borders thin and light (`rgba(255,255,255,.1)`).** Upgrade to lime on focus. Thick borders or dark outlines break the translucent aesthetic.
+
+✅ **Do animate interactive elements with `.25s`–`.5s` cubic-bezier easing.** Instant state changes feel broken. The easing should be smooth—typically `.2s` for transforms (hover lift), `.25s`–`.3s` for color/border changes, `.5s` for complex 3D card tilts.
+
+✅ **Do use `cursor: none` on desktop and fallback to `cursor: auto` on touch devices.** The custom 14px lime cursor is a hero brand detail—respect it and degrade gracefully on mobile.
+
+✅ **Do label sections with uppercase Outfit 13px weight 600 + 0.18em letter-spacing.** (&quot;ABOUT&quot;, &quot;SERVICES&quot;, &quot;PROJETS&quot;). These labels anchor section hierarchy without requiring additional heading levels.
+
+✅ **Do use lime for all interactive state indicators.** Links, focus rings, hover borders, active tabs—lime is the signal for &quot;you can interact here.&quot; Consistency is crucial.
+
+### Don&#39;ts
+
+❌ **Don&#39;t use Outfit for headlines at any size.** Outfit is purposefully body-text—geometric, neutral, disappearing. Headlines need Clash Display&#39;s character and voice.
+
+❌ **Don&#39;t reduce border-radius below 14px on buttons.** Sharp corners (3px, 8px) look corporate and break brand recognition. If smaller radius is needed, use 14px on inputs (which are compact) or 24px on cards.
+
+❌ **Don&#39;t apply positive letter-spacing to Clash Display.** Loose tracking on heavy fonts looks amateurish and breaks the premium tone. Maintain negative or zero spacing.
+
+❌ **Don&#39;t use pure white (`#fff`) as primary text color.** Use `#f4eeff` instead. The warmth and slight desaturation of off-white is more legible and premium on dark backgrounds.
+
+❌ **Don&#39;t forget to remove outline on form inputs.** `outline: none` is mandatory—then style the border for focus state. Default browser outlines are blue and break the dark aesthetic.
+
+❌ **Don&#39;t use blue or warm color-tints in shadows.** Shadows are pure black (`rgba(0,0,0,.X)`). Tinted shadows suggest depth that isn&#39;t there and muddy the contrast.
+
+❌ **Don&#39;t apply drop shadows to every nested element.** Shadows should be sparse and reserved for elevated surfaces (cards on hover, floating action buttons, modals). Over-shadowing creates visual noise.
+
+❌ **Don&#39;t animate state changes instantly.** Always use transitions (`.2s`–`.5s`). Instant changes feel glitchy and kill perceived polish.
+
+❌ **Don&#39;t use secondary colors (blue, pink, violet) as primary CTA button colors.** Those are accents and gradient ingredients. The primary CTA is always lime—brand identity must be unambiguous.
+
+❌ **Don&#39;t use the `--mut` color (`#a99cc4`) for body text on a dark background longer than 2–3 lines.** It&#39;s too low-contrast for reading. Muted purple is for labels, captions, and metadata only. Body text is always `#f4eeff`.
+
+---
+
+## 8. Responsive Behavior
+
+### Breakpoints
+
+| Name | Width | Key Changes |
+|------|-------|-------------|
+| Mobile | ≤ 640px | 1-column grid, reduced padding (16px), hidden Easter egg orbs (`.o4`), nav hamburger, typography downscale (min clamped values), floating CTA repositions |
+| Tablet | 641–980px | 2-column grids (domain grid), nav still visible, section padding stays 120px, typography scales to mid-range clamp() values |
+| Desktop | ≥ 981px | 3-column domain grid, 4-column service grid, full padding (32px wrapper), max-width 1200px enforced, all orbs visible, animations at full intensity |
+
+### Touch Targets
+- **Minimum button height:** 44px (16px font + 15px padding top/bottom)
+- **Minimum button width:** 100px (for secondary buttons)
+- **Minimum link tap zone:** 44×44px (implicit padding around text links)
+- **Form input height:** 44px minimum (15px padding + 15px font + 14px line-height)
+
+### Collapsing Strategy
+- **Hero section:** clamp() sizing handles responsive headlines automatically (48px–148px range). No media queries needed for h1.
+- **Service cards:** `grid-template-columns: repeat(2, 1fr)` at desktop → `repeat(1, 1fr)` at 640px
+- **Domain grid:** `repeat(3, 1fr)` at desktop → `repeat(2, 1fr)` at 980px → `repeat(1, 1fr)` at 640px
+- **Navigation:** fixed header with hamburger `.burger` hidden by default; `display: flex` on mobile, full nav slides in from left
+- **Footer:** flex wrap, centered on mobile, 2-column layout on tablet
+- **Portrait image:** `max-width: 300px` always, centers with `margin: 0 auto`
+- **Typography scale:** Clash Display headline min drops to clamp min (e.g., 36px → 30px at small viewport), Outfit body small stays readable (14px floor)
+
+### Image Behavior
+- **Max-width: 100%** on all images (responsive scaling)
+- **Object-fit: cover** on portrait and project preview images (crops to fit frame, never distorts)
+- **Aspect-ratio containers:** portrait uses `aspect-ratio: 4 / 5` (enforced on mobile/desktop)
+- **Lazy loading:** not explicitly declared but supported by modern browsers
+- **Retina (@2x):** single-source images; SVG used for icons (scalable, no @2x needed)
+
+---
+
+## 9. Agent Prompt Guide
+
+### Quick Color Reference
+
+Use these hex values in prompts when generating UI components for Hugo&#39;s brand:
+
+- **Primary CTA:** Lime (`#c6ff3d`) — buttons, links, focus indicators
+- **CTA Hover:** Lime Dark (`#b3e600`) — when pressed/active
+- **Page Background:** Deep Purple (`#0d0815`) — dark immersive sections
+- **Card Surface:** Translucent White (`rgba(255,255,255,.04)`) — elevated containers
+- **Text Primary:** Off-White (`#f4eeff`) — body text, labels, general copy
+- **Text Secondary:** Muted Purple (`#a99cc4`) — captions, helper text, metadata
+- **Border (default):** Transparent White (`rgba(255,255,255,.1)`) — 1px hairlines
+- **Border (hover):** Transparent White Bright (`rgba(255,255,255,.25)`) — elevated state
+- **Link:** Lime (`#c6ff3d`) — matches primary CTA for consistency
+- **Secondary Button:** Transparent + Lime Border (`rgba(255,255,255,.1)`)
+- **Accent (gradient):** Pink → Violet → Blue → Lime (used in animated orbs, gradients)
+
+### Example Component Prompts
+
+**Hero Section**
+&gt; Create a dark hero section with `background: #0d0815`. Headline in Clash Display 600, `clamp(48px, 11vw, 148px)`, line-height 0.92, letter-spacing −0.035em, color `#f4eeff`. Subtitle in Outfit 400, 19px, color `#a99cc4`. Primary CTA button: background `#c6ff3d`, text `#0d0815`, padding 16px 32px, border-radius 100px, Outfit 600 16px weight. On hover: transform `translateY(-2px)`, background dims to `#b3e600`. Secondary CTA: transparent background, border 1px `rgba(255,255,255,.1)`, text `#f4eeff`, same radius and padding. Include small animated scroll hint at bottom (arrow, line-height animation, lime color).
+
+**Service Card (Tilt Effect)**
+&gt; Create a card component: background `rgba(255,255,255,.04)`, border 1px `rgba(255,255,255,.1)`, border-radius 24px, padding 38px 34px 34px. Add a 3px solid top border in the card&#39;s accent color (pass via CSS variable `--gc`). Card heading in Clash Display 600, 26px, color `#f4eeff`, margin-bottom 12px. Card description in Outfit 400, 15.5px, color `#a99cc4`. Include a &quot;New&quot; label if applicable: Outfit 600, 13.5px, background `#c6ff3d`, color `#0d0815`, padding 5px 11px, border-radius 100px. On hover: transform card with `transform-style: preserve-3d`, small 3D tilt (5–8°), border upgrade to `rgba(255,255,255,.25)`, radial glow appear on layer. Transition: `transform .5s cubic-bezier(.16,1,.3,1), border-color .3s`.
+
+**Form Input**
+&gt; Build a contact form input: background transparent, border 1px `rgba(255,255,255,.1)`, border-radius 14px, padding 15px 18px, color `#f4eeff`, font Outfit 400 15px. Placeholder color `rgba(169,156,196,.6)`. On focus: outline none, border-color becomes `#c6ff3d` (1px solid), no outline ring. Label above: Outfit 600, 13px, letter-spacing 0.18em, text-transform uppercase, color `#a99cc4`, margin-bottom 8px. Button below (submit): background `#c6ff3d`, color `#0d0815`, padding 16px 32px, border-radius 100px, Outfit 600 16px, on hover transform `translateY(-2px)`. Add gentle transition on border-color `.25s`.
+
+**Card with Gradient Accent**
+&gt; Design a feature card: background `linear-gradient(140deg, rgba(155,92,255,.16), rgba(255,61,129,.08))` (violet-to-pink), border 1px `rgba(255,255,255,.1)`, border-radius 24px, padding 24px 30px. Title in Clash Display 600, 22px, color `#f4eeff`. Description in Outfit 400, 15px, color `#a99cc4`. Include internal flex layout (title left, icon right). On hover: no border upgrade needed (gradient already prominent), optional slight `translateY(-4px)` lift. Shadow: `0 12px 34px rgba(0,0,0,.4)`.
+
+**Navigation Header**
+&gt; Build a fixed header: background transparent, height 84px, padding 0 32px, max-width 1200px centered. Logo in Clash Display 600, 19px, color `#fff`. Nav links in Outfit 500, 14px, color `#f4eeff`. Link hover state: color becomes `#c6ff3d`, underline bar (2px, `#fff` → `#c6ff3d`, 0.3s ease) animates from 0 to full width. Include hamburger button (hidden on desktop, visible at ≤640px breakpoint, flex 3 horizontal lines, width 26px each, 2px height, color `#fff`, on click toggle mobile nav). Mix-blend-mode on nav inner: difference (lightens text on dark backgrounds automatically). Smooth transitions on all state changes (`.3s`–`.5s`).
+
+### Iteration Guide
+
+1. **Always use Clash Display for headlines and Outfit for body.** There is no override. Mixing fonts breaks recognition. Check the font-family in the computed style—it should never be Outfit on an h1-h2, never be Clash Display on a p or span.
+
+2. **Apply negative letter-spacing to Clash Display headlines:** −0.01em (minimum) to −0.035em (display-hero). Positive spacing is forbidden. The tight tracking is the brand voice.
+
+3. **Use 100px border-radius on all buttons and pills.** Every interactive button gets `border-radius: 100px`. This is non-negotiable. If you need smaller radius, use 14px (inputs) or 24px (cards), never in-between.
+
+4. **Lime (`#c6ff3d`) is the only primary CTA color.** Don&#39;t use blue, pink, or secondary colors for main CTAs. Lime is brand identity. When in doubt, it&#39;s lime.
+
+5. **Text color on lime background is always `#0d0815` (dark).** Light text on bright lime fails WCAG AA. Always inverse: bright lime + dark text, or dark background + lime text.
+
+6. **Form inputs never have outlines—use border color for focus state.** `outline: none` + `border: 1px solid #c6ff3d` on focus. Never apply a CSS `outline` property.
+
+7. **Shadows are pure black, never tinted.** `rgba(0,0,0,.4)` is the standard. No blue-shifted or warm shadows. Dark backgrounds are already low-contrast, so black shadows maximize depth signal.
+
+8. **Whitespace is active design—use padding and gap generously.** 38px/34px asymmetry on cards, 48px vertical spacing between sections. Tight spacing feels cheap. Generosity suggests premium and confidence.
+
+9. **Hover animations are 0.2s–0.5s with cubic-bezier(.16, 1, .3, 1) easing.** This specific easing (bouncy, spring-like) is Hugo&#39;s interaction DNA. Use it for `transform`, fade complex transitions. Color changes use `.25s` with `ease` (default linear works too).
+
+10. **Muted purple (`#a99cc4`) is for secondary text, not body text.** If copy is more than 1–2 lines, use `#f4eeff` instead. Muted is for labels, metadata, helper text where reduced contrast is intentional.
+
+---
+
+© 2026 Hugo Stawiarski · Design System Extracted 2026-06-23
+</code></pre>
+  </section>
+
+  <section class="technical-section">
+    <details>
+      <summary><h2 style="display:inline-block;margin:0">Technical details</h2></summary>
+      <div class="tech-content">
+        <h3>Source</h3>
+        <dl class="meta-grid">
+          <dt>URL</dt><dd>https://www.hugostawiarski.fr/</dd>
+          <dt>External CSS files</dt><dd>2</dd>
+          <dt>Preload CSS files</dt><dd>0</dd>
+          <dt>@import resolved</dt><dd>0</dd>
+          <dt>Inline &lt;style&gt; blocks</dt><dd>1</dd>
+          <dt>Inline style="" attrs</dt><dd>11</dd>
+          <dt>Failed fetches</dt><dd>0</dd>
+          <dt class="dim-label">— detected —</dt><dd></dd>
+          <dt>Hex colors</dt><dd>16</dd>
+          <dt>Font families</dt><dd>5</dd>
+          <dt>Font sizes</dt><dd>27</dd>
+          <dt>Radii</dt><dd>11</dd>
+          <dt>Native CSS vars</dt><dd>20</dd>
+          <dt>@font-face blocks</dt><dd>8</dd>
+          <dt>Unique tokens (graph)</dt><dd>11</dd>
+        </dl>
+
+        
+        <h3>Breakpoints</h3>
+        <div class="breakpoints-row">
+          <span class="breakpoint-chip">820px <span>3×</span></span><span class="breakpoint-chip">640px <span>3×</span></span><span class="breakpoint-chip">980px <span>1×</span></span><span class="breakpoint-chip">760px <span>1×</span></span><span class="breakpoint-chip">900px <span>1×</span></span>
+        </div>
+        
+
+        
+        <h3>Dark mode signals</h3>
+        <p class="empty">No dark mode signals detected.</p>
+        
+
+        <h3>Audit</h3>
+        <details>
+          <summary>Detected tokens (regex pass over CSS)</summary>
+          <pre><code class="language-json">{
+  &quot;colors&quot;: {
+    &quot;hex&quot;: [
+      &quot;#000&quot;,
+      &quot;#0d0815&quot;,
+      &quot;#140e22&quot;,
+      &quot;#1a1326&quot;,
+      &quot;#3a3340&quot;,
+      &quot;#3d7bff&quot;,
+      &quot;#9b5cff&quot;,
+      &quot;#a99cc4&quot;,
+      &quot;#c6ff3d&quot;,
+      &quot;#efedf4&quot;,
+      &quot;#f4eeff&quot;,
+      &quot;#ff3d52&quot;,
+      &quot;#ff3d81&quot;,
+      &quot;#ff6b8a&quot;,
+      &quot;#ffd23d&quot;,
+      &quot;#fff&quot;
+    ],
+    &quot;rgb&quot;: [
+      &quot;rgba(255,255,255,.04)&quot;,
+      &quot;rgba(255,255,255,.1)&quot;,
+      &quot;rgba(0,0,0,.45)&quot;,
+      &quot;rgba(0,0,0,.4)&quot;,
+      &quot;rgba(255,255,255,.15)&quot;,
+      &quot;rgba(255,255,255,.25)&quot;,
+      &quot;rgba(255,255,255,.16)&quot;,
+      &quot;rgba(155,92,255,.16)&quot;,
+      &quot;rgba(255,61,129,.08)&quot;,
+      &quot;rgba(255,255,255,.22)&quot;,
+      &quot;rgba(0,0,0,.5)&quot;,
+      &quot;rgba(255,255,255,.08)&quot;,
+      &quot;rgba(198,255,61,.4)&quot;,
+      &quot;rgba(255,255,255,.2)&quot;,
+      &quot;rgba(255,61,129,.10)&quot;,
+      &quot;rgba(61,123,255,.12)&quot;,
+      &quot;rgba(155,92,255,.15)&quot;,
+      &quot;rgba(61,123,255,.10)&quot;,
+      &quot;rgba(198,255,61,.10)&quot;,
+      &quot;rgba(5,2,12,.7)&quot;,
+      &quot;rgba(5,2,12,.84)&quot;,
+      &quot;rgba(0,0,0,.6)&quot;
+    ],
+    &quot;hsl&quot;: [],
+    &quot;hex_usage&quot;: {
+      &quot;#000&quot;: 1,
+      &quot;#0d0815&quot;: 15,
+      &quot;#140e22&quot;: 1,
+      &quot;#1a1326&quot;: 1,
+      &quot;#3a3340&quot;: 1,
+      &quot;#3d7bff&quot;: 1,
+      &quot;#9b5cff&quot;: 1,
+      &quot;#a99cc4&quot;: 1,
+      &quot;#c6ff3d&quot;: 1,
+      &quot;#efedf4&quot;: 1,
+      &quot;#f4eeff&quot;: 1,
+      &quot;#ff3d52&quot;: 1,
+      &quot;#ff3d81&quot;: 1,
+      &quot;#ff6b8a&quot;: 1,
+      &quot;#ffd23d&quot;: 1,
+      &quot;#fff&quot;: 10
+    }
+  },
+  &quot;typography&quot;: {
+    &quot;family&quot;: [
+      &quot;Clash Display&quot;,
+      &quot;Outfit&quot;,
+      &quot;inherit&quot;,
+      &quot;sans-serif&quot;,
+      &quot;system-ui&quot;
+    ],
+    &quot;size&quot;: [
+      &quot;14px&quot;,
+      &quot;13.5px&quot;,
+      &quot;15px&quot;,
+      &quot;clamp(36px,8vw,90px)&quot;,
+      &quot;19px&quot;,
+      &quot;38px&quot;,
+      &quot;34px&quot;,
+      &quot;13px&quot;,
+      &quot;clamp(48px,11vw,148px)&quot;,
+      &quot;16px&quot;,
+      &quot;12px&quot;,
+      &quot;clamp(34px,6vw,72px)&quot;,
+      &quot;clamp(30px,4.5vw,52px)&quot;,
+      &quot;17px&quot;,
+      &quot;46px&quot;,
+      &quot;11px&quot;,
+      &quot;26px&quot;,
+      &quot;15.5px&quot;,
+      &quot;21px&quot;,
+      &quot;14.5px&quot;,
+      &quot;clamp(26px,4.5vw,54px)&quot;,
+      &quot;28px&quot;,
+      &quot;30px&quot;,
+      &quot;20px&quot;,
+      &quot;18px&quot;,
+      &quot;22px&quot;,
+      &quot;clamp(36px,7vw,84px)&quot;
+    ],
+    &quot;weight&quot;: [
+      &quot;300&quot;,
+      &quot;400&quot;,
+      &quot;500&quot;,
+      &quot;600&quot;,
+      &quot;700&quot;
+    ],
+    &quot;line_height&quot;: [
+      &quot;1.5&quot;,
+      &quot;1.45&quot;,
+      &quot;1.12&quot;,
+      &quot;.92&quot;,
+      &quot;1.02&quot;,
+      &quot;1.05&quot;,
+      &quot;1&quot;,
+      &quot;.95&quot;
+    ]
+  },
+  &quot;radii&quot;: [
+    &quot;50%&quot;,
+    &quot;16px&quot;,
+    &quot;100px&quot;,
+    &quot;3px&quot;,
+    &quot;26px&quot;,
+    &quot;24px&quot;,
+    &quot;22px&quot;,
+    &quot;18px&quot;,
+    &quot;20px&quot;,
+    &quot;14px&quot;,
+    &quot;8px&quot;
+  ],
+  &quot;spacing&quot;: [
+    &quot;0&quot;,
+    &quot;0 auto&quot;,
+    &quot;0 32px&quot;,
+    &quot;14px&quot;,
+    &quot;12px 14px 12px 20px&quot;,
+    &quot;10px 18px&quot;,
+    &quot;15px 26px&quot;,
+    &quot;16px 24px&quot;,
+    &quot;20px&quot;,
+    &quot;30px&quot;,
+    &quot;5px&quot;,
+    &quot;6px&quot;,
+    &quot;8px&quot;,
+    &quot;0 40px&quot;,
+    &quot;10px 0&quot;,
+    &quot;120px 0 60px&quot;,
+    &quot;10px&quot;,
+    &quot;-1px&quot;,
+    &quot;40px&quot;,
+    &quot;16px 32px&quot;,
+    &quot;120px 0&quot;,
+    &quot;54px&quot;,
+    &quot;48px&quot;,
+    &quot;38px 34px 34px&quot;,
+    &quot;5px 11px&quot;,
+    &quot;5px 12px&quot;,
+    &quot;32px 30px&quot;,
+    &quot;12px&quot;,
+    &quot;9px&quot;,
+    &quot;34px 8px&quot;,
+    &quot;26px&quot;,
+    &quot;22px&quot;,
+    &quot;30px 26px&quot;,
+    &quot;12px 0 8px&quot;,
+    &quot;14px 22px&quot;,
+    &quot;26px 28px&quot;,
+    &quot;34px 30px&quot;,
+    &quot;18px&quot;,
+    &quot;28px 24px&quot;,
+    &quot;4px 12px&quot;,
+    &quot;48px 44px&quot;,
+    &quot;34px&quot;,
+    &quot;6px 14px&quot;,
+    &quot;16px 30px&quot;,
+    &quot;24px&quot;,
+    &quot;24px 30px&quot;,
+    &quot;13px 26px&quot;,
+    &quot;16px 28px&quot;,
+    &quot;16px&quot;,
+    &quot;15px 18px&quot;,
+    &quot;15px 34px&quot;,
+    &quot;70px 0 50px&quot;,
+    &quot;12px 36px 0&quot;,
+    &quot;38px 40px 44px&quot;,
+    &quot;8px 0 22px&quot;,
+    &quot;6px 13px&quot;
+  ],
+  &quot;google_fonts_urls&quot;: [
+    &quot;fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&amp;display=swap&quot;
+  ]
+}</code></pre>
+        </details>
+        <details>
+          <summary>CSS fetch trace</summary>
+          <pre><code class="language-json">{
+  &quot;external&quot;: [
+    &quot;https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&amp;display=swap&quot;,
+    &quot;https://api.fontshare.com/v2/css?f[]=clash-display@500,600,700&amp;display=swap&quot;
+  ],
+  &quot;preload&quot;: [],
+  &quot;inline_style_blocks&quot;: 1,
+  &quot;inline_style_attrs&quot;: 11,
+  &quot;imports_resolved&quot;: 0,
+  &quot;failed&quot;: []
+}</code></pre>
+        </details>
+        
+      </div>
+    </details>
+  </section>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-core.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-markdown.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/prismjs@1.29.0/components/prism-json.min.js"></script>
+  <script>
+    var TOKENS = {"name":"Hugo Stawiarski","colors":{"primary":"#c6ff3d","secondary":"#3d7bff","tertiary":"#ff3d81","surface":"#0d0815","text":"#f4eeff","text-muted":"#a99cc4","border":"#ffffff","error":"#ff3d52","success":"#c6ff3d","lime":"#c6ff3d","violet":"#9b5cff","yellow":"#ffd23d"},"typography":{"display-hero":{"fontFamily":"Clash Display, sans-serif","fontSize":"148px","fontWeight":"600","lineHeight":"0.92","letterSpacing":"-0.035em"},"display-large":{"fontFamily":"Clash Display, sans-serif","fontSize":"90px","fontWeight":"600","lineHeight":"1.12","letterSpacing":"-0.03em"},"section-heading":{"fontFamily":"Clash Display, sans-serif","fontSize":"72px","fontWeight":"600","lineHeight":"1.02","letterSpacing":"-0.025em"},"subheading-large":{"fontFamily":"Clash Display, sans-serif","fontSize":"52px","fontWeight":"600","lineHeight":"1.05","letterSpacing":"-0.02em"},"subheading":{"fontFamily":"Clash Display, sans-serif","fontSize":"26px","fontWeight":"600","lineHeight":"1.12","letterSpacing":"-0.01em"},"body-large":{"fontFamily":"Outfit, system-ui, sans-serif","fontSize":"19px","fontWeight":"400","lineHeight":"1.45"},"body":{"fontFamily":"Outfit, system-ui, sans-serif","fontSize":"16px","fontWeight":"400","lineHeight":"1.5"},"body-small":{"fontFamily":"Outfit, system-ui, sans-serif","fontSize":"14px","fontWeight":"400","lineHeight":"1.5"},"button":{"fontFamily":"Outfit, system-ui, sans-serif","fontSize":"16px","fontWeight":"600","lineHeight":"1.4"},"button-small":{"fontFamily":"Outfit, system-ui, sans-serif","fontSize":"13.5px","fontWeight":"600","lineHeight":"1.4"},"link":{"fontFamily":"Outfit, system-ui, sans-serif","fontSize":"14px","fontWeight":"600","lineHeight":"1.5"},"caption":{"fontFamily":"Outfit, system-ui, sans-serif","fontSize":"13px","fontWeight":"600","lineHeight":"1.45","letterSpacing":"0.18em"},"caption-small":{"fontFamily":"Outfit, system-ui, sans-serif","fontSize":"12px","fontWeight":"500","lineHeight":"1.5"},"label":{"fontFamily":"Outfit, system-ui, sans-serif","fontSize":"13px","fontWeight":"600","lineHeight":"1.45","letterSpacing":"0.18em","textTransform":"uppercase"},"micro":{"fontFamily":"Outfit, system-ui, sans-serif","fontSize":"11px","fontWeight":"500","lineHeight":"1.45"}},"rounded":{"none":"0px","sm":"3px","md":"14px","lg":"24px","full":"100px","xl":"9999px"},"spacing":{"xs":"4px","sm":"8px","md":"16px","lg":"24px","xl":"32px","2xl":"48px"},"preview_tokens":{"button_primary_bg":"#c6ff3d","button_primary_text":"#0d0815","button_primary_border":"#c6ff3d","button_secondary_bg":"transparent","button_secondary_text":"#f4eeff","button_secondary_border":"rgba(255, 255, 255, 0.1)","button_tertiary_text":"#3d7bff","surface_bg":"#0d0815","card_bg":"rgba(255, 255, 255, 0.04)","text":"#f4eeff","text_muted":"#a99cc4","border":"rgba(255, 255, 255, 0.1)","accent":"#c6ff3d","button_radius":"100px","card_radius":"24px","input_radius":"14px"},"components":{"button-primary":{"bg":"#c6ff3d","text":"#0d0815","border":"#c6ff3d","radius":"100px","padding":"16px 32px","font":"16px Outfit weight 600","hover_bg":"#b3e600","hover_transform":"translateY(-2px)"},"button-secondary":{"bg":"transparent","text":"#f4eeff","border":"rgba(255, 255, 255, 0.1)","radius":"100px","padding":"16px 32px","font":"16px Outfit weight 600","hover_border":"#c6ff3d","hover_text":"#c6ff3d"},"button-ghost":{"bg":"transparent","text":"#0d0815","border":"transparent","radius":"100px","padding":"10px 18px","font":"13.5px Outfit weight 600"},"card":{"radius":"24px","padding":"38px 34px 34px","transition":"transform .5s cubic-bezier(.16,1,.3,1),border-color .3s","transform":"translate(-50%,-50%)","font_weight":"500","font_size":"26px","text":"var(--mut, #a99cc4)","states":{"hover":{"opacity":".4"}},"bg":"rgba(255, 255, 255, 0.04)","border":"rgba(255, 255, 255, 0.1)","shadow":"0 12px 34px rgba(0, 0, 0, 0.4)"},"input-text":{"bg":"transparent","text":"#f4eeff","border":"rgba(255, 255, 255, 0.1)","radius":"14px","padding":"15px 18px","font":"15px Outfit weight 400","focus_border":"#c6ff3d","focus_text":"#f4eeff"},"badge-default":{"bg":"transparent","text":"#a99cc4","border":"transparent","radius":"100px","padding":"4px 12px","font":"14px Outfit weight 400"},"link":{"text":"var(--lime, #c6ff3d)","font_weight":"600","font_size":"14px","transition":"transform .25s ease","padding":"13px 26px","cursor":"none","radius":"100px","states":{"hover":{"text":"var(--lime, #c6ff3d)","transform":"translateY(3px)"}},"color":"#c6ff3d","font":"14px Outfit weight 600","hover_color":"#c6ff3d","hover_transform":"translateY(3px)"},"nav-header":{"bg":"transparent","text":"#f4eeff","height":"84px","padding":"0 32px","mix_blend_mode":"difference"},"button":{"radius":"100px","padding":"10px 18px","font_weight":"600","font_size":"16px","cursor":"none","text":"#0d0815","transition":"transform .2s,background .25s,border-color .25s,color .25s","states":{"hover":{"transform":"translateY(-2px)","text":"var(--lime, #c6ff3d)"}},"variants":{"ghost":{"text":"#0d0815"}}},"input":{"radius":"14px","padding":"15px 18px","font_size":"15px","text":"var(--ink, #f4eeff)","transition":"border-color .25s","outline":"none"},"badge":{"font_weight":"400","font_size":"14px","text":"var(--mut, #a99cc4)","radius":"100px","padding":"4px 12px"},"nav":{"padding":"0 32px"},"label":{"font_weight":"600","font_size":"13px","text":"var(--lime, #c6ff3d)"}}};
+    var COLORS = [{"key":"primary","value":"#c6ff3d"},{"key":"secondary","value":"#3d7bff"},{"key":"tertiary","value":"#ff3d81"},{"key":"surface","value":"#0d0815"},{"key":"text","value":"#f4eeff"},{"key":"text-muted","value":"#a99cc4"},{"key":"border","value":"#ffffff"},{"key":"error","value":"#ff3d52"},{"key":"success","value":"#c6ff3d"},{"key":"lime","value":"#c6ff3d"},{"key":"violet","value":"#9b5cff"},{"key":"yellow","value":"#ffd23d"}];
+    var DESIGN_MD = "---\nname: Hugo Stawiarski\ncolors:\n  primary: \"#c6ff3d\"\n  secondary: \"#3d7bff\"\n  tertiary: \"#ff3d81\"\n  surface: \"#0d0815\"\n  text: \"#f4eeff\"\n  text-muted: \"#a99cc4\"\n  border: \"#ffffff\"\n  error: \"#ff3d52\"\n  success: \"#c6ff3d\"\n  lime: \"#c6ff3d\"\n  violet: \"#9b5cff\"\n  yellow: \"#ffd23d\"\ntypography:\n  display-hero:\n    fontFamily: \"Clash Display, sans-serif\"\n    fontSize: \"148px\"\n    fontWeight: \"600\"\n    lineHeight: \"0.92\"\n    letterSpacing: \"-0.035em\"\n  display-large:\n    fontFamily: \"Clash Display, sans-serif\"\n    fontSize: \"90px\"\n    fontWeight: \"600\"\n    lineHeight: \"1.12\"\n    letterSpacing: \"-0.03em\"\n  section-heading:\n    fontFamily: \"Clash Display, sans-serif\"\n    fontSize: \"72px\"\n    fontWeight: \"600\"\n    lineHeight: \"1.02\"\n    letterSpacing: \"-0.025em\"\n  subheading-large:\n    fontFamily: \"Clash Display, sans-serif\"\n    fontSize: \"52px\"\n    fontWeight: \"600\"\n    lineHeight: \"1.05\"\n    letterSpacing: \"-0.02em\"\n  subheading:\n    fontFamily: \"Clash Display, sans-serif\"\n    fontSize: \"26px\"\n    fontWeight: \"600\"\n    lineHeight: \"1.12\"\n    letterSpacing: \"-0.01em\"\n  body-large:\n    fontFamily: \"Outfit, system-ui, sans-serif\"\n    fontSize: \"19px\"\n    fontWeight: \"400\"\n    lineHeight: \"1.45\"\n  body:\n    fontFamily: \"Outfit, system-ui, sans-serif\"\n    fontSize: \"16px\"\n    fontWeight: \"400\"\n    lineHeight: \"1.5\"\n  body-small:\n    fontFamily: \"Outfit, system-ui, sans-serif\"\n    fontSize: \"14px\"\n    fontWeight: \"400\"\n    lineHeight: \"1.5\"\n  button:\n    fontFamily: \"Outfit, system-ui, sans-serif\"\n    fontSize: \"16px\"\n    fontWeight: \"600\"\n    lineHeight: \"1.4\"\n  button-small:\n    fontFamily: \"Outfit, system-ui, sans-serif\"\n    fontSize: \"13.5px\"\n    fontWeight: \"600\"\n    lineHeight: \"1.4\"\n  link:\n    fontFamily: \"Outfit, system-ui, sans-serif\"\n    fontSize: \"14px\"\n    fontWeight: \"600\"\n    lineHeight: \"1.5\"\n  caption:\n    fontFamily: \"Outfit, system-ui, sans-serif\"\n    fontSize: \"13px\"\n    fontWeight: \"600\"\n    lineHeight: \"1.45\"\n    letterSpacing: \"0.18em\"\n  caption-small:\n    fontFamily: \"Outfit, system-ui, sans-serif\"\n    fontSize: \"12px\"\n    fontWeight: \"500\"\n    lineHeight: \"1.5\"\n  label:\n    fontFamily: \"Outfit, system-ui, sans-serif\"\n    fontSize: \"13px\"\n    fontWeight: \"600\"\n    lineHeight: \"1.45\"\n    letterSpacing: \"0.18em\"\n    textTransform: \"uppercase\"\n  micro:\n    fontFamily: \"Outfit, system-ui, sans-serif\"\n    fontSize: \"11px\"\n    fontWeight: \"500\"\n    lineHeight: \"1.45\"\nrounded:\n  none: \"0px\"\n  sm: \"3px\"\n  md: \"14px\"\n  lg: \"24px\"\n  full: \"100px\"\n  xl: \"9999px\"\nspacing:\n  xs: \"4px\"\n  sm: \"8px\"\n  md: \"16px\"\n  lg: \"24px\"\n  xl: \"32px\"\n  2xl: \"48px\"\npreview_tokens:\n  button_primary_bg: \"#c6ff3d\"\n  button_primary_text: \"#0d0815\"\n  button_primary_border: \"#c6ff3d\"\n  button_secondary_bg: \"transparent\"\n  button_secondary_text: \"#f4eeff\"\n  button_secondary_border: \"rgba(255, 255, 255, 0.1)\"\n  button_tertiary_text: \"#3d7bff\"\n  surface_bg: \"#0d0815\"\n  card_bg: \"rgba(255, 255, 255, 0.04)\"\n  text: \"#f4eeff\"\n  text_muted: \"#a99cc4\"\n  border: \"rgba(255, 255, 255, 0.1)\"\n  accent: \"#c6ff3d\"\n  button_radius: \"100px\"\n  card_radius: \"24px\"\n  input_radius: \"14px\"\ncomponents:\n  button-primary:\n    bg: \"#c6ff3d\"\n    text: \"#0d0815\"\n    border: \"#c6ff3d\"\n    radius: \"100px\"\n    padding: \"16px 32px\"\n    font: \"16px Outfit weight 600\"\n    hover_bg: \"#b3e600\"\n    hover_transform: \"translateY(-2px)\"\n  button-secondary:\n    bg: \"transparent\"\n    text: \"#f4eeff\"\n    border: \"rgba(255, 255, 255, 0.1)\"\n    radius: \"100px\"\n    padding: \"16px 32px\"\n    font: \"16px Outfit weight 600\"\n    hover_border: \"#c6ff3d\"\n    hover_text: \"#c6ff3d\"\n  button-ghost:\n    bg: \"transparent\"\n    text: \"#0d0815\"\n    border: \"transparent\"\n    radius: \"100px\"\n    padding: \"10px 18px\"\n    font: \"13.5px Outfit weight 600\"\n  card:\n    bg: \"rgba(255, 255, 255, 0.04)\"\n    border: \"rgba(255, 255, 255, 0.1)\"\n    radius: \"24px\"\n    padding: \"38px 34px 34px\"\n    shadow: \"0 12px 34px rgba(0, 0, 0, 0.4)\"\n  input-text:\n    bg: \"transparent\"\n    text: \"#f4eeff\"\n    border: \"rgba(255, 255, 255, 0.1)\"\n    radius: \"14px\"\n    padding: \"15px 18px\"\n    font: \"15px Outfit weight 400\"\n    focus_border: \"#c6ff3d\"\n    focus_text: \"#f4eeff\"\n  badge-default:\n    bg: \"transparent\"\n    text: \"#a99cc4\"\n    border: \"transparent\"\n    radius: \"100px\"\n    padding: \"4px 12px\"\n    font: \"14px Outfit weight 400\"\n  link:\n    color: \"#c6ff3d\"\n    font: \"14px Outfit weight 600\"\n    hover_color: \"#c6ff3d\"\n    hover_transform: \"translateY(3px)\"\n  nav-header:\n    bg: \"transparent\"\n    text: \"#f4eeff\"\n    height: \"84px\"\n    padding: \"0 32px\"\n    mix_blend_mode: \"difference\"\n---\n\n## 1. Visual Theme & Atmosphere\n\nHugo Stawiarski's portfolio embodies a **premium developer aesthetic** rooted in high contrast, vibrant energy, and polished minimalism. The design system centers on a dark purple-black foundation (`#0d0815`) paired with luminous lime accents (`#c6ff3d`) that pop dramatically against neutral surfaces. This is distinctly **apple-glass**: generous whitespace, soft surface treatments with glassmorphic overlays, roomy vertical breathing room, and smooth animations that reward interaction.\n\nThe typographic voice uses two complementary families—**Clash Display** for bold headlines (weight 600–700, tight tracking) and **Outfit** for body text (weight 300–600, clean and modern). Clash Display's geometric character conveys technical confidence, while Outfit's open proportions keep the design approachable. Hero sections employ dramatic clamp() sizing (responsive 48px–148px) to scale gracefully from mobile to desktop, with animated text reveals and gradient overlays. Interaction is playful: buttons lift on hover (`translateY(-2px)`), cards glow with subtle gradients, and a custom cursor (14px lime dot) reinforces the brand's attention to detail.\n\nShadow depth is **intentional but restrained**—blurred orb gradients in the background (pink, violet, blue, lime) create atmospheric depth without visual chaos. The card system uses layered transparency (`rgba(255,255,255,.04)` backgrounds on dark surfaces) to suggest elevation while maintaining the dark theme's integrity. Border styling is whisper-thin (1px, `rgba(255,255,255,.1)`) and upgrades to lime on hover, signaling interactivity with precision.\n\n**Key Characteristics:**\n- Dark mode with lime brand accent—high-contrast, energetic, premium\n- Clamp()-based responsive typography—single scale for all breakpoints\n- 100px pill-shaped buttons and components—bold, rounded, inviting\n- Glassmorphic card surfaces—transparent overlays with minimal borders\n- Animated background orbs—drift animations, screen blend mode, non-intrusive\n- Smooth state transitions—`.25s`–`.5s` cubic-bezier easing, purposeful movement\n- Custom cursor system—branded 14px lime dot, 72px pink on interactive elements\n- Four-column service card grid—tilt effect, colored top borders per category\n\n---\n\n## 2. Color Palette & Roles\n\n### Primary: Lime Green (`#c6ff3d`)\nBrand identity color used in the logo hero, call-to-action buttons, accent lines, and hover states. **44 references** across the system. Semantic roles: primary CTA, link color, focus ring, active indicator, scrollbar, custom cursor.\n\n### Secondary: Blue (`#3d7bff`)\nSupporting action color for secondary CTAs, links in dark sections, and gradient overlays. 6 references. Used in animated background orbs and form focus states when lime is already the primary.\n\n### Tertiary: Hot Pink (`#ff3d81`)\nAccent color for highlights, hover states in gradients, and Easter egg interactions (gravity mode, aliens). 9 references. Appears in the primary brand gradient alongside violet and blue.\n\n### Brand & Dark: Deep Purple-Black (`#0d0815`)\nPage background and inverse text on lime CTA buttons. 15 hex usages detected. Semantic role: neutral, dark immersive sections, footer background.\n\n### Accent Colors: Violet & Yellow\n- **Violet** (`#9b5cff`): Decorative gradient component, animation orbs, premium pricing tiers\n- **Yellow** (`#ffd23d`): Secondary accent, star ratings, badge highlights\n\n### Interactive: Hover & Focus States\n- Link hover: stays lime, slight `translateY(3px)` upward motion\n- Button hover: lime CTA lifts with `translateY(-2px)`, brightens to `#b3e600` on very light devices\n- Card hover: border upgrades to `rgba(255,255,255,.25)`, glow layer fades in\n- Input focus: border becomes lime, no outline (outline: none applied)\n\n### Neutral Scale: Muted Purples\n- **Primary text** (`#f4eeff`): Light off-white for body text on dark\n- **Secondary text** (`#a99cc4`): Muted purple for helper text, labels, metadata (26 references)\n- **Disabled text**: inherits from secondary or lighter alpha variant\n\n### Surface & Borders\n- **Card surface**: `rgba(255,255,255,.04)` — barely-visible white, ultra-translucent\n- **Border**: `rgba(255,255,255,.1)` — whisper-thin, 10% white on dark\n- **Elevated border** (hover): `rgba(255,255,255,.25)` — brightens for emphasis\n- **Decorative lines**: `rgba(255,255,255,.1)` used in dividers, step separators\n\n### Shadow Colors\nDrop shadows are **dark-based with slight desaturation**: `rgba(0,0,0,.4)` to `rgba(0,0,0,.45)`, layered with ambient shadows like `rgba(0,0,0,.6)` for depth on floating elements. No blue/warm tints in shadows—pure black opacity for maximum contrast against lime accents.\n\n### Color Philosophy\nThe palette is anchored on a **high-contrast dark mode** that maximizes lime's vibrancy and readability. Lime is chosen as primary not for frequency (most-used color is actually `--line` with 24 references), but for **brand identity**: it's the mark of Hugo's developer persona—technical, energetic, forward-looking. The muted purples (`#a99cc4`) soften secondary content, keeping hierarchy clear without noise. Supporting colors (blue, pink, violet) form a gradient narrative in backgrounds and animations, suggesting technical depth and creative range without overwhelming the dark theme. The system **avoids pure white text** (`#fff` appears in only 10 places, mostly in alternate dark modes or Easter eggs) in favor of `#f4eeff`, which is softer on the eyes against `#0d0815` and reinforces the brand's premium polish.\n\n---\n\n## 3. Typography Rules\n\n### Font Family\n**Primary:** Outfit (Google Fonts, weights 300–700)\n- Geometric sans-serif, clean and modern\n- Used for body, buttons, labels, navigation\n- 5 weights available: 300 (light), 400 (regular), 500 (medium), 600 (semibold), 700 (bold)\n\n**Display:** Clash Display (Fontshare, weights 500–700)\n- Distinctive geometric typeface with personality\n- Used for headlines, hero text, large numbers, section titles\n- 3 weights available: 500, 600, 700\n- Tight negative tracking (−0.01em to −0.035em) reinforces authority\n\n**Fallback:** `system-ui, sans-serif` for web safety\n\n**Font-Display:** `swap` (fonts load asynchronously, fallback renders immediately)\n\n### Hierarchy\n\n| Role | Font | Size | Weight | Line Height | Letter Spacing | Features | Notes |\n|------|------|------|--------|-------------|----------------|----------|-------|\n| display-hero | Clash Display | clamp(48px, 11vw, 148px) | 600 | 0.92 | -0.035em | — | Animated reveal, gradient on 2nd line |\n| display-large | Clash Display | clamp(36px, 8vw, 90px) | 600 | 1.12 | -0.03em | — | Loader animation, section intros |\n| section-heading | Clash Display | clamp(34px, 6vw, 72px) | 600 | 1.02 | -0.025em | — | \"Services\", \"About\", \"Work\" sections |\n| subheading-large | Clash Display | clamp(30px, 4.5vw, 52px) | 600 | 1.05 | -0.02em | — | \"About\" person name, card titles |\n| subheading | Clash Display | 26px | 600 | 1.12 | -0.01em | — | Service card headings, stat labels |\n| body-large | Outfit | 19px | 400 | 1.45 | 0 | — | Hero subtitle, featured paragraphs |\n| body | Outfit | 16px | 400 | 1.5 | 0 | — | Standard paragraph, form labels |\n| body-small | Outfit | 14px | 400 | 1.5 | 0 | — | Metadata, timestamps, secondary copy |\n| button | Outfit | 16px | 600 | 1.4 | 0 | — | CTA buttons (primary, secondary) |\n| button-small | Outfit | 13.5px | 600 | 1.4 | 0 | — | Easter egg bar buttons, small CTAs |\n| link | Outfit | 14px | 600 | 1.5 | 0 | — | Inline links, navigation, breadcrumbs |\n| caption | Outfit | 13px | 600 | 1.45 | 0.18em | — | Section labels (\"ABOUT\", \"SERVICES\"), uppercase |\n| caption-small | Outfit | 12px | 500 | 1.5 | 0 | — | Tag labels in service cards, badges |\n| label | Outfit | 13px | 600 | 1.45 | 0.18em | uppercase | Form labels, uppercase category markers |\n| micro | Outfit | 11px | 500 | 1.45 | 0 | — | Scrollbar hint, legal footer text |\n\n### Principles\n1. **Tight tracking on display fonts.** Clash Display gets negative letter-spacing (−0.025em to −0.035em) to convey authority and density. Never positive-track headlines—it looks loose and breaks brand confidence.\n2. **Clamp() for responsive sizing.** All heading sizes use `clamp(min, preferred, max)` to scale fluidly. No media queries needed for most typography—the scale handles mobile-to-desktop automatically.\n3. **Line-height under 1 for tight headlines.** display-hero uses 0.92, subheading-large uses 1.05. This creates compact, premium spacing. Body text relaxes to 1.45–1.5 for readability.\n4. **Weight 600 is the button default.** Buttons and prominent links always use weight 600 (semibold Outfit). Weight 700 is reserved for display numbers (stat counts, card titles).\n5. **Uppercase labels with letter-spacing.** Section labels (\"ABOUT\", \"SERVICES\") are uppercase Outfit 13px weight 600 with 0.18em spacing. Never italicize them—straight, authoritative, clear.\n6. **Avoid weight 300 in body text.** Weight 300 (light) is Clash Display's headline voice. Body always starts at 400 (Outfit). Mixing 300-weight Outfit in body text breaks readability on small screens.\n\n---\n\n## 4. Components\n\n### Buttons\n\n**Primary Lime** (`button-primary`)\n- Background: `#c6ff3d`\n- Text: `#0d0815` (dark text on bright lime for max contrast)\n- Border: `#c6ff3d` (solid, no outline)\n- Radius: 100px (pill-shaped, full rounding)\n- Padding: 16px 32px (spacious, touchable)\n- Font: 16px Outfit weight 600\n- Cursor: `cursor: none` (custom cursor active)\n- Hover: `transform: translateY(-2px)` + background dims to `#b3e600`\n- Use: Primary CTAs—\"Démarrer un projet\", \"Contact\", main call-to-action links\n- Transition: `transform .2s, background .25s`\n\n**Secondary** (`button-secondary`)\n- Background: transparent\n- Text: `#f4eeff` (light)\n- Border: `rgba(255,255,255,.1)` (1px, thin hairline)\n- Radius: 100px\n- Padding: 16px 32px\n- Font: 16px Outfit weight 600\n- Hover: border upgrades to lime, text becomes lime, no background fill\n- Use: Secondary actions—\"Voir mes réalisations\", form cancel buttons\n- Transition: `border-color .25s, color .25s`\n\n**Ghost** (`button-ghost`)\n- Background: transparent\n- Text: `#0d0815` (on light backgrounds or cards)\n- Border: transparent\n- Radius: 100px\n- Padding: 10px 18px (compact)\n- Font: 13.5px Outfit weight 600\n- Use: Easter egg buttons (gravity, aliens), tertiary actions, minimal contexts\n- Transition: instant (no state change)\n\n### Cards & Containers\n\n**Standard Card** (`card`)\n- Background: `rgba(255,255,255,.04)` (ultra-translucent white)\n- Border: `rgba(255,255,255,.1)` (1px, subtle)\n- Radius: 24px (rounded but not pill-like)\n- Padding: 38px 34px 34px (generous internal space)\n- Shadow: `0 12px 34px rgba(0,0,0,.4)` (single depth shadow)\n- Hover: border upgrades to `rgba(255,255,255,.25)`, optional glow layer appears\n- Use: Service cards, project previews, testimonial boxes, FAQ items\n- Transition: `border-color .3s, transform .5s cubic-bezier(.16,1,.3,1)`\n- Top accent bar: optional 3px colored top border (lime, blue, pink per category)\n\n**Service Card Variant** (with tilt effect + glow)\n- Same base as Standard Card\n- Added: 3D transform on hover (`transform-style: preserve-3d`)\n- Added: radial glow layer (positioned, `pointer-events: none`)\n- Added: colored top bar (`background: var(--gc)`) — dynamic per inline `--gc` variable\n- Hover transform: slight lift + subtle 3D tilt (max 5–8°)\n\n**Feature Card** (gradient background variant)\n- Background: `linear-gradient(140deg, rgba(155,92,255,.16), rgba(255,61,129,.08))` (violet + pink)\n- Uses same radius, padding, hover as standard card\n- Border: `rgba(255,255,255,.1)` (no upgrade on hover—gradient is already prominent)\n\n### Inputs & Forms\n\n**Text Input** (`input-text`)\n- Background: transparent (or slight wash `rgba(255,255,255,.04)` optional)\n- Text: `#f4eeff`\n- Border: `rgba(255,255,255,.1)` (1px)\n- Radius: 14px (softer than pills, more compact)\n- Padding: 15px 18px\n- Font: 15px Outfit weight 400\n- Outline: none (custom border handles focus)\n- Placeholder: muted color `#a99cc4` at 60% opacity\n- Focus state: border becomes `#c6ff3d`, text remains `#f4eeff`\n- Transition: `border-color .25s`\n- Use: Email fields, contact form inputs, search boxes\n\n**Textarea** (same base as input-text, but vertically stretchable)\n\n**Form Label** (`label`)\n- Font: 13px Outfit weight 600\n- Color: `#a99cc4` (muted)\n- Letter-spacing: 0.18em\n- Text-transform: uppercase\n- Margin-bottom: 8px\n- Use: \"Nom\", \"Email\", \"Message\"\n\n### Badges & Tags\n\n**Default Badge** (`badge-default`)\n- Background: transparent\n- Text: `#a99cc4` (muted)\n- Border: 1px `rgba(255,255,255,.16)` (very faint)\n- Radius: 100px (full pill)\n- Padding: 4px 12px (compact)\n- Font: 14px Outfit weight 400\n- Use: Technology tags in service cards (\"JavaScriptPHPPython\"), skill pills\n- Hover: no state change (purely decorative in most contexts)\n\n**Highlight Badge** (inline lime)\n- Background: transparent\n- Text: `#c6ff3d` (lime)\n- Border: 1px `#c6ff3d` (lime border)\n- Radius: 100px\n- Padding: 4px 12px\n- Font: 12px Outfit weight 600\n- Use: \"NEW\" badges, \"SOON\" badges on shop items\n- Hover: none (static)\n\n### Links & Navigation\n\n**Text Link** (`link`)\n- Color: `#c6ff3d` (lime)\n- Font: 14px Outfit weight 600\n- Text-decoration: none\n- Hover: color stays lime, `transform: translateY(3px)` (downward motion, opposite of buttons)\n- Use: Inline text links, navigation items, footer links\n\n**Navigation Link (header)** (`nav-header`)\n- Base color: `#f4eeff`\n- Font: 14px Outfit weight 500\n- Hover: color becomes lime\n- Underline indicator: 2px white bar underneath, 0.3s ease animation\n- Use: Header navigation (\"Projets\", \"Boutique\", \"Blog\", \"Contact\")\n\n**Gravity Button** (special Easter egg nav link)\n- Icon: SVG (up/down arrow)\n- Color: white (normal), lime on hover\n- Transform: `translateY(3px)` on hover\n- Use: \"Mode gravité\" toggle in header\n\n### Decorative Elements\n\n**Animated Background Orbs**\n- Four floating gradient circles positioned at corners/edges\n- Colors: pink, violet, blue, lime (each bound to a CSS variable `--gc`)\n- Filter: `blur(70px) saturate(140%)` on container\n- Mix-blend-mode: `screen` (additive blending)\n- Animation: drift 18–26s ease-in-out infinite, slightly offset timing\n- Purpose: atmospheric depth, non-intrusive brand color presence\n\n**Grain Overlay** (`#grain`)\n- SVG fractal noise pattern (120×120 grid)\n- Opacity: 0.05 (nearly invisible)\n- Position: fixed, full viewport\n- Purpose: texture, subtle visual interest\n\n**Custom Cursor**\n- Active cursor: 14px lime circle (`border-radius: 50%`)\n- Large cursor: 72px pink circle on hoverable elements (buttons, links, cards)\n- Transition: 0.25s for size/color changes\n- Desktop-only: `@media(hover: none) { cursor: auto }` on mobile\n\n**Scrollbar Indicator** (`.scrollbar`)\n- Height: 3px (thin line)\n- Background: lime (`var(--lime)`)\n- Position: fixed top-left\n- Width animates from 0–100% as page scrolls\n\n**Top Border Accent** (on service cards)\n- Height: 3px\n- Color: `var(--gc)` (per-card inline CSS variable, rotates through lime/blue/pink/violet)\n- Opacity: 0.85\n- Purpose: quick visual category marker\n\n---\n\n## 5. Layout Principles\n\n### Spacing System\n**Base unit: 8px.** All spacing is a multiple of 8 (4px, 8px, 12px, 16px, 24px, 32px, 48px, etc.).\n\n- **xs:** 4px (micro-spacing between inline elements)\n- **sm:** 8px (gap between label + input, small component padding)\n- **md:** 16px (button padding horizontal, card inner spacing)\n- **lg:** 24px (section vertical spacing, gap between adjacent components)\n- **xl:** 32px (wrapper horizontal padding, major section separation)\n- **2xl:** 48px (hero section spacing, large whitespace blocks)\n\n### Grid & Container\n- **Wrapper max-width:** 1200px (`.wrap` class)\n- **Horizontal padding:** 32px (on tablet/desktop), 16px (mobile)\n- **Service grid:** `grid-template-columns: repeat(2, 1fr)` at desktop, 1 column on mobile\n- **Domain grid:** `grid-template-columns: repeat(3, 1fr)` at desktop, 2 columns at 980px, 1 column at 640px\n- **Project list:** full-width, no grid (vertical stack with borders)\n- **Steps timeline:** `grid-template-columns: repeat(4, 1fr)` (4 steps: Cadrage, Design, Développement, Livraison)\n- **Shop grid:** `grid-template-columns: repeat(4, 1fr)` (4-column product card layout)\n\n### Whitespace Philosophy\nHugo's design treats whitespace as **active design**, not empty space. Sections employ 120px vertical padding (top and bottom) to create breathing room between major content blocks. Hero section uses 48px margin-bottom before the midline (between headline and CTA buttons), then 34px above the floating portrait image. Service cards maintain 38px top padding and 34px bottom padding internally—this asymmetry (38/34) creates subtle visual rhythm.\n\nThe footer and contact sections are anchored by generously spaced form elements and social proof testimonials. Each testimonial card gets 34px internal padding, with 22px gap between cards. This spaciousness reinforces the premium, unhurried tone of the brand: there's room to breathe, room to think, room to respond to the \"Construisons ensemble\" (Let's build together) call-to-action.\n\n### Border Radius Scale\n- **none:** 0px (sharp corners, rare—mostly for decorative overlays)\n- **sm:** 3px (sharp accent lines, horizontal dividers)\n- **md:** 14px (form inputs, subtle rounding)\n- **lg:** 24px (card surfaces, portrait frames, section dividers)\n- **full/pill:** 100px (buttons, pills, avatars, badge backgrounds, cursor)\n\n### Section Padding\n- **Standard section:** `padding: 120px 0` (top and bottom)\n- **Hero section:** `padding: 120px 0 60px` (less bottom padding to nest into next section)\n- **Footer:** `padding: 60px 0 40px` (compressed, minimal)\n\n---\n\n## 6. Depth & Elevation\n\nDepth in Hugo's system is communicated through **subtle shadow layering, border intensity, and blend modes**—never through thick drop shadows or material-design-style elevation cards. The visual language respects the dark theme's inherent minimalism.\n\n| Level | Treatment | Use | Shadow | Border |\n|-------|-----------|-----|--------|--------|\n| Flat | No shadow, no border | Background fills, text, inline elements | none | none |\n| Surface | Transparent white overlay (4% opacity) | Card backgrounds, container fills | none | 1px rgba(255,255,255,.1) |\n| Elevated | Surface + soft shadow | Floating cards, hover state cards | 0 12px 34px rgba(0,0,0,.4) | 1px rgba(255,255,255,.25) |\n| Deep | Shadow + gradient overlay | Modal backdrops, overlay panels | 0 18px 50px rgba(0,0,0,.45) | 1px rgba(255,255,255,.1) |\n| Focus/Ring | No fill, lime border | Form focus states, keyboard navigation | none | 1px solid #c6ff3d or 2px ring |\n\n**Hover-state transitions:** Most cards upgrade from Surface to Elevated on hover (shadow appears, border brightens). The transition uses `cubic-bezier(.16, 1, .3, 1)` (a bouncy easing) over 0.5 seconds, creating a playful \"pop\" effect.\n\n### Shadow Philosophy\nHugo's shadows are **pure black (no color tint)**—`rgba(0,0,0,.4)` to `rgba(0,0,0,.6)`. This choice maximizes contrast against the lime accent color and keeps the palette clean. There is **no blue-shifted or warm-tinted shadow**—that's reserved for skeuomorphic or material designs. The dark background (`#0d0815`) is already low-contrast, so shadows are generous (up to 50px blur) but sparse in deployment. They appear only on elevated surfaces (floating action buttons, modals, floating cards), not on every nested element.\n\nA secondary ambient shadow (lighter, large blur) sits below primary shadows to suggest distant ambient light: `0 30px 80px rgba(0,0,0,.5)` is used on the project peek preview. This creates a \"light from above\" metaphor without resorting to colored shadows.\n\n---\n\n## 7. Do's and Don'ts\n\n### Do's\n\n✅ **Do use Clash Display weight 600–700 for all headlines.** Outfit is body text only. Clash Display's geometric character is essential to brand recognition—mixing weights or using Outfit for headlines breaks the identity.\n\n✅ **Do apply negative tracking (−0.02em to −0.035em) on Clash Display headlines.** The tight spacing reinforces authority and density. Positive tracking or default spacing makes headlines look weak and inconsistent with source.\n\n✅ **Do make primary CTA buttons lime (`#c6ff3d`) with dark text (`#0d0815`) on a dark background.** The contrast is striking and intentional. Secondary buttons stay transparent with lime borders.\n\n✅ **Do use 100px border-radius on buttons and pills.** Full rounding is a signature of this brand. Buttons with 8px or 16px rounding feel generic and misaligned.\n\n✅ **Do use clamp() for heading sizing.** `clamp(min, preferred, max)` ensures typography scales smoothly across all breakpoints with one declaration. Never hardcode font-sizes for different breakpoints.\n\n✅ **Do keep input borders thin and light (`rgba(255,255,255,.1)`).** Upgrade to lime on focus. Thick borders or dark outlines break the translucent aesthetic.\n\n✅ **Do animate interactive elements with `.25s`–`.5s` cubic-bezier easing.** Instant state changes feel broken. The easing should be smooth—typically `.2s` for transforms (hover lift), `.25s`–`.3s` for color/border changes, `.5s` for complex 3D card tilts.\n\n✅ **Do use `cursor: none` on desktop and fallback to `cursor: auto` on touch devices.** The custom 14px lime cursor is a hero brand detail—respect it and degrade gracefully on mobile.\n\n✅ **Do label sections with uppercase Outfit 13px weight 600 + 0.18em letter-spacing.** (\"ABOUT\", \"SERVICES\", \"PROJETS\"). These labels anchor section hierarchy without requiring additional heading levels.\n\n✅ **Do use lime for all interactive state indicators.** Links, focus rings, hover borders, active tabs—lime is the signal for \"you can interact here.\" Consistency is crucial.\n\n### Don'ts\n\n❌ **Don't use Outfit for headlines at any size.** Outfit is purposefully body-text—geometric, neutral, disappearing. Headlines need Clash Display's character and voice.\n\n❌ **Don't reduce border-radius below 14px on buttons.** Sharp corners (3px, 8px) look corporate and break brand recognition. If smaller radius is needed, use 14px on inputs (which are compact) or 24px on cards.\n\n❌ **Don't apply positive letter-spacing to Clash Display.** Loose tracking on heavy fonts looks amateurish and breaks the premium tone. Maintain negative or zero spacing.\n\n❌ **Don't use pure white (`#fff`) as primary text color.** Use `#f4eeff` instead. The warmth and slight desaturation of off-white is more legible and premium on dark backgrounds.\n\n❌ **Don't forget to remove outline on form inputs.** `outline: none` is mandatory—then style the border for focus state. Default browser outlines are blue and break the dark aesthetic.\n\n❌ **Don't use blue or warm color-tints in shadows.** Shadows are pure black (`rgba(0,0,0,.X)`). Tinted shadows suggest depth that isn't there and muddy the contrast.\n\n❌ **Don't apply drop shadows to every nested element.** Shadows should be sparse and reserved for elevated surfaces (cards on hover, floating action buttons, modals). Over-shadowing creates visual noise.\n\n❌ **Don't animate state changes instantly.** Always use transitions (`.2s`–`.5s`). Instant changes feel glitchy and kill perceived polish.\n\n❌ **Don't use secondary colors (blue, pink, violet) as primary CTA button colors.** Those are accents and gradient ingredients. The primary CTA is always lime—brand identity must be unambiguous.\n\n❌ **Don't use the `--mut` color (`#a99cc4`) for body text on a dark background longer than 2–3 lines.** It's too low-contrast for reading. Muted purple is for labels, captions, and metadata only. Body text is always `#f4eeff`.\n\n---\n\n## 8. Responsive Behavior\n\n### Breakpoints\n\n| Name | Width | Key Changes |\n|------|-------|-------------|\n| Mobile | ≤ 640px | 1-column grid, reduced padding (16px), hidden Easter egg orbs (`.o4`), nav hamburger, typography downscale (min clamped values), floating CTA repositions |\n| Tablet | 641–980px | 2-column grids (domain grid), nav still visible, section padding stays 120px, typography scales to mid-range clamp() values |\n| Desktop | ≥ 981px | 3-column domain grid, 4-column service grid, full padding (32px wrapper), max-width 1200px enforced, all orbs visible, animations at full intensity |\n\n### Touch Targets\n- **Minimum button height:** 44px (16px font + 15px padding top/bottom)\n- **Minimum button width:** 100px (for secondary buttons)\n- **Minimum link tap zone:** 44×44px (implicit padding around text links)\n- **Form input height:** 44px minimum (15px padding + 15px font + 14px line-height)\n\n### Collapsing Strategy\n- **Hero section:** clamp() sizing handles responsive headlines automatically (48px–148px range). No media queries needed for h1.\n- **Service cards:** `grid-template-columns: repeat(2, 1fr)` at desktop → `repeat(1, 1fr)` at 640px\n- **Domain grid:** `repeat(3, 1fr)` at desktop → `repeat(2, 1fr)` at 980px → `repeat(1, 1fr)` at 640px\n- **Navigation:** fixed header with hamburger `.burger` hidden by default; `display: flex` on mobile, full nav slides in from left\n- **Footer:** flex wrap, centered on mobile, 2-column layout on tablet\n- **Portrait image:** `max-width: 300px` always, centers with `margin: 0 auto`\n- **Typography scale:** Clash Display headline min drops to clamp min (e.g., 36px → 30px at small viewport), Outfit body small stays readable (14px floor)\n\n### Image Behavior\n- **Max-width: 100%** on all images (responsive scaling)\n- **Object-fit: cover** on portrait and project preview images (crops to fit frame, never distorts)\n- **Aspect-ratio containers:** portrait uses `aspect-ratio: 4 / 5` (enforced on mobile/desktop)\n- **Lazy loading:** not explicitly declared but supported by modern browsers\n- **Retina (@2x):** single-source images; SVG used for icons (scalable, no @2x needed)\n\n---\n\n## 9. Agent Prompt Guide\n\n### Quick Color Reference\n\nUse these hex values in prompts when generating UI components for Hugo's brand:\n\n- **Primary CTA:** Lime (`#c6ff3d`) — buttons, links, focus indicators\n- **CTA Hover:** Lime Dark (`#b3e600`) — when pressed/active\n- **Page Background:** Deep Purple (`#0d0815`) — dark immersive sections\n- **Card Surface:** Translucent White (`rgba(255,255,255,.04)`) — elevated containers\n- **Text Primary:** Off-White (`#f4eeff`) — body text, labels, general copy\n- **Text Secondary:** Muted Purple (`#a99cc4`) — captions, helper text, metadata\n- **Border (default):** Transparent White (`rgba(255,255,255,.1)`) — 1px hairlines\n- **Border (hover):** Transparent White Bright (`rgba(255,255,255,.25)`) — elevated state\n- **Link:** Lime (`#c6ff3d`) — matches primary CTA for consistency\n- **Secondary Button:** Transparent + Lime Border (`rgba(255,255,255,.1)`)\n- **Accent (gradient):** Pink → Violet → Blue → Lime (used in animated orbs, gradients)\n\n### Example Component Prompts\n\n**Hero Section**\n> Create a dark hero section with `background: #0d0815`. Headline in Clash Display 600, `clamp(48px, 11vw, 148px)`, line-height 0.92, letter-spacing −0.035em, color `#f4eeff`. Subtitle in Outfit 400, 19px, color `#a99cc4`. Primary CTA button: background `#c6ff3d`, text `#0d0815`, padding 16px 32px, border-radius 100px, Outfit 600 16px weight. On hover: transform `translateY(-2px)`, background dims to `#b3e600`. Secondary CTA: transparent background, border 1px `rgba(255,255,255,.1)`, text `#f4eeff`, same radius and padding. Include small animated scroll hint at bottom (arrow, line-height animation, lime color).\n\n**Service Card (Tilt Effect)**\n> Create a card component: background `rgba(255,255,255,.04)`, border 1px `rgba(255,255,255,.1)`, border-radius 24px, padding 38px 34px 34px. Add a 3px solid top border in the card's accent color (pass via CSS variable `--gc`). Card heading in Clash Display 600, 26px, color `#f4eeff`, margin-bottom 12px. Card description in Outfit 400, 15.5px, color `#a99cc4`. Include a \"New\" label if applicable: Outfit 600, 13.5px, background `#c6ff3d`, color `#0d0815`, padding 5px 11px, border-radius 100px. On hover: transform card with `transform-style: preserve-3d`, small 3D tilt (5–8°), border upgrade to `rgba(255,255,255,.25)`, radial glow appear on layer. Transition: `transform .5s cubic-bezier(.16,1,.3,1), border-color .3s`.\n\n**Form Input**\n> Build a contact form input: background transparent, border 1px `rgba(255,255,255,.1)`, border-radius 14px, padding 15px 18px, color `#f4eeff`, font Outfit 400 15px. Placeholder color `rgba(169,156,196,.6)`. On focus: outline none, border-color becomes `#c6ff3d` (1px solid), no outline ring. Label above: Outfit 600, 13px, letter-spacing 0.18em, text-transform uppercase, color `#a99cc4`, margin-bottom 8px. Button below (submit): background `#c6ff3d`, color `#0d0815`, padding 16px 32px, border-radius 100px, Outfit 600 16px, on hover transform `translateY(-2px)`. Add gentle transition on border-color `.25s`.\n\n**Card with Gradient Accent**\n> Design a feature card: background `linear-gradient(140deg, rgba(155,92,255,.16), rgba(255,61,129,.08))` (violet-to-pink), border 1px `rgba(255,255,255,.1)`, border-radius 24px, padding 24px 30px. Title in Clash Display 600, 22px, color `#f4eeff`. Description in Outfit 400, 15px, color `#a99cc4`. Include internal flex layout (title left, icon right). On hover: no border upgrade needed (gradient already prominent), optional slight `translateY(-4px)` lift. Shadow: `0 12px 34px rgba(0,0,0,.4)`.\n\n**Navigation Header**\n> Build a fixed header: background transparent, height 84px, padding 0 32px, max-width 1200px centered. Logo in Clash Display 600, 19px, color `#fff`. Nav links in Outfit 500, 14px, color `#f4eeff`. Link hover state: color becomes `#c6ff3d`, underline bar (2px, `#fff` → `#c6ff3d`, 0.3s ease) animates from 0 to full width. Include hamburger button (hidden on desktop, visible at ≤640px breakpoint, flex 3 horizontal lines, width 26px each, 2px height, color `#fff`, on click toggle mobile nav). Mix-blend-mode on nav inner: difference (lightens text on dark backgrounds automatically). Smooth transitions on all state changes (`.3s`–`.5s`).\n\n### Iteration Guide\n\n1. **Always use Clash Display for headlines and Outfit for body.** There is no override. Mixing fonts breaks recognition. Check the font-family in the computed style—it should never be Outfit on an h1-h2, never be Clash Display on a p or span.\n\n2. **Apply negative letter-spacing to Clash Display headlines:** −0.01em (minimum) to −0.035em (display-hero). Positive spacing is forbidden. The tight tracking is the brand voice.\n\n3. **Use 100px border-radius on all buttons and pills.** Every interactive button gets `border-radius: 100px`. This is non-negotiable. If you need smaller radius, use 14px (inputs) or 24px (cards), never in-between.\n\n4. **Lime (`#c6ff3d`) is the only primary CTA color.** Don't use blue, pink, or secondary colors for main CTAs. Lime is brand identity. When in doubt, it's lime.\n\n5. **Text color on lime background is always `#0d0815` (dark).** Light text on bright lime fails WCAG AA. Always inverse: bright lime + dark text, or dark background + lime text.\n\n6. **Form inputs never have outlines—use border color for focus state.** `outline: none` + `border: 1px solid #c6ff3d` on focus. Never apply a CSS `outline` property.\n\n7. **Shadows are pure black, never tinted.** `rgba(0,0,0,.4)` is the standard. No blue-shifted or warm shadows. Dark backgrounds are already low-contrast, so black shadows maximize depth signal.\n\n8. **Whitespace is active design—use padding and gap generously.** 38px/34px asymmetry on cards, 48px vertical spacing between sections. Tight spacing feels cheap. Generosity suggests premium and confidence.\n\n9. **Hover animations are 0.2s–0.5s with cubic-bezier(.16, 1, .3, 1) easing.** This specific easing (bouncy, spring-like) is Hugo's interaction DNA. Use it for `transform`, fade complex transitions. Color changes use `.25s` with `ease` (default linear works too).\n\n10. **Muted purple (`#a99cc4`) is for secondary text, not body text.** If copy is more than 1–2 lines, use `#f4eeff` instead. Muted is for labels, metadata, helper text where reduced contrast is intentional.\n\n---\n\n© 2026 Hugo Stawiarski · Design System Extracted 2026-06-23\n";
+    var AGENT_PROMPT = "# Component generation brief — on-brand for Hugo Stawiarski\n\nYou are a senior frontend engineer building a React component for Hugo Stawiarski.\nYour task: generate clean, accessible TSX (React + Tailwind CSS, shadcn/ui patterns)\nthat respects the design system below.\n\n## Hard token rules (DO NOT deviate)\n\n- Primary CTA fill:        #c6ff3d\n- Primary CTA text:        #0d0815\n- Page surface:            #0d0815\n- Card / elevated surface: rgba(255, 255, 255, 0.04)\n- Body text:               #f4eeff\n- Muted text:              #a99cc4\n- Hairline border:         rgba(255, 255, 255, 0.1)\n- Brand accent:            #c6ff3d\n- Button border-radius:    100px\n- Card border-radius:      24px\n- Input border-radius:     14px\n\n## Typography\n\n- Headings (h1-h3): \"system-ui\", weight 700, letter-spacing normal\n- Body:             \"Outfit\", weight 400, line-height 1.5\n- Mono / labels:    \"ui-monospace\"\n\n## Component rules\n\n- Primary buttons use #c6ff3d background, #0d0815 text, 100px radius.\n- Secondary buttons use transparent background, #f4eeff text, rgba(255, 255, 255, 0.1) border.\n- Tertiary/link actions use #3d7bff text with no filled surface.\n- Cards use rgba(255, 255, 255, 0.04) background, rgba(255, 255, 255, 0.1) border, 24px radius.\n- Inputs use #0d0815 background, rgba(255, 255, 255, 0.1) border, 14px radius.\n- Use #a99cc4 only for helper text, metadata, placeholders, and secondary labels.\n\n## Voice / sample copy\n\nHeading sample: \"Construisons ensemble !\"\nBody sample: \"Hugo Stawiarski Développeur web, Magento, électronique & IA\"\n\n## What to build\n\n[REPLACE THIS LINE WITH YOUR REQUEST — e.g. \"a pricing card with three tiers\" or \"a hero section with primary CTA and secondary outline button\"]\n\n## Constraints\n\n- Use ONLY the hex values listed above. Do not invent new colors.\n- Use the listed font families. If they are not loaded, fall back to system-ui.\n- Apply the listed border-radius values verbatim — buttons get `button_radius`, cards get `card_radius`.\n- Component must be accessible (semantic HTML, focusable, contrast-compliant).\n- Output a single TSX file. Tailwind utility classes preferred over inline styles.\n- No external dependencies beyond shadcn/ui, the registered icon library (default lucide-react; per archetype.brand_driven.icons), and clsx.\n\n---\n\nGenerate the component now.";
+  </script>
+  <script>
+    (function(){
+      var toast = document.getElementById('toast');
+      var t;
+      function showToast(msg){
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(t);
+        t = setTimeout(function(){ toast.classList.remove('show'); }, 1600);
+      }
+
+      // ── data-copy clicks (swatches, spacing, radii, var rows) ───
+      document.body.addEventListener('click', function(e){
+        var el = e.target.closest('[data-copy]');
+        if (!el) return;
+        var v = el.getAttribute('data-copy');
+        navigator.clipboard.writeText(v).then(function(){ showToast('Copied ' + v); });
+      });
+
+      // ── B1 toggle — show aliases ───────────────────────────────
+      var aliasToggle = document.getElementById('show-aliases');
+      if (aliasToggle) {
+        aliasToggle.addEventListener('change', function(){
+          document.body.classList.toggle('show-aliases', aliasToggle.checked);
+        });
+      }
+
+      // ── S4 — Dark/light toggle for component preview ──────────
+      var darkToggle = document.getElementById('dark-toggle');
+      if (darkToggle && TOKENS && TOKENS.colors) {
+        var isDark = false;
+        var c = TOKENS.colors;
+        // Pre-compute dark variants if present in the colors map
+        var darkSurface = c['surface-dark'] || c['background-dark'] || c['bg-dark'] || c.dark || c.void;
+        var darkText = c['text-dark'] || c['foreground-dark'] || c['fg-dark'] || c.cream || c['ivory-light'];
+        var darkCard = c['surface-elevated-dark'] || c['surface-dark'] || c.dark;
+
+        var lightSurface = c.surface || c.background || c.neutral || '#ffffff';
+        var lightText = c.text || c.foreground || c['ink'] || '#111111';
+        var lightCard = c.surface || c['surface-muted'] || c.neutral || '#ffffff';
+
+        function applyTheme(dark) {
+          var stage = document.querySelector('.preview-stage');
+          var hero = document.querySelector('.preview-hero');
+          var cards = document.querySelectorAll('.ds-card, .kpi-tile, .ds-input, .ds-code, .ds-alert');
+          if (!stage) return;
+          var surface = dark ? (darkSurface || '#0a0a0a') : lightSurface;
+          var text = dark ? (darkText || '#f5f4e7') : lightText;
+          var cardBg = dark ? (darkCard || '#181918') : lightCard;
+          stage.style.background = surface;
+          stage.style.color = text;
+          if (hero) { hero.style.background = surface; hero.style.color = text; }
+          cards.forEach(function(card){
+            if (card.classList.contains('ds-input') || card.classList.contains('ds-code') || card.classList.contains('ds-alert')) {
+              card.style.background = cardBg;
+              card.style.color = text;
+            } else {
+              card.style.background = cardBg;
+            }
+          });
+          darkToggle.textContent = dark ? '☀️ light mode' : '🌙 dark mode';
+        }
+
+        // Only show toggle if both light and dark variants exist
+        if (darkSurface && darkText) {
+          darkToggle.style.display = 'inline-flex';
+          darkToggle.addEventListener('click', function(){
+            isDark = !isDark;
+            applyTheme(isDark);
+          });
+        } else {
+          darkToggle.style.display = 'none';
+        }
+      }
+
+      // ── WCAG contrast matrix ────────────────────────────────────
+      function parseColor(s){
+        if (!s) return null;
+        s = String(s).trim();
+        var m;
+        if (m = s.match(/^#([0-9a-f]{3})$/i)) {
+          var c = m[1];
+          return [parseInt(c[0]+c[0],16), parseInt(c[1]+c[1],16), parseInt(c[2]+c[2],16)];
+        }
+        if (m = s.match(/^#([0-9a-f]{6})$/i)) {
+          return [parseInt(m[1].slice(0,2),16), parseInt(m[1].slice(2,4),16), parseInt(m[1].slice(4,6),16)];
+        }
+        if (m = s.match(/^#([0-9a-f]{8})$/i)) {
+          return [parseInt(m[1].slice(0,2),16), parseInt(m[1].slice(2,4),16), parseInt(m[1].slice(4,6),16)];
+        }
+        if (m = s.match(/^rgba?(([^)]+))$/i)) {
+          var parts = m[1].split(/[,s/]+/).map(parseFloat);
+          return [parts[0], parts[1], parts[2]];
+        }
+        return null;
+      }
+      function relLum(rgb){
+        var c = rgb.map(function(v){
+          v = v / 255;
+          return v <= 0.03928 ? v/12.92 : Math.pow((v+0.055)/1.055, 2.4);
+        });
+        return 0.2126*c[0] + 0.7152*c[1] + 0.0722*c[2];
+      }
+      function contrast(a, b){
+        var la = relLum(a), lb = relLum(b);
+        var L1 = Math.max(la, lb), L2 = Math.min(la, lb);
+        return (L1 + 0.05) / (L2 + 0.05);
+      }
+      function classify(r){
+        if (r >= 7) return 'cm-aaa';
+        if (r >= 4.5) return 'cm-aa';
+        return 'cm-fail';
+      }
+
+      function renderMatrix(){
+        var container = document.getElementById('contrast-matrix');
+        if (!COLORS || !COLORS.length) {
+          container.innerHTML = '<p class="empty" style="padding:16px">No colors to compare.</p>';
+          return;
+        }
+
+        // Heuristic split: rows = text candidates (text*, ink, primary-ish),
+        // cols = background candidates (neutral, surface, bg, primary)
+        var textKeys = COLORS.filter(function(c){
+          return /text|ink|primary|secondary|tertiary|fg|foreground/i.test(c.key);
+        });
+        var bgKeys = COLORS.filter(function(c){
+          return /neutral|surface|background|bg|canvas|paper|primary|secondary|accent/i.test(c.key);
+        });
+        if (!textKeys.length) textKeys = COLORS.slice(0, Math.min(8, COLORS.length));
+        if (!bgKeys.length) bgKeys = COLORS.slice(0, Math.min(8, COLORS.length));
+        // cap to 12 each side to keep matrix readable
+        textKeys = textKeys.slice(0, 12);
+        bgKeys = bgKeys.slice(0, 12);
+
+        var html = '<table class="matrix"><thead><tr><th>text \\ bg</th>';
+        bgKeys.forEach(function(b){
+          html += '<th title="' + b.value + '"><div style="width:18px;height:18px;background:' + b.value + ';border:1px solid #999;display:inline-block;vertical-align:middle"></div><br>' + b.key + '</th>';
+        });
+        html += '</tr></thead><tbody>';
+        textKeys.forEach(function(tx){
+          html += '<tr><th title="' + tx.value + '"><div style="width:18px;height:18px;background:' + tx.value + ';border:1px solid #999;display:inline-block;vertical-align:middle"></div> ' + tx.key + '</th>';
+          bgKeys.forEach(function(b){
+            var rgbT = parseColor(tx.value), rgbB = parseColor(b.value);
+            if (!rgbT || !rgbB) {
+              html += '<td class="cm-cell">—</td>';
+              return;
+            }
+            var ratio = contrast(rgbT, rgbB);
+            var cls = classify(ratio);
+            var label = cls === 'cm-aaa' ? 'AAA' : cls === 'cm-aa' ? 'AA' : 'fail';
+            html += '<td class="cm-cell ' + cls + '" title="' + ratio.toFixed(2) + ':1 — ' + label + '">' + ratio.toFixed(2) + '</td>';
+          });
+          html += '</tr>';
+        });
+        html += '</tbody></table>';
+        container.innerHTML = html;
+      }
+      renderMatrix();
+
+      // ── Token exports ───────────────────────────────────────────
+      function flatten(obj, prefix){
+        prefix = prefix || '';
+        var out = [];
+        if (!obj || typeof obj !== 'object') return out;
+        Object.keys(obj).forEach(function(k){
+          var key = prefix ? prefix + '-' + k : k;
+          var v = obj[k];
+          if (v && typeof v === 'object' && !Array.isArray(v)) {
+            out = out.concat(flatten(v, key));
+          } else if (typeof v === 'string' || typeof v === 'number') {
+            out.push({ name: key, value: String(v) });
+          }
+        });
+        return out;
+      }
+
+      function asTailwind(){
+        var c = TOKENS.colors || {};
+        var lines = ['/** @type {import("tailwindcss").Config} */', 'module.exports = {', '  theme: {', '    extend: {', '      colors: ' + JSON.stringify(c, null, 8).replace(/\n/g, '\n      ') + ','];
+        if (TOKENS.spacing) lines.push('      spacing: ' + JSON.stringify(TOKENS.spacing, null, 8).replace(/\n/g, '\n      ') + ',');
+        if (TOKENS.rounded) lines.push('      borderRadius: ' + JSON.stringify(TOKENS.rounded, null, 8).replace(/\n/g, '\n      ') + ',');
+        var fonts = {};
+        Object.keys(TOKENS.typography || {}).forEach(function(name){
+          var spec = TOKENS.typography[name];
+          if (spec && spec.fontFamily) {
+            var fam = String(spec.fontFamily).split(',').map(function(s){ return s.trim().replace(/['"]/g, ''); });
+            fonts[name] = fam;
+          }
+        });
+        if (Object.keys(fonts).length) lines.push('      fontFamily: ' + JSON.stringify(fonts, null, 8).replace(/\n/g, '\n      ') + ',');
+        lines.push('    },', '  },', '};');
+        return lines.join('\n');
+      }
+
+      function asCssVars(){
+        var lines = [':root {'];
+        flatten(TOKENS.colors, 'color').forEach(function(t){ lines.push('  --' + t.name + ': ' + t.value + ';'); });
+        flatten(TOKENS.spacing, 'space').forEach(function(t){ lines.push('  --' + t.name + ': ' + t.value + ';'); });
+        flatten(TOKENS.rounded, 'radius').forEach(function(t){ lines.push('  --' + t.name + ': ' + t.value + ';'); });
+        Object.keys(TOKENS.typography || {}).forEach(function(name){
+          var spec = TOKENS.typography[name] || {};
+          Object.keys(spec).forEach(function(prop){
+            lines.push('  --type-' + name + '-' + prop.replace(/[A-Z]/g, function(m){ return '-' + m.toLowerCase(); }) + ': ' + spec[prop] + ';');
+          });
+        });
+        lines.push('}');
+        return lines.join('\n');
+      }
+
+      function asDtcg(){
+        function bucket(obj, type){
+          var out = {};
+          if (!obj) return out;
+          Object.keys(obj).forEach(function(k){
+            var v = obj[k];
+            if (v && typeof v === 'object' && !Array.isArray(v) && !('value' in v)) {
+              out[k] = bucket(v, type);
+            } else {
+              out[k] = { '$value': v, '$type': type };
+            }
+          });
+          return out;
+        }
+        var dtcg = {};
+        if (TOKENS.colors) dtcg.color = bucket(TOKENS.colors, 'color');
+        if (TOKENS.spacing) dtcg.spacing = bucket(TOKENS.spacing, 'dimension');
+        if (TOKENS.rounded) dtcg.borderRadius = bucket(TOKENS.rounded, 'dimension');
+        if (TOKENS.typography) {
+          dtcg.typography = {};
+          Object.keys(TOKENS.typography).forEach(function(name){
+            dtcg.typography[name] = { '$value': TOKENS.typography[name], '$type': 'typography' };
+          });
+        }
+        return JSON.stringify(dtcg, null, 2);
+      }
+
+      function asStyleDictionary(){
+        function wrap(obj){
+          var out = {};
+          if (!obj) return out;
+          Object.keys(obj).forEach(function(k){
+            var v = obj[k];
+            if (v && typeof v === 'object' && !Array.isArray(v)) {
+              out[k] = wrap(v);
+            } else {
+              out[k] = { value: v };
+            }
+          });
+          return out;
+        }
+        var sd = { color: wrap(TOKENS.colors), size: { spacing: wrap(TOKENS.spacing), radius: wrap(TOKENS.rounded) }, font: wrap(TOKENS.typography) };
+        return JSON.stringify(sd, null, 2);
+      }
+
+      var EXPORTS = {
+        'design-md': function(){ return DESIGN_MD; },
+        'agent-prompt': function(){ return AGENT_PROMPT; },
+        'tailwind': asTailwind,
+        'css-vars': asCssVars,
+        'dtcg': asDtcg,
+        'style-dictionary': asStyleDictionary,
+        'raw-json': function(){ return JSON.stringify(TOKENS, null, 2); },
+      };
+      var EXPORT_LABELS = {
+        'design-md': 'DESIGN.md',
+        'agent-prompt': 'AI agent prompt',
+        'tailwind': 'Tailwind config',
+        'css-vars': 'CSS variables',
+        'dtcg': 'DTCG JSON',
+        'style-dictionary': 'Style Dictionary',
+        'raw-json': 'tokens.json',
+      };
+
+      document.querySelectorAll('[data-export]').forEach(function(btn){
+        btn.addEventListener('click', function(){
+          var fmt = btn.getAttribute('data-export');
+          var fn = EXPORTS[fmt];
+          if (!fn) return;
+          var text;
+          try { text = fn(); } catch(err){ showToast('Export failed: ' + err.message); return; }
+          navigator.clipboard.writeText(text).then(function(){
+            showToast('Copied as ' + (EXPORT_LABELS[fmt] || fmt));
+          });
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

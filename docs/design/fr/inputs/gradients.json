@@ -1,0 +1,47 @@
+{
+  "primary": "radial-gradient(circle,var(--pink),transparent 65%)",
+  "secondary": "radial-gradient(circle,var(--violet),transparent 65%)",
+  "total_unique": 15,
+  "top": [
+    {
+      "value": "radial-gradient(circle,var(--pink),transparent 65%)",
+      "count": 1
+    },
+    {
+      "value": "radial-gradient(circle,var(--violet),transparent 65%)",
+      "count": 1
+    },
+    {
+      "value": "radial-gradient(circle,var(--blue),transparent 65%)",
+      "count": 1
+    },
+    {
+      "value": "radial-gradient(circle,var(--lime),transparent 65%)",
+      "count": 1
+    },
+    {
+      "value": "linear-gradient(100deg,var(--pink),var(--violet),var(--blue),var(--lime))",
+      "count": 1
+    },
+    {
+      "value": "linear-gradient(var(--lime),transparent)",
+      "count": 1
+    },
+    {
+      "value": "linear-gradient(150deg,var(--violet),var(--pink) 55%,var(--blue))",
+      "count": 1
+    },
+    {
+      "value": "linear-gradient(120deg,var(--lime),var(--blue))",
+      "count": 1
+    },
+    {
+      "value": "radial-gradient(circle,var(--gc),transparent 68%)",
+      "count": 1
+    },
+    {
+      "value": "linear-gradient(140deg,rgba(155,92,255,.16),rgba(255,61,129,.08))",
+      "count": 1
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "extracted_signals": {
+    "radius_scale": "high",
+    "color_saturation": "very-low",
+    "spacing_density": "very-roomy",
+    "typography_weight": "regular-medium-semibold-bold",
+    "shadow_intensity": "strong",
+    "surface_treatment": "glass"
+  },
+  "classification": {
+    "primary_archetype": "apple-glass",
+    "confidence_score": 100,
+    "secondary_archetype": null,
+    "explanation": "Matched apple-glass on: radius_scale=high, color_saturation=very-low, spacing_density=very-roomy, typography_weight=regular-medium-semibold-bold, shadow_intensity=strong, surface_treatment=glass."
+  },
+  "archetype_distance": {
+    "shadcn-neutral": 47.05882352941176,
+    "carbon-enterprise": 20,
+    "material-elevation": 31.25,
+    "polaris-friendly": 64.70588235294117,
+    "apple-glass": 100,
+    "brutalist-mono": 18.75,
+    "govuk-conservative": 0,
+    "porsche-precision": 37.5,
+    "ant-china-enterprise": 0,
+    "marketing-gradient": 75,
+    "community-polished": 13.333333333333334
+  },
+  "_reference": "lib/extractors.cjs:ARCHETYPES"
+}

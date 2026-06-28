@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { filtrarOfertas } from './oferta-filters';
+import { aplicarInativacaoNaLista, filtrarOfertas } from './oferta-filters';
 
 describe('filtrarOfertas', () => {
   const ofertas = [
@@ -49,5 +49,14 @@ describe('filtrarOfertas', () => {
         mostrarInativas: true,
       })
     ).toHaveLength(1);
+  });
+
+  it('remove a oferta inativada da lista padrao e preserva na visao com inativas', () => {
+    expect(aplicarInativacaoNaLista(ofertas, '1', false)).toEqual([ofertas[1]]);
+
+    expect(aplicarInativacaoNaLista(ofertas, '1', true)).toEqual([
+      { ...ofertas[0], ativo: false },
+      ofertas[1],
+    ]);
   });
 });
