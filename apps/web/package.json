@@ -35,7 +35,8 @@
     "tailwindcss": "^4.0.0",
     "postcss": "^8.4.0",
     "autoprefixer": "^10.4.0",
-    "vitest": "^1.0.0",
-    "@vitest/ui": "^1.0.0"
+    "vitest": "^4.1.9",
+    "@vitest/ui": "^4.1.9",
+    "@vitejs/plugin-react": "^6.0.3"
   }
 }
