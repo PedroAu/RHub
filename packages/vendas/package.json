@@ -1,0 +1,15 @@
+{
+  "name": "@rhub/vendas",
+  "version": "0.0.1",
+  "description": "Sales domain (Cliente, Venda, Pagamentos)",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@rhub/shared": "file:../shared"
+  },
+  "exports": {
+    ".": {
+      "import": "./src/index.ts",
+      "types": "./src/index.ts"
+    }
+  }
+}

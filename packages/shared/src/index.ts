@@ -1,6 +1,16 @@
 // Shared types and utilities
 // Generated from Supabase schema via: supabase gen types typescript > database.types.ts
 
+export interface ClienteEndereco {
+  cep?: string;
+  logradouro?: string;
+  numero?: string;
+  complemento?: string;
+  bairro?: string;
+  cidade?: string;
+  estado?: string;
+}
+
 export interface Database {
   public: {
     Tables: {
@@ -60,12 +70,316 @@ export interface Database {
         Insert: Omit<Database["public"]["Tables"]["canal"]["Row"], "id" | "created_at">;
         Update: Partial<Omit<Database["public"]["Tables"]["canal"]["Row"], "id" | "created_at">>;
       };
+      cliente: {
+        Row: {
+          id: string;
+          tipo_pessoa: "PJ" | "PF";
+          documento: string;
+          razao_social_ou_nome: string;
+          inscricao_estadual: string | null;
+          natureza: "publico" | "privado";
+          email: string | null;
+          telefone: string | null;
+          endereco: ClienteEndereco;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          tipo_pessoa: "PJ" | "PF";
+          documento: string;
+          razao_social_ou_nome: string;
+          inscricao_estadual?: string | null;
+          natureza: "publico" | "privado";
+          email?: string | null;
+          telefone?: string | null;
+          endereco?: ClienteEndereco;
+        };
+        Update: {
+          tipo_pessoa?: "PJ" | "PF";
+          documento?: string;
+          razao_social_ou_nome?: string;
+          inscricao_estadual?: string | null;
+          natureza?: "publico" | "privado";
+          email?: string | null;
+          telefone?: string | null;
+          endereco?: ClienteEndereco;
+        };
+      };
+      venda: {
+        Row: {
+          id: string;
+          cliente_id: string;
+          canal_id: string | null;
+          responsavel_nome: string | null;
+          responsavel_email: string | null;
+          responsavel_cargo: string | null;
+          status: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          data_proposta: string;
+          nota_fiscal: Record<string, unknown> | null;
+          observacoes: string | null;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          cliente_id: string;
+          canal_id?: string | null;
+          responsavel_nome?: string | null;
+          responsavel_email?: string | null;
+          responsavel_cargo?: string | null;
+          status?: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          data_proposta?: string;
+          nota_fiscal?: Record<string, unknown> | null;
+          observacoes?: string | null;
+        };
+        Update: {
+          cliente_id?: string;
+          canal_id?: string | null;
+          responsavel_nome?: string | null;
+          responsavel_email?: string | null;
+          responsavel_cargo?: string | null;
+          status?: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          data_proposta?: string;
+          nota_fiscal?: Record<string, unknown> | null;
+          observacoes?: string | null;
+        };
+      };
+      item_venda: {
+        Row: {
+          id: string;
+          venda_id: string;
+          oferta_id: string;
+          entrega_id: string | null;
+          valor: number;
+          quantidade: number;
+          created_at: string;
+        };
+        Insert: {
+          venda_id: string;
+          oferta_id: string;
+          entrega_id?: string | null;
+          valor: number;
+          quantidade?: number;
+        };
+        Update: {
+          venda_id?: string;
+          oferta_id?: string;
+          entrega_id?: string | null;
+          valor?: number;
+          quantidade?: number;
+        };
+      };
+      participante: {
+        Row: {
+          id: string;
+          venda_id: string;
+          nome: string;
+          email: string | null;
+          cargo_setor: string | null;
+          created_at: string;
+        };
+        Insert: {
+          venda_id: string;
+          nome: string;
+          email?: string | null;
+          cargo_setor?: string | null;
+        };
+        Update: {
+          venda_id?: string;
+          nome?: string;
+          email?: string | null;
+          cargo_setor?: string | null;
+        };
+      };
+      pagamento: {
+        Row: {
+          id: string;
+          venda_id: string;
+          forma: "deposito" | "boleto" | "empenho" | "cartao";
+          valor: number;
+          vencimento: string | null;
+          status: "pendente" | "liquidado" | "pago";
+          parcela_num: number;
+          created_at: string;
+          updated_at: string;
+        };
+        Insert: {
+          venda_id: string;
+          forma: "deposito" | "boleto" | "empenho" | "cartao";
+          valor: number;
+          vencimento?: string | null;
+          status?: "pendente" | "liquidado" | "pago";
+          parcela_num?: number;
+        };
+        Update: {
+          venda_id?: string;
+          forma?: "deposito" | "boleto" | "empenho" | "cartao";
+          valor?: number;
+          vencimento?: string | null;
+          status?: "pendente" | "liquidado" | "pago";
+          parcela_num?: number;
+        };
+      };
+      custo_direto: {
+        Row: {
+          id: string;
+          entrega_id: string;
+          categoria:
+            | "instrutor"
+            | "transmissao"
+            | "transporte"
+            | "aluguel_espaco"
+            | "coffee"
+            | "material"
+            | "estadia";
+          descricao: string | null;
+          valor: number;
+          data: string;
+          created_at: string;
+        };
+        Insert: {
+          entrega_id: string;
+          categoria:
+            | "instrutor"
+            | "transmissao"
+            | "transporte"
+            | "aluguel_espaco"
+            | "coffee"
+            | "material"
+            | "estadia";
+          descricao?: string | null;
+          valor: number;
+          data?: string;
+        };
+        Update: {
+          entrega_id?: string;
+          categoria?:
+            | "instrutor"
+            | "transmissao"
+            | "transporte"
+            | "aluguel_espaco"
+            | "coffee"
+            | "material"
+            | "estadia";
+          descricao?: string | null;
+          valor?: number;
+          data?: string;
+        };
+      };
+      despesa_nao_direta: {
+        Row: {
+          id: string;
+          tipo: "overhead_fixo" | "proporcional";
+          categoria: "equipe" | "aluguel" | "internet" | "energia" | "marketing" | "impostos" | "outro";
+          descricao: string | null;
+          valor: number;
+          competencia: string;
+          canal_id: string | null;
+          created_at: string;
+        };
+        Insert: {
+          tipo: "overhead_fixo" | "proporcional";
+          categoria: "equipe" | "aluguel" | "internet" | "energia" | "marketing" | "impostos" | "outro";
+          descricao?: string | null;
+          valor: number;
+          competencia: string;
+          canal_id?: string | null;
+        };
+        Update: {
+          tipo?: "overhead_fixo" | "proporcional";
+          categoria?: "equipe" | "aluguel" | "internet" | "energia" | "marketing" | "impostos" | "outro";
+          descricao?: string | null;
+          valor?: number;
+          competencia?: string;
+          canal_id?: string | null;
+        };
+      };
+      documento: {
+        Row: {
+          id: string;
+          venda_id: string;
+          tipo: "empenho" | "contrato" | "nf" | "outro";
+          storage_path: string;
+          file_size: number | null;
+          file_type: string | null;
+          uploaded_at: string;
+        };
+        Insert: {
+          venda_id: string;
+          tipo: "empenho" | "contrato" | "nf" | "outro";
+          storage_path: string;
+          file_size?: number | null;
+          file_type?: string | null;
+        };
+        Update: {
+          venda_id?: string;
+          tipo?: "empenho" | "contrato" | "nf" | "outro";
+          storage_path?: string;
+          file_size?: number | null;
+          file_type?: string | null;
+        };
+      };
+      transicao_status: {
+        Row: {
+          id: string;
+          venda_id: string;
+          de_status: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago" | null;
+          para_status: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          por_usuario: string | null;
+          em: string;
+        };
+        Insert: {
+          venda_id: string;
+          de_status?: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago" | null;
+          para_status: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          por_usuario?: string | null;
+        };
+        Update: {
+          venda_id?: string;
+          de_status?: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago" | null;
+          para_status?: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          por_usuario?: string | null;
+        };
+      };
     };
     Functions: {};
-    Enums: {};
+    Enums: {
+      tipo_pessoa: "PJ" | "PF";
+      natureza_cliente: "publico" | "privado";
+      forma_pagamento: "deposito" | "boleto" | "empenho" | "cartao";
+      status_pagamento: "pendente" | "liquidado" | "pago";
+      tipo_documento: "empenho" | "contrato" | "nf" | "outro";
+      status_venda: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+    };
   };
 }
 
 export type TipoOferta = Database["public"]["Tables"]["oferta"]["Row"]["tipo"];
 export type ModeloPreco = Database["public"]["Tables"]["oferta"]["Row"]["modelo_preco"];
 export type ModalidadeEntrega = Database["public"]["Tables"]["entrega"]["Row"]["modalidade"];
+export type Oferta = Database["public"]["Tables"]["oferta"]["Row"];
+export type Canal = Database["public"]["Tables"]["canal"]["Row"];
+export type Entrega = Database["public"]["Tables"]["entrega"]["Row"];
+export type StatusVenda = Database["public"]["Enums"]["status_venda"];
+export type TipoPessoa = Database["public"]["Tables"]["cliente"]["Row"]["tipo_pessoa"];
+export type NaturezaCliente = Database["public"]["Tables"]["cliente"]["Row"]["natureza"];
+export type Cliente = Database["public"]["Tables"]["cliente"]["Row"];
+export type ClienteInsert = Database["public"]["Tables"]["cliente"]["Insert"];
+export type ClienteUpdate = Database["public"]["Tables"]["cliente"]["Update"];
+export type Venda = Database["public"]["Tables"]["venda"]["Row"];
+export type VendaInsert = Database["public"]["Tables"]["venda"]["Insert"];
+export type VendaUpdate = Database["public"]["Tables"]["venda"]["Update"];
+export type ItemVenda = Database["public"]["Tables"]["item_venda"]["Row"];
+export type Participante = Database["public"]["Tables"]["participante"]["Row"];
+export type Pagamento = Database["public"]["Tables"]["pagamento"]["Row"];
+export type PagamentoInsert = Database["public"]["Tables"]["pagamento"]["Insert"];
+export type PagamentoUpdate = Database["public"]["Tables"]["pagamento"]["Update"];
+export type CustoDireto = Database["public"]["Tables"]["custo_direto"]["Row"];
+export type CustoDiretoInsert = Database["public"]["Tables"]["custo_direto"]["Insert"];
+export type CustoDiretoUpdate = Database["public"]["Tables"]["custo_direto"]["Update"];
+export type DespesaNaoDireta = Database["public"]["Tables"]["despesa_nao_direta"]["Row"];
+export type DespesaNaoDiretaInsert = Database["public"]["Tables"]["despesa_nao_direta"]["Insert"];
+export type DespesaNaoDiretaUpdate = Database["public"]["Tables"]["despesa_nao_direta"]["Update"];
+export type Documento = Database["public"]["Tables"]["documento"]["Row"];
+export type DocumentoInsert = Database["public"]["Tables"]["documento"]["Insert"];
+export type DocumentoUpdate = Database["public"]["Tables"]["documento"]["Update"];
+export type TransicaoStatus = Database["public"]["Tables"]["transicao_status"]["Row"];

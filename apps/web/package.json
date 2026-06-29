@@ -22,7 +22,9 @@
     "date-fns": "^3.0.0",
     "@rhub/shared": "*",
     "@rhub/auth": "*",
-    "@rhub/catalogo": "*"
+    "@rhub/catalogo": "*",
+    "@rhub/vendas": "*",
+    "@rhub/financeiro": "*"
   },
   "devDependencies": {
     "typescript": "^5.3.0",

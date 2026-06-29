@@ -1,0 +1,15 @@
+{
+  "name": "@rhub/financeiro",
+  "version": "0.0.1",
+  "description": "Finance domain (custos diretos, despesas, margem)",
+  "main": "./src/index.ts",
+  "dependencies": {
+    "@rhub/shared": "file:../shared"
+  },
+  "exports": {
+    ".": {
+      "import": "./src/index.ts",
+      "types": "./src/index.ts"
+    }
+  }
+}
