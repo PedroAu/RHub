@@ -8,7 +8,6 @@ const TIPO_OPCOES = [
   { value: 'empenho', label: 'Empenho' },
   { value: 'contrato', label: 'Contrato' },
   { value: 'nf', label: 'NF' },
-  { value: 'outro', label: 'Outro' },
 ] as const;
 
 export function FormularioDocumento({ vendas }: { vendas: Venda[] }) {

@@ -37,11 +37,13 @@ export function FormularioNotaFiscal({ vendas }: { vendas: Venda[] }) {
         name="numero"
         type="text"
         placeholder="Número"
+        required
         className="rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
       />
       <input
         name="data"
         type="date"
+        required
         className="rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
       />
       <input
@@ -50,6 +52,7 @@ export function FormularioNotaFiscal({ vendas }: { vendas: Venda[] }) {
         min="0"
         step="0.01"
         placeholder="Valor"
+        required
         className="rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
       />
       <input
@@ -57,6 +60,7 @@ export function FormularioNotaFiscal({ vendas }: { vendas: Venda[] }) {
         type="text"
         defaultValue="registrada"
         placeholder="Status"
+        required
         className="rounded-xl border border-slate-300 px-3 py-2 text-slate-900 md:col-span-2"
       />
 

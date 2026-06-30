@@ -20,23 +20,31 @@ const participanteSchema = z.object({
 
 const itemVendaSchema = z.object({
   oferta_id: uuidSchema,
-  entrega_id: uuidSchema.optional(),
+  entrega_id: uuidSchema,
   valor: z.number().nonnegative(),
   quantidade: z.number().int().positive().default(1),
 });
 
 const vendaBaseSchema = z.object({
   cliente_id: uuidSchema,
-  canal_id: uuidSchema.optional(),
-  responsavel_nome: z.string().trim().max(255).optional().or(z.literal('')),
+  canal_id: uuidSchema,
+  responsavel_nome: z
+    .string()
+    .trim()
+    .min(1, 'Nome do responsável é obrigatório')
+    .max(255),
   responsavel_email: z.string().trim().email('Email inválido').optional().or(z.literal('')),
   responsavel_cargo: z.string().trim().max(255).optional().or(z.literal('')),
   observacoes: z.string().trim().max(2000).optional().or(z.literal('')),
 });
 
 export const CriarVendaSchema = vendaBaseSchema.extend({
-  itens: z.array(itemVendaSchema).default([]),
-  participantes: z.array(participanteSchema).default([]),
+  itens: z
+    .array(itemVendaSchema)
+    .min(1, 'Informe ao menos uma turma/entrega para a venda'),
+  participantes: z
+    .array(participanteSchema)
+    .min(1, 'Informe ao menos um participante para a venda'),
 });
 
 export const EditarVendaSchema = vendaBaseSchema

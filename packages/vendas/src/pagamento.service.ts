@@ -11,7 +11,7 @@ const PagamentoSchemaBase = z.object({
   venda_id: z.string().uuid(),
   forma: formaPagamentoSchema,
   valor: z.number().nonnegative(),
-  vencimento: z.string().trim().min(1).optional().or(z.literal('')),
+  vencimento: z.string().trim().min(1, 'Vencimento é obrigatório'),
   status: statusPagamentoSchema,
   parcela_num: z.number().int().positive(),
 });

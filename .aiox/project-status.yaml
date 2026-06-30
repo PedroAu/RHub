@@ -1,15 +1,19 @@
 status:
   branch: main
   modifiedFiles:
+    - .aiox-core/core-config.yaml
     - .aiox/project-status.yaml
-  modifiedFilesTotalCount: 1
+    - apps/web/tsconfig.typecheck.tsbuildinfo
+    - apps/web/vitest.config.ts
+    - docs/stories/1.3.cadastro-cursos-tipos-oferta.story.md
+  modifiedFilesTotalCount: 13
   recentCommits:
-    - 'chore: record story 1.3 qa pass revalidation'
-    - 'chore: capture remaining design artifacts and story follow-up'
+    - Implementa epics 2 a 4 e roadmap do epic 5
+    - 'chore: update test tooling and clean worktree'
   currentEpic: null
   currentStory: null
-  lastUpdate: '2026-06-28T03:49:01.017Z'
+  lastUpdate: '2026-06-30T00:03:24.921Z'
   isGitRepo: true
-timestamp: 1782618541017
+timestamp: 1782777804922
 ttl: 60
-gitFingerprint: 1782235492017.2505:1782618369965.3708
+gitFingerprint: 1782235492017.2505:1782750669884.878

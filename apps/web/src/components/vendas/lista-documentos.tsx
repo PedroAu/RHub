@@ -8,7 +8,6 @@ const TIPO_LABELS: Record<Documento['tipo'], string> = {
   empenho: 'Empenho',
   contrato: 'Contrato',
   nf: 'NF',
-  outro: 'Outro',
 };
 
 export function ListaDocumentos({

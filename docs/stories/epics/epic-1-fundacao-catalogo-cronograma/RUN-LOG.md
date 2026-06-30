@@ -1,12 +1,14 @@
 # Epic 1 — Fundação & Catálogo/Cronograma (M2) | RUN-LOG
 
 **Epic Context:** Foundation infrastructure for RHub strategic management platform.  
-**Status:** Pre-push audit in progress; Epic 1 blocked by documentary divergence in Stories 1.3-1.5  
+**Status:** Epic 1 documentalmente revalidada; bloqueio de pre-push de 2026-06-27 foi resolvido nas revalidacoes posteriores das Stories 1.3-1.5  
 **Created:** 2026-06-26 (consolidation from 4 handoff YAMLs)
 
 ---
 
 ## Pre-Push Audit: 2026-06-27
+
+> **Historical note:** esta auditoria registrou um bloqueio real em 2026-06-27, mas o estado abaixo foi **superado** pelas revalidacoes posteriores documentadas nas stories `1.3`, `1.4` e `1.5`. O Epic 1 nao deve mais ser tratado como bloqueado com base apenas nesta secao.
 
 **Audited By:** Gage (@devops)  
 **Decision:** `BLOCKED`
@@ -19,14 +21,14 @@ Durante o `*pre-push` do Epic 1, foi identificada divergencia documental entre o
 - **Story 1.4**: status `Done` e QA `PASS`, mas os filtros por oferta/periodo e o fluxo de edicao nao estao comprovados no app atual.
 - **Story 1.5**: status `Done` e QA `PASS`, mas os itens do cronograma nao linkam para `/catalogo/turmas/{id}` e nao ha evidencia de testes especificos da story.
 
-### Outcome
+### Outcome At The Time
 
 Epic 1 nao deve ser tratado como pronto para push/fechamento narrativo ate:
 
 1. @dev corrigir os gaps implementacionais ou
 2. @qa revalidar formalmente as stories com base no comportamento atual e ajustar os artefatos
 
-### Responsaveis Para Encerrar a Epic
+### Responsaveis Para Encerrar a Epic (at the time)
 
 | Etapa | Responsavel | Entrega esperada |
 |-------|-------------|------------------|
@@ -36,6 +38,16 @@ Epic 1 nao deve ser tratado como pronto para push/fechamento narrativo ate:
 
 **Responsavel primario pelo termino da Epic 1 neste estado:** **@dev (Dex)**  
 Motivo: o bloqueio atual nasce de divergencia entre implementacao e artefatos de story; a primeira acao necessaria e tecnica, nao operacional.
+
+### Resolution
+
+As revalidacoes posteriores encerraram os concerns originalmente levantados:
+
+- **Story 1.3**: revalidada por QA em `2026-06-28`; concern de AC4 fechado; verdict final `PASS`.
+- **Story 1.4**: revalidada por QA em `2026-06-27`; filtros anual/oferta confirmados; verdict final `PASS`.
+- **Story 1.5**: revalidada por QA em `2026-06-27`; filtros saneados e link de navegacao confirmados; verdict final `PASS`.
+
+Com isso, este bloqueio deve ser lido como **registro historico**, nao como estado operacional atual do Epic 1.
 
 ---
 

@@ -297,7 +297,7 @@ export interface Database {
         Row: {
           id: string;
           venda_id: string;
-          tipo: "empenho" | "contrato" | "nf" | "outro";
+          tipo: "empenho" | "contrato" | "nf";
           storage_path: string;
           file_size: number | null;
           file_type: string | null;
@@ -305,14 +305,14 @@ export interface Database {
         };
         Insert: {
           venda_id: string;
-          tipo: "empenho" | "contrato" | "nf" | "outro";
+          tipo: "empenho" | "contrato" | "nf";
           storage_path: string;
           file_size?: number | null;
           file_type?: string | null;
         };
         Update: {
           venda_id?: string;
-          tipo?: "empenho" | "contrato" | "nf" | "outro";
+          tipo?: "empenho" | "contrato" | "nf";
           storage_path?: string;
           file_size?: number | null;
           file_type?: string | null;
@@ -347,7 +347,7 @@ export interface Database {
       natureza_cliente: "publico" | "privado";
       forma_pagamento: "deposito" | "boleto" | "empenho" | "cartao";
       status_pagamento: "pendente" | "liquidado" | "pago";
-      tipo_documento: "empenho" | "contrato" | "nf" | "outro";
+      tipo_documento: "empenho" | "contrato" | "nf";
       status_venda: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
     };
   };

@@ -96,12 +96,14 @@ export function FormularioPagamento({ vendas }: { vendas: Venda[] }) {
         value={valor}
         onChange={(event) => setValor(event.target.value)}
         placeholder="Valor"
+        required
         className="rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
       />
       <input
         type="date"
         value={vencimento}
         onChange={(event) => setVencimento(event.target.value)}
+        required
         className="rounded-xl border border-slate-300 px-3 py-2 text-slate-900"
       />
       <select

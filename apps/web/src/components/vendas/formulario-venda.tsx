@@ -66,6 +66,18 @@ function formatarEntrega(entrega: Entrega, oferta?: Oferta) {
   return partes.join(' • ');
 }
 
+function itemEmBranco(item: ItemFormState) {
+  return !item.oferta_id && !item.entrega_id && !item.valor.trim();
+}
+
+function participanteEmBranco(participante: ParticipanteFormState) {
+  return (
+    !participante.nome.trim() &&
+    !participante.email.trim() &&
+    !participante.cargo_setor.trim()
+  );
+}
+
 export function FormularioVenda({
   clientes,
   canais,
@@ -127,21 +139,21 @@ export function FormularioVenda({
     try {
       const payload: CriarVendaInput = {
         cliente_id: form.cliente_id,
-        canal_id: form.canal_id || undefined,
+        canal_id: form.canal_id,
         responsavel_nome: form.responsavel_nome,
         responsavel_email: form.responsavel_email,
         responsavel_cargo: form.responsavel_cargo,
         observacoes: form.observacoes,
         itens: form.itens
-          .filter((item) => item.oferta_id && item.valor)
+          .filter((item) => !itemEmBranco(item))
           .map((item) => ({
             oferta_id: item.oferta_id,
-            entrega_id: item.entrega_id || undefined,
+            entrega_id: item.entrega_id,
             valor: Number(item.valor),
             quantidade: Number(item.quantidade || '1'),
           })),
         participantes: form.participantes
-          .filter((participante) => participante.nome.trim())
+          .filter((participante) => !participanteEmBranco(participante))
           .map((participante) => ({
             nome: participante.nome,
             email: participante.email,
@@ -187,6 +199,7 @@ export function FormularioVenda({
           <select
             value={form.canal_id}
             onChange={(event) => updateField('canal_id', event.target.value)}
+            required
             className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 outline-none transition focus:border-emerald-500"
           >
             <option value="">Selecione o canal</option>
@@ -204,6 +217,7 @@ export function FormularioVenda({
             type="text"
             value={form.responsavel_nome}
             onChange={(event) => updateField('responsavel_nome', event.target.value)}
+            required
             className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 outline-none transition focus:border-emerald-500"
             placeholder="Nome de quem decide/paga"
           />
@@ -261,6 +275,7 @@ export function FormularioVenda({
               <select
                 value={item.oferta_id}
                 onChange={(event) => updateItem(index, 'oferta_id', event.target.value)}
+                required
                 className="rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
               >
                 <option value="">Oferta</option>
@@ -273,6 +288,7 @@ export function FormularioVenda({
               <select
                 value={item.entrega_id}
                 onChange={(event) => updateItem(index, 'entrega_id', event.target.value)}
+                required
                 className="rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
               >
                 <option value="">Turma / entrega</option>
@@ -288,6 +304,7 @@ export function FormularioVenda({
                 step="0.01"
                 value={item.valor}
                 onChange={(event) => updateItem(index, 'valor', event.target.value)}
+                required
                 className="rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
                 placeholder="Valor"
               />
@@ -329,6 +346,7 @@ export function FormularioVenda({
                 type="text"
                 value={participante.nome}
                 onChange={(event) => updateParticipante(index, 'nome', event.target.value)}
+                required
                 className="rounded-lg border border-slate-300 px-3 py-2 text-slate-900"
                 placeholder="Nome"
               />

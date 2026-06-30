@@ -7,13 +7,17 @@
  * Run with: supabase start && npm test -- tests/integration/rls.test.ts
  */
 
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
+
+const RUN_SUPABASE_INTEGRATION = process.env.RUN_SUPABASE_INTEGRATION === '1';
+const describeIf = RUN_SUPABASE_INTEGRATION ? describe : describe.skip;
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'http://localhost:54321';
 const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0eXl5eXl5eXl5eXl5eXl5IiwiYXV0aCI6InVzZXIiLCJpYXQiOjE2OTAwMDAwMDAsImV4cCI6MTcyMjEzODAwMH0.tpKcSGQikhxMLV3Uk8_yLfYEgV_tYt-lH0mRl3DpxNg';
 const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0eXl5eXl5eXl5eXl5eXl5IiwiYXV0aCI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTY5MDAwMDAwMCwiZXhwIjoxNzIyMTM4MDAwfQ.Tz0Eyvm1jVlSYPkYc7Ij7QJGh4zWb_Y_YJd0YH2sFxE';
 
-describe('RLS Policy Tests - AC4', () => {
+describeIf('RLS Policy Tests - AC4', () => {
   let anonClient: any;
   let serviceClient: any;
   let testUserId: string;
@@ -101,7 +105,7 @@ describe('RLS Policy Tests - AC4', () => {
   });
 });
 
-describe('RLS Setup Verification', () => {
+describeIf('RLS Setup Verification', () => {
   it('should have RLS enabled on all protected tables', async () => {
     // This is a documentation test - verify tables have RLS enforced
     // In actual deployment, check: SELECT tablename FROM pg_tables WHERE schemaname = 'public'

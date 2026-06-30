@@ -109,13 +109,18 @@ export async function avancarStatusVenda(
     throw reloadError;
   }
 
-  await supabase.from('transicao_status').insert([
+  const { error: historicoError } = await supabase.from('transicao_status').insert([
     {
       venda_id: validated.venda_id,
       de_status: venda.status as StatusVenda,
       para_status: validated.para_status,
     },
   ]);
+
+  if (historicoError) {
+    console.error('Erro ao registrar histórico de transição:', historicoError);
+    throw historicoError;
+  }
 
   return updatedVenda;
 }

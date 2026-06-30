@@ -4,7 +4,7 @@ import { cookies } from 'next/headers';
 import { z } from 'zod';
 import type { Documento, DocumentoInsert } from '@rhub/shared';
 
-const tipoDocumentoSchema = z.enum(['empenho', 'contrato', 'nf', 'outro']);
+const tipoDocumentoSchema = z.enum(['empenho', 'contrato', 'nf']);
 
 export const AnexarDocumentoVendaSchema = z.object({
   venda_id: z.string().uuid(),

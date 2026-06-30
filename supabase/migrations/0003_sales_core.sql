@@ -59,7 +59,7 @@ BEGIN
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'tipo_documento') THEN
-    CREATE TYPE public.tipo_documento AS ENUM ('empenho', 'contrato', 'nf', 'outro');
+    CREATE TYPE public.tipo_documento AS ENUM ('empenho', 'contrato', 'nf');
   END IF;
 END;
 $$;

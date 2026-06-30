@@ -257,7 +257,7 @@ erDiagram
     documento {
         uuid id PK
         uuid venda_id FK
-        text tipo "empenho|contrato|nf|outro"
+        text tipo "empenho|contrato|nf"
         text storage_path "bucket privado"
         bigint file_size
         text file_type

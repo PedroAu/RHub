@@ -8,11 +8,23 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 export default defineConfig({
   plugins: [react()],
   resolve: {
-    alias: {
-      '@': path.join(__dirname, 'src'),
-    },
+    alias: [
+      {
+        find: '@',
+        replacement: path.join(__dirname, 'src'),
+      },
+      {
+        find: /^@rhub\/(.+)$/,
+        replacement: path.join(__dirname, '../../packages/$1/src'),
+      },
+    ],
   },
   test: {
     environment: 'node',
+    include: [
+      'src/**/*.test.{ts,tsx}',
+      '../../packages/**/*.test.{ts,tsx}',
+      '../../tests/**/*.test.{ts,tsx}',
+    ],
   },
 });
