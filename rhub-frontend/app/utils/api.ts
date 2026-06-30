@@ -5,6 +5,7 @@ import {
   Candidate,
   Feedback,
 } from '@/types';
+import { getAuthHeaders } from './auth';
 
 // API Configuration
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
@@ -51,6 +52,7 @@ async function apiFetch<T>(
       signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
+        ...getAuthHeaders(),
         ...fetchOptions.headers,
       },
     });
