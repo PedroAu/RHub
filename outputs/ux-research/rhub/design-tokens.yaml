@@ -1,0 +1,309 @@
+# RHub Design Tokens v1.0
+
+# Status: Generated from wireframes
+# Framework: Tailwind CSS + shadcn/ui
+# Format: DTCG (W3C Design Tokens Community Group)
+
+---
+
+# Colors (Semantic)
+
+colors:
+  # Primary Brand
+  primary:
+    50: "#eff6ff"      # Lightest
+    100: "#dbeafe"
+    200: "#bfdbfe"
+    300: "#93c5fd"
+    400: "#60a5fa"     # Primary action color
+    500: "#3b82f6"
+    600: "#2563eb"     # Hover state
+    700: "#1d4ed8"     # Active/pressed
+    800: "#1e40af"
+    900: "#1e3a8a"
+
+  # Status Colors
+  success:
+    50: "#f0fdf4"
+    400: "#22c55e"     # Primary success indicator
+    600: "#16a34a"
+
+  warning:
+    50: "#fefce8"
+    400: "#eab308"     # Primary warning indicator
+    600: "#ca8a04"
+
+  danger:
+    50: "#fef2f2"
+    400: "#ef4444"     # Primary danger/alert indicator
+    600: "#dc2626"
+
+  info:
+    50: "#f0f9ff"
+    400: "#0ea5e9"     # Informational indicator
+    600: "#0284c7"
+
+  # Neutral (Grays)
+  neutral:
+    0: "#ffffff"       # White
+    50: "#fafafa"
+    100: "#f3f4f6"
+    200: "#e5e7eb"
+    300: "#d1d5db"
+    400: "#9ca3af"
+    500: "#6b7280"
+    600: "#4b5563"     # Medium gray
+    700: "#374151"
+    800: "#1f2937"     # Dark text
+    900: "#111827"     # Darkest
+
+# Typography
+
+typography:
+  # Font families
+  font-family:
+    sans: "-apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
+    mono: "'Menlo', 'Courier New', monospace"
+
+  # Font sizes
+  font-size:
+    xs: "12px"        # Small helpers
+    sm: "14px"        # Small text
+    base: "16px"      # Body text
+    lg: "18px"        # Larger body
+    xl: "20px"        # Subheadings
+    2xl: "24px"       # Section headings
+    3xl: "32px"       # Page titles
+
+  # Font weights
+  font-weight:
+    light: 300
+    normal: 400
+    medium: 500
+    semibold: 600
+    bold: 700
+
+  # Line heights
+  line-height:
+    tight: "1.2"      # Headings
+    normal: "1.5"     # Body
+    relaxed: "1.75"   # Descriptions
+
+  # Letter spacing
+  letter-spacing:
+    tight: "-0.01em"
+    normal: "0em"
+    wide: "0.025em"
+
+# Spacing
+
+spacing:
+  0: "0px"
+  xs: "4px"           # Micro spacing (2px option)
+  sm: "8px"           # Small gaps
+  md: "16px"          # Default gap
+  lg: "24px"          # Medium sections
+  xl: "32px"          # Large sections
+  2xl: "48px"         # Extra large spacing
+  3xl: "64px"         # Hero spacing
+
+# Border Radius
+
+border-radius:
+  none: "0px"
+  sm: "4px"           # Subtle rounding
+  md: "8px"           # Standard rounding
+  lg: "12px"          # More prominent
+  xl: "16px"          # Cards
+  full: "9999px"      # Pills, circles
+
+# Border Width
+
+border-width:
+  0: "0px"
+  1: "1px"            # Standard border
+  2: "2px"            # Prominent border
+
+# Shadows
+
+shadows:
+  none: "none"
+  sm: "0 1px 2px 0 rgba(0, 0, 0, 0.05)"
+  md: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"     # Card default
+  lg: "0 10px 15px -3px rgba(0, 0, 0, 0.1)"   # Elevated
+  xl: "0 20px 25px -5px rgba(0, 0, 0, 0.1)"   # Deep elevation
+  2xl: "0 25px 50px -12px rgba(0, 0, 0, 0.25)" # Maximum elevation
+
+# Z-index (Stacking)
+
+z-index:
+  hide: -1
+  base: 0
+  dropdown: 1000
+  sticky: 1020
+  fixed: 1030
+  modal-backdrop: 1040
+  modal: 1050
+  tooltip: 1070
+
+# Transitions / Animations
+
+transitions:
+  # Duration
+  duration:
+    fast: "150ms"
+    base: "200ms"
+    slow: "300ms"
+
+  # Easing
+  easing:
+    linear: "linear"
+    ease-in: "cubic-bezier(0.4, 0, 1, 1)"
+    ease-out: "cubic-bezier(0, 0, 0.2, 1)"
+    ease-in-out: "cubic-bezier(0.4, 0, 0.2, 1)"
+
+# Breakpoints (Responsive Design)
+
+breakpoints:
+  mobile: "0px"       # Phone first (default)
+  tablet: "768px"     # Tablets (md)
+  desktop: "1024px"   # Desktops (lg)
+  wide: "1280px"      # Wide screens (xl)
+
+---
+
+# Component-Level Tokens (Composite)
+
+components:
+  # Button
+  button:
+    primary:
+      bg: "$colors.primary.500"
+      bg-hover: "$colors.primary.600"
+      bg-active: "$colors.primary.700"
+      text: "$colors.neutral.0"
+      border: "none"
+      padding: "$spacing.sm $spacing.md"  # 8px 16px
+      border-radius: "$border-radius.md"
+      font-weight: "600"
+      font-size: "$typography.font-size.base"
+      transition: "all $transitions.duration.fast $transitions.easing.ease-in-out"
+
+    secondary:
+      bg: "$colors.neutral.100"
+      bg-hover: "$colors.neutral.200"
+      text: "$colors.neutral.800"
+      border: "1px solid $colors.neutral.300"
+      padding: "$spacing.sm $spacing.md"
+      border-radius: "$border-radius.md"
+      font-weight: "500"
+
+  # Card / Alert Box
+  card:
+    bg: "$colors.neutral.0"
+    border: "1px solid $colors.neutral.200"
+    border-radius: "$border-radius.lg"
+    padding: "$spacing.lg"
+    shadow: "$shadows.md"
+
+  alert:
+    padding: "$spacing.md"
+    border-left: "4px solid"
+    border-radius: "$border-radius.md"
+    gap: "$spacing.md"
+
+  # Metric Card
+  metric-card:
+    bg: "$colors.neutral.0"
+    border: "1px solid $colors.neutral.200"
+    border-radius: "$border-radius.xl"
+    padding: "$spacing.lg"
+    shadow: "$shadows.md"
+
+  # Input
+  input:
+    bg: "$colors.neutral.0"
+    border: "1px solid $colors.neutral.300"
+    border-radius: "$border-radius.md"
+    padding: "$spacing.sm $spacing.md"
+    font-size: "$typography.font-size.base"
+    focus-border: "$colors.primary.500"
+    focus-shadow: "0 0 0 3px rgba(59, 130, 246, 0.1)"
+
+  # Badge / Status Indicator
+  badge:
+    padding: "$spacing.xs $spacing.sm"
+    border-radius: "$border-radius.full"
+    font-size: "$typography.font-size.xs"
+    font-weight: "600"
+
+---
+
+# Semantic Usage Guide
+
+# Use these mappings to apply tokens consistently
+
+semantic:
+  # Text colors
+  text:
+    primary: "$colors.neutral.800"          # Main content
+    secondary: "$colors.neutral.600"        # Secondary info
+    muted: "$colors.neutral.500"            # Disabled, hints
+    inverted: "$colors.neutral.0"           # On dark backgrounds
+
+  # Background colors
+  background:
+    primary: "$colors.neutral.0"            # Page background
+    secondary: "$colors.neutral.50"         # Section background
+    tertiary: "$colors.neutral.100"         # Card background
+    muted: "$colors.neutral.200"            # Disabled state
+
+  # Border colors
+  border:
+    primary: "$colors.neutral.200"          # Standard borders
+    muted: "$colors.neutral.100"            # Subtle borders
+    focus: "$colors.primary.500"            # Focus indicators
+
+  # Status colors
+  status:
+    success: "$colors.success.400"
+    warning: "$colors.warning.400"
+    danger: "$colors.danger.400"
+    info: "$colors.info.400"
+
+---
+
+# Implementation Notes
+
+# 1. CSS Variables (Recommended for Tailwind)
+#    - Export as CSS custom properties
+#    - Use in Tailwind config: theme.extend.colors
+
+# 2. Tailwind Configuration
+#    Configure in tailwind.config.js:
+#    theme: {
+#      colors: { ... }
+#      spacing: { ... }
+#      fontSize: { ... }
+#      ...
+#    }
+
+# 3. Component Variants
+#    Use Tailwind @apply or CSS modules for component styles
+#    Example: .btn-primary { @apply px-4 py-2 bg-primary-500 ... }
+
+# 4. Dark Mode Support
+#    Add dark: variants in Tailwind config
+#    Example: dark:bg-neutral-900
+
+---
+
+# Export Formats
+
+# Available exports:
+# - tailwind.config.js (Tailwind CSS)
+# - variables.css (CSS Custom Properties)
+# - tokens.json (JSON - language agnostic)
+# - tokens.ts (TypeScript constants)
+
+# All formats automatically generated and kept in sync
