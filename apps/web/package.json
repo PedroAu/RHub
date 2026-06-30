@@ -13,32 +13,32 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@rhub/auth": "*",
+    "@rhub/catalogo": "*",
+    "@rhub/financeiro": "*",
+    "@rhub/shared": "*",
+    "@rhub/vendas": "*",
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.45.0",
+    "date-fns": "^3.0.0",
     "next": "^15.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",
-    "@supabase/ssr": "^0.8.0",
-    "@supabase/supabase-js": "^2.45.0",
-    "zod": "^3.22.0",
-    "date-fns": "^3.0.0",
-    "@rhub/shared": "*",
-    "@rhub/auth": "*",
-    "@rhub/catalogo": "*",
-    "@rhub/vendas": "*",
-    "@rhub/financeiro": "*"
+    "zod": "^3.22.0"
   },
   "devDependencies": {
-    "typescript": "^5.3.0",
     "@types/node": "^20.0.0",
     "@types/react": "^19.0.0",
     "@types/react-dom": "^19.0.0",
-    "prettier": "^3.1.0",
+    "@vitejs/plugin-react": "^6.0.3",
+    "@vitest/ui": "^4.1.9",
+    "autoprefixer": "^10.4.0",
     "eslint": "^8.54.0",
     "eslint-config-next": "^15.0.0",
-    "tailwindcss": "^4.0.0",
     "postcss": "^8.4.0",
-    "autoprefixer": "^10.4.0",
-    "vitest": "^4.1.9",
-    "@vitest/ui": "^4.1.9",
-    "@vitejs/plugin-react": "^6.0.3"
+    "prettier": "^3.1.0",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.3.0",
+    "vitest": "^4.1.9"
   }
 }
