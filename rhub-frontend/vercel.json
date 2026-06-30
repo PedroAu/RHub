@@ -1,0 +1,60 @@
+{
+  "projectId": "",
+  "orgId": "",
+  "buildCommand": "npm run build",
+  "devCommand": "npm run dev",
+  "installCommand": "npm install",
+  "framework": "nextjs",
+  "nodeVersion": "18.x",
+  "env": [
+    {
+      "key": "NEXT_PUBLIC_API_URL",
+      "value": "https://api.rhub.local/api",
+      "target": ["production", "preview"]
+    },
+    {
+      "key": "NEXT_PUBLIC_AUTH_URL",
+      "value": "https://api.rhub.local/auth",
+      "target": ["production", "preview"]
+    },
+    {
+      "key": "NEXT_PUBLIC_APP_URL",
+      "value": "https://rhub.local",
+      "target": ["production"]
+    }
+  ],
+  "headers": [
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "X-Frame-Options",
+          "value": "DENY"
+        },
+        {
+          "key": "X-XSS-Protection",
+          "value": "1; mode=block"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://api.rhub.local/api/:path*"
+    }
+  ]
+}
