@@ -1,26 +1,42 @@
 # Epic 2-5 Execution Plan
 
-> Objetivo: desenvolver todas as epics do PRD com o menor custo de coordenação possível, usando 10 subagentes com escopos disjuntos.
+> Objetivo: desenvolver todas as epics do PRD com o menor custo de coordenação possível, usando subagentes com escopos disjuntos.
+>
+> **v2 (2026-07-03):** plano auditado contra o PRD v2.0, story files, gates de QA e código real. Corrigidas inconsistências de status, adicionada matriz de rastreabilidade FR→Story, pré-condição NFR4 e a **Closure Wave** (Wave 2). Autor da revisão: @aiox-master (Orion).
 
-## Current Baseline
+## Current Baseline (auditado 2026-07-03)
 
-- `npm run lint` green
-- `npm run typecheck` green
-- `npm test` green
-- `npm run build` green
-- Epic 1 stories are Done
-- Epic 2 stories `2.1` to `2.6` are implemented and documented
-- Epic 3 stories `3.1` to `3.3` are implemented; `3.4` remains optional backlog
-- Epic 4 stories `4.1` to `4.4` are implemented in `/painel`
-- Epic 5 stories `5.1` to `5.6` remain roadmap items and are now visible in `/painel/roadmap`
+- `npm run lint`, `npm run typecheck`, `npm test`, `npm run build` reportados green na Wave 1 (revalidar na Closure Wave).
+- **Epic 1** (1.1–1.5): `Done` **com gates QA** (`docs/qa/gates/1.x-*.yml`). ✅ Ciclo completo.
+- **Epic 2** (2.1–2.6): story files em `Done`, código em `packages/vendas/` + `apps/web/src/app/(app)/vendas/`. ⚠️ **Sem gate files de QA** — violação do story-lifecycle (`InReview → Done` exige gate @qa).
+- **Epic 3** (3.1–3.3): implementado (`packages/financeiro/`, rotas `/despesas`), mas story files ainda em `Ready`. ⚠️ Status divergente do código. `3.4` deferido (ver FR16 abaixo).
+- **Epic 4** (4.1–4.4): implementado (`packages/painel/`, rota `/painel`), story files ainda em `Ready`. ⚠️ Status divergente do código.
+- **Epic 5** (5.1–5.6): `Draft`, visível como roadmap em `/painel/roadmap`. Sem lógica de negócio inventada (Art. IV ok).
 
-## Subagent Map
+## Rastreabilidade FR → Story (cobertura do PRD)
+
+| FRs | Epic/Stories | Situação |
+|-----|-------------|----------|
+| FR10, FR11, FR12 | Epic 1 (1.3–1.5) | Done + gate |
+| FR1–FR9 | Epic 2 (2.1–2.6) | Implementado; **gate pendente** |
+| FR13, FR14, FR15 | Epic 3 (3.1–3.3) | Implementado; **gate + status pendentes** |
+| FR16 | Story 3.4 | **Implementado** (descoberto na Wave 2/C2 — o "deferral" da Wave 1 não refletia o código). Camada opt-in (flag `?rateio=`, default desligado); gate retroativo `3.4-rateio-overhead.yml` CONCERNS (80). Ativação como decisão de produto permanece aberta |
+| FR17–FR20 | Epic 4 (4.1–4.4) | Implementado; **gate + status pendentes** |
+| — (Fase 2) | Epic 5 (5.1–5.6) | Roadmap; fora do MVP |
+
+| NFRs | Tratamento |
+|------|-----------|
+| NFR1, NFR2, NFR5, NFR6 | Absorvidos pela arquitetura/implementação; verificados nos gates |
+| NFR3 | Supabase Storage (Story 2.6) |
+| **NFR4** | ⚠️ **DÉBITO ABERTO** — fichas in-company/mentoria usadas na validação do modelo eram sintéticas. O gate final do PRD condiciona a evolução do schema à revalidação com fichas reais. **Pré-condição: nenhuma migration nova (Epic 5/Fase 2 ou refactor de schema) antes de revalidação @po/@data-engineer ou waiver documentado.** |
+
+## Subagent Map (Wave 1 — concluída)
 
 | # | Agent | Scope | Write Set | Exit Criteria |
 |---|-------|-------|-----------|---------------|
 | 1 | `@sm` | Story inventory and status hygiene | `docs/stories/*.story.md`, `docs/stories/epics/*/RUN-LOG.md` | All missing Epic 2-5 stories identified and documented; status/file lists aligned |
 | 2 | `@architect` | Service/contracts review | architecture docs, package boundaries | Remaining technical decisions for Epics 2-5 are explicit and minimal |
-| 3 | `@data-engineer` | Schema/RLS/migrations | `supabase/*`, DB-related tests | Sales, expenses, and dashboard data model is frozen for implementation |
+| 3 | `@data-engineer` | Schema/RLS/migrations | `supabase/*`, DB-related tests | Sales, expenses, and dashboard data model is frozen for implementation **(pré-condição NFR4 para novas migrations)** |
 | 4 | `@dev` | Epic 2 core sales flow | `packages/vendas/`, `apps/web/src/app/(app)/vendas/` | Stories 2.2-2.6 implemented and tests green |
 | 5 | `@dev` | Epic 3 finance/margins | finance package, expense pages, integration tests | Stories 3.1-3.4 implemented and tests green |
 | 6 | `@dev` | Epic 4 dashboard | dashboard routes/components/tests | Stories 4.1-4.4 implemented and tests green |
@@ -29,47 +45,60 @@
 | 9 | `@ux-design-expert` | Only unblocker UX | UI specs and screen flows | UX decisions that block implementation are resolved |
 | 10 | `@devops` | Deploy readiness and release hygiene | config, scripts, status docs | Final build/deploy path is verified and documented |
 
-## Execution Order
+**Retrospectiva Wave 1:** os subagentes 4–7 entregaram; o subagente 8 (@qa) não produziu gate files para Epics 2–4 e o subagente 1 (@sm) não alinhou os status de 3.x/4.x. A Wave 2 fecha exatamente esses dois furos.
 
-1. `@sm` and `@architect` establish the minimal remaining scope.
-2. `@data-engineer` freezes the schema and RLS assumptions.
-3. `@dev` workers execute Epics 2, 3, 4, and shared cleanup in parallel on disjoint files.
-4. `@qa` validates completed slices as they land.
-5. `@devops` closes the deployment path only after the quality gates remain green.
+## Wave 2 — Closure Wave (ATIVA)
 
-## Story Matrix
+Fechamento de processo, sem código novo. 3 agentes, sequência obrigatória:
 
-### Epic 2
+| # | Agent | Scope | Write Set | Exit Criteria |
+|---|-------|-------|-----------|---------------|
+| C1 | `@qa` | Gates retroativos 2.1–2.6, 3.1–3.3, 4.1–4.4 (7 checks + evidência de lint/typecheck/test/build) | `docs/qa/gates/*.yml`, seção "QA Results" dos story files | 13 gate files existentes com verdict PASS/CONCERNS/FAIL; blockers explícitos |
+| C2 | `@sm` | Status sync + RUN-LOG | Campo Status + Change Log dos story files, `docs/stories/epics/*/RUN-LOG.md`, consolidação `.aiox/handoffs/` (regra handoff-consolidation) | Status de todas as stories coerentes com gates e código; handoffs consumidos consolidados em RUN-LOG |
+| C3 | `@devops` | Commit/push hygiene | git (add/commit/push), artefatos de QA/status versionados | Worktree limpo; artefatos da closure versionados; push feito |
 
-- `2.1` Cadastro de Clientes - Done
-- `2.2` Registro de Venda/Inscrição com participantes - Ready
-- `2.3` Pagamento da venda - Ready
-- `2.4` Máquina de status do ciclo do empenho - Ready
-- `2.5` Registro de Nota Fiscal - Ready
-- `2.6` Anexar documentos à venda - Ready
+**Regras da Wave 2:**
+- C2 só inicia após C1 concluir (status depende dos verdicts).
+- C3 só inicia após C2 (commit único e coerente da closure).
+- @qa NÃO altera campo Status (retroativo → responsabilidade de hygiene do @sm, com Change Log citando o gate).
+- Qualquer verdict FAIL interrompe a wave e volta para @dev com feedback específico.
 
-### Epic 3
+## Pendências de decisão (@po)
 
-- `3.1` Lançamento e categorização de Despesas - Ready
-- `3.2` Vínculo de custo direto à Turma - Ready
-- `3.3` Cálculo de margem de contribuição por turma - Ready
-- `3.4` Rateio opcional de overhead por receita - Backlog opcional
+1. ~~FR16 / Story 3.4 — registrar formalmente o deferral~~ **Resolvida (2026-07-03):** a story estava implementada (camada opt-in). Gate retroativo CONCERNS (80). Pendência residual do FR16: decidir quando/se **ativar** a camada por default — hoje é opt-in via flag, o que preserva a decisão.
+2. **NFR4** — revalidar modelo com fichas reais ou emitir waiver documentado antes de qualquer migration nova.
 
-### Epic 4
+## Story Matrix (estado real auditado)
 
-- `4.1` Receita consolidada - Ready
-- `4.2` Lucro por curso - Ready
-- `4.3` Lucro por canal - Ready
-- `4.4` Previsão de faturamento - Ready
+### Epic 2 — implementado; gates pendentes (Wave 2/C1)
+- `2.1` Cadastro de Clientes — Done*
+- `2.2` Registro de Venda/Inscrição com participantes — Done*
+- `2.3` Pagamento da venda — Done*
+- `2.4` Máquina de status do ciclo do empenho — Done*
+- `2.5` Registro de Nota Fiscal — Done*
+- `2.6` Anexar documentos à venda — Done*
 
-### Epic 5
+\* `Done` no story file, mas sem gate QA — regularização na Wave 2.
 
-- `5.1` ROI por canal - Roadmap Fase 2
-- `5.2` Capacidade/Contratação - Roadmap Fase 2
-- `5.3` Geração automática de documentos - Roadmap Fase 2
-- `5.4` Logística/Entrega - Roadmap Fase 2
-- `5.5` Emissão de NFS-e - Moonshot / viabilidade pendente
-- `5.6` Produtos novos: Materiais e Assinaturas - Backlog indefinido
+### Epic 3 — implementado; status/gates pendentes (Wave 2)
+- `3.1` Lançamento e categorização de Despesas — Ready → regularizar
+- `3.2` Vínculo de custo direto à Turma — Ready → regularizar
+- `3.3` Cálculo de margem de contribuição por turma — Ready → regularizar
+- `3.4` Rateio opcional de overhead por receita — **Done** (implementada na Wave 1; gate retroativo CONCERNS 80; opt-in preservado)
+
+### Epic 4 — implementado; status/gates pendentes (Wave 2)
+- `4.1` Receita consolidada — Ready → regularizar
+- `4.2` Lucro por curso — Ready → regularizar
+- `4.3` Lucro por canal — Ready → regularizar
+- `4.4` Previsão de faturamento — Ready → regularizar
+
+### Epic 5 — Fase 2 (bloqueada por NFR4 para mudanças de schema)
+- `5.1` ROI por canal — Roadmap Fase 2
+- `5.2` Capacidade/Contratação — Roadmap Fase 2
+- `5.3` Geração automática de documentos — Roadmap Fase 2
+- `5.4` Logística/Entrega — Roadmap Fase 2
+- `5.5` Emissão de NFS-e — Moonshot / viabilidade pendente
+- `5.6` Produtos novos: Materiais e Assinaturas — Backlog indefinido
 
 ## Token-Saving Rules
 
@@ -78,10 +107,14 @@
 - Prefer file-level answers over narrative summaries.
 - Validate only the story slice that changed.
 - Update status docs once per wave, not after every micro-edit.
+- **Roteamento de modelo por fase:** verificação/status-sync → haiku; implementação → sonnet; decisões de schema e gate NFR4 → opus.
+- **Builds/testes em background** para não bloquear o agente coordenador.
+- **Gate files como fonte de estado:** o próximo agente lê o YAML do gate, não a story inteira.
+- **PRD sharded:** apontar cada agente para a seção do seu epic, não para `docs/prd.md` integral.
 
 ## Immediate Next Step
 
-Evaluate whether Story `3.4` should remain deferred or be pulled into scope; if not, the next material work starts only when Epic 5 items leave roadmap status.
+**Wave 2 status (2026-07-03):** C1 ✅ (14 gates retroativos: 9 PASS, 5 CONCERNS, 0 FAIL) · C2 ✅ (status sync 8 stories, 4 RUN-LOGs, 8 handoffs arquivados, Story 3.5 criada) · **C3 pendente** (@devops commit/push da closure). Decisão @po remanescente: **NFR4** (revalidação com fichas reais ou waiver antes de nova migration).
 
 ## Wave 1 Result
 
@@ -89,3 +122,4 @@ Evaluate whether Story `3.4` should remain deferred or be pulled into scope; if 
 2. Epic 3 core finance/margin flow was implemented without the optional overhead allocation.
 3. Epic 4 strategic dashboard was implemented at `/painel`.
 4. Epic 5 was surfaced as navigable roadmap at `/painel/roadmap`, without inventing future business logic.
+5. **Débito de processo:** gates QA e transições de status não acompanharam a implementação — endereçado na Wave 2.

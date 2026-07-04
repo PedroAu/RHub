@@ -1,0 +1,50 @@
+schema: 1
+story: '2.6'
+story_title: 'Anexar documentos à venda'
+gate: PASS
+status_reason: 'Anexos restritos aos tipos do PRD (empenho/contrato/nf) com upload em bucket privado, registro de metadados e download via URL assinada — tudo provado por teste de comportamento executado. Sem geração automática de documentos.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-07-03T18:00:00Z'
+
+top_issues: []
+
+quality_score: 90
+expires: '2026-07-17T18:00:00Z'
+
+evidence:
+  tests_reviewed: 3
+  risks_identified: 0
+  coverage_gaps: 0
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Bucket privado (migration 0006) com download por URL assinada; tipos de anexo restritos ao domínio do PRD (removido o tipo indevido "outro").'
+  performance:
+    status: PASS
+    notes: 'Upload e geração de URL assinada pontuais por arquivo; sem varredura custosa.'
+  reliability:
+    status: PASS
+    notes: 'Metadados registrados junto ao upload; vínculo com a venda garantido no contrato.'
+  maintainability:
+    status: PASS
+    notes: 'Contrato de anexo alinhado entre shared/arquitetura/migration; teste cobre upload+metadados+download assinado.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Cobrir cenário de falha de upload (rollback de metadados) em teste de integração de storage.'
+      refs:
+        - 'packages/vendas/src/documento.service.ts'
+
+workflow_notes: |
+  Gate retroativo (Wave 2 / Closure C1). Checks globais: lint limpo, typecheck limpo,
+  npm test 43 passed / 9 skipped, build sucesso. Teste executado:
+  "faz upload, registra metadados e gera download assinado".
+  Armazenamento aderente ao NFR3 (Supabase Storage, bucket privado 0006).
+
+  CodeRabbit não executado (auth do CLI falha, igual ao gate 1.3).
+  Status não alterado por @qa — regularização a cargo do @sm (C2).

@@ -1,0 +1,77 @@
+# Epic 4 — Painel Estratégico (M4) | RUN-LOG
+
+**Epic Context:** FR17–FR20. Receita consolidada, lucro por curso, lucro por canal, previsão de faturamento.
+**Status:** ✅ Done (4.1–4.4), com débitos de teste abertos (correção numérica das views/RPC) rastreados na Story 3.5.
+**Created:** 2026-07-03 (Wave 2 / Closure C2)
+
+---
+
+## Wave 1: Implementação do painel estratégico (4.1–4.4)
+
+**Period:** até 2026-06-29
+**Goal:** Implementar as 4 leituras estratégicas do painel — receita consolidada, lucro por curso, lucro por canal, previsão de faturamento — como camada de leitura sobre a fonte única de vendas/pagamentos/despesas (Epics 1–3), sem números manuais (NFR2).
+**Status:** ✅ DONE em código; **status dos story files ainda `Ready`** e sem gate QA até esta wave — débito de processo identificado na auditoria `epic-2-5-execution-plan.md` v2 (2026-07-03) e fechado na Wave 2.
+
+### Delivered
+
+- `apps/web/src/app/(app)/painel/page.tsx` — carregamento de indicadores em paralelo (`Promise.all`), todos atrás de `requireAuth`.
+- Migration `0005_finance_views_rpcs.sql` — views `vw_receita_consolidada`, `vw_lucro_por_curso`, `vw_lucro_por_canal` e RPC `previsao_faturamento` (SECURITY INVOKER, `search_path` fixo).
+- Story 4.1 (Receita Consolidada): view `vw_receita_consolidada` + função pura `aggregateReceita` (agregação mensal/trimestral/anual) em `painel/page.tsx`.
+- Story 4.2 (Lucro por Curso): view `vw_lucro_por_curso` agrega margens de contribuição das entregas por oferta; rateio opcional (FR16/3.4) isolado atrás do flag `mostrarRateio`.
+- Story 4.3 (Lucro por Canal): view `vw_lucro_por_canal` = receita paga do canal − custos proporcionais, usando o canal explícito da venda; custos diretos corretamente fora do cálculo.
+- Story 4.4 (Previsão de Faturamento): RPC `previsao_faturamento` projeta vendas Empenhadas/Liquidadas na janela empenho→pagamento de 15–30 dias, derivada da máquina de status (Epic 2) e dos pagamentos.
+
+### Decisions
+
+- **Leitura sem persistência de números derivados (NFR2):** todos os 4 indicadores são calculados via view/RPC no momento da leitura, nunca pré-computados e salvos.
+- **Separação lucro vs. rateio de overhead:** o lucro por curso (4.2) mantém o indicador principal do MVP (margem de contribuição agregada) separado de qualquer rateio opcional de overhead (FR16/Story 3.4, deferida).
+
+### Blockers Resolved
+
+- Nenhum blocker de implementação registrado nesta wave.
+
+### Carry-forward to Wave 2
+
+- Gerar gates QA retroativos para as 4 stories (responsabilidade @qa, Wave 2/C1).
+- Regularizar status `Ready → Done` alinhado ao código e aos gates (responsabilidade @sm, Wave 2/C2 — este documento).
+
+---
+
+## Wave 2: Closure — Gates Retroativos + Status Sync (C1 → C2)
+
+**Period:** 2026-07-03
+**Goal:** Fechar o débito de processo (status divergente + ausência de gate QA) sem alterar código.
+**Status:** ✅ DONE (com 4 concerns abertos formalmente rastreados)
+
+### Delivered
+
+- **@qa (C1):** 4 gates retroativos gerados, todos **CONCERNS**:
+  - `docs/qa/gates/4.1-receita-consolidada.yml` — score 80. AC1–AC3 implementados; nem a view `vw_receita_consolidada` nem a função pura `aggregateReceita` têm teste executado (só o *shape* é validado).
+  - `docs/qa/gates/4.2-lucro-por-curso.yml` — score 82. AC1–AC3 implementados; correção numérica de `vw_lucro_por_curso` sem teste de integração executado.
+  - `docs/qa/gates/4.3-lucro-por-canal.yml` — score 82. AC1–AC3 implementados; correção numérica de `vw_lucro_por_canal` sem teste de integração executado.
+  - `docs/qa/gates/4.4-previsao-faturamento.yml` — score 80. AC1–AC3 implementados; correção da projeção da RPC `previsao_faturamento` (janela de datas e `valor_a_receber`) sem teste de integração executado.
+  - Checks globais desta wave: lint limpo, typecheck limpo, `npm test` 43 passed / 9 skipped, build sucesso.
+- **@sm (C2):** Status de 4.1, 4.2, 4.3 e 4.4 atualizado `Ready → Done`; Change Log de cada story atualizado citando o gate correspondente, o verdict CONCERNS e o score, com o concern específico de cada indicador.
+
+### Decisions
+
+- **Status → Done apesar de CONCERNS nas 4 stories:** em todos os 4 casos a implementação está correta por revisão de código (fórmulas conferidas contra a migration `0005` e o PRD); o gap é consistentemente de **evidência de teste executado** (apenas *shape*/schema é validado, não o valor calculado), não de comportamento incorreto conhecido. Por isso as 4 stories avançam para `Done` com os concerns documentados.
+- **Follow-up formal único para os 4 concerns:** em vez de abrir 4 stories de débito redundantes, criada uma única story `3.5.testes-integracao-financeira.story.md` (Draft) cobrindo os testes de integração para as 4 views/RPC do Epic 4 e a view do Epic 3 (3.3) — todas dependem da mesma infraestrutura de teste (`RUN_SUPABASE_INTEGRATION`) e do mesmo schema sob freeze NFR4.
+
+### Blockers Resolved
+
+- Débito de processo (status divergente do código, ausência de gate QA) fechado para 4.1–4.4.
+
+### Carry-forward
+
+1. **Débito de teste (medium, rastreado formalmente):** habilitar `RUN_SUPABASE_INTEGRATION` para provar numericamente `vw_receita_consolidada`, `vw_lucro_por_curso`, `vw_lucro_por_canal` e a RPC `previsao_faturamento` contra Postgres real, além de teste unitário para `aggregateReceita`. Rastreado em `docs/stories/3.5.testes-integracao-financeira.story.md` (Draft), fonte: gates CONCERNS de 4.1–4.4.
+2. **NFR4 (débito aberto, herdado do PRD):** a migration `0005_finance_views_rpcs.sql` — de onde todas as views/RPC deste epic derivam — foi validada com fichas in-company/mentoria **sintéticas**. Qualquer evolução de schema (Epic 5/Fase 2 ou refactor) está congelada até revalidação com fichas reais por @po/@data-engineer, ou waiver documentado.
+3. CodeRabbit CLI segue falhando por autenticação neste ambiente em todos os 4 gates; pareceres concluídos por inspeção manual + checks locais.
+
+### Original handoffs
+
+Nenhum handoff formal foi gerado para Epic 4 (Wave 1 usou dispatch direto de subagente por escopo, conforme `epic-2-5-execution-plan.md` §"Subagent Map"). Nada a arquivar.
+
+---
+
+**Consolidated by:** River (@sm) — 2026-07-03, Wave 2 / Closure C2.

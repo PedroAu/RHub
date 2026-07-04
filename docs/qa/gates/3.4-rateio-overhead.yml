@@ -1,0 +1,72 @@
+schema: 1
+story: '3.4'
+story_title: 'Rateio Opcional de Overhead por Receita'
+gate: CONCERNS
+status_reason: 'AC1 e AC2 atendidos: rateio é camada opt-in (flag ?rateio=, desligada por default) e o lucro líquido aparece em tabela separada com margem e overhead rateado lado a lado, sem alterar a view de margem. Concern: o cálculo de rateio (alocação proporcional por receita_paga e guarda de divisão por zero em listarLucroLiquidoPorCursoComRateio) só é coberto por teste de shape do schema Zod — a lógica de alocação não é exercida por teste de comportamento.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-07-03T00:00:00Z'
+
+top_issues:
+  - severity: medium
+    category: tests
+    description: 'listarLucroLiquidoPorCursoComRateio (packages/financeiro/src/financeiro.service.ts:336) implementa alocação proporcional de overhead_fixo por receita_paga com arredondamento e guarda receitaTotal > 0, mas a suíte (financeiro.service.test.ts) valida apenas o shape de LucroLiquidoCursoRateadoSchema — nenhum teste exercita o cálculo com valores conhecidos nem o caso receitaTotal = 0.'
+    recommendation: 'Adicionar teste unitário com fake client: overhead conhecido + 2 cursos com receitas distintas, verificando overhead_rateado proporcional e lucro_liquido = margem − overhead_rateado; incluir caso receitaTotal = 0. Cabe no escopo da Story 3.5 (testes de integração financeira).'
+
+quality_score: 80
+expires: '2026-07-17T00:00:00Z'
+
+evidence:
+  tests_reviewed: 1
+  risks_identified: 1
+  coverage_gaps: 1
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Cálculo derivado de dados já autorizados pelas consultas existentes (lucro por curso + despesas não diretas); nenhuma superfície nova de acesso.'
+  performance:
+    status: PASS
+    notes: 'Quando a flag rateio está desligada, o cálculo não executa (Promise.resolve([])); quando ligada, reutiliza consultas existentes em Promise.all.'
+  reliability:
+    status: CONCERNS
+    notes: 'Guarda de divisão por zero presente (receitaTotal > 0), mas não testada; arredondamento em duas etapas (toFixed) pode acumular diferenças de centavos entre soma dos rateios e overhead total — aceitável para visão gerencial, não testado.'
+  maintainability:
+    status: PASS
+    notes: 'Camada isolada em função própria com schema Zod dedicado (criterio_rateio literal); view de margem (vw_margem_entrega) intocada, preservando NFR5.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Cobrir listarLucroLiquidoPorCursoComRateio com testes de comportamento (alocação proporcional, receitaTotal = 0, reconciliação de arredondamento) — incorporar à Story 3.5.'
+      refs:
+        - 'packages/financeiro/src/financeiro.service.ts'
+        - 'packages/financeiro/tests/financeiro.service.test.ts'
+    - action: 'FR16/AC3: registrar no backlog do @po que a camada opcional foi implementada (opt-in via flag) — a ativação por decisão explícita de produto está preservada, pois o default é desligado.'
+      refs:
+        - 'apps/web/src/app/(app)/painel/page.tsx'
+
+workflow_notes: |
+  Gate retroativo gerado na Wave 2 / Closure (addendum C1) após a fase C2 descobrir
+  que a story 3.4 estava implementada, contradizendo o deferral registrado no plano
+  de execução.
+
+  Evidência de checks globais reutilizada da rodada C1 de 2026-07-03: npm run lint
+  limpo, npm run typecheck limpo, npm test 43 passed / 9 skipped, npm run build ok.
+  O teste de shape do rateio ('valida o shape de lucro liquido por curso com rateio')
+  está entre os que passaram.
+
+  AC1 verificado: painel só calcula rateio quando ?rateio= está ativo (checkbox
+  opt-in, default desligado). AC2 verificado: tabela LucroLiquidoPorCursoTable
+  separada, com margem e lucro líquido em colunas distintas e texto explícito de que
+  o rateio é opcional e separado da margem de contribuição. AC3 verificado como
+  preservado: implementação não força ativação; decisão de produto permanece aberta.
+
+  Nota: o frontmatter da story declara quality_gate @architect com integration-tests.
+  Este gate @qa não substitui essa exigência — a lacuna de integration-tests é
+  exatamente o concern registrado; revisão de arquitetura do critério de rateio
+  (proporcional à receita_paga) recomendada quando o @po decidir ativar a camada.
+
+  CodeRabbit CLI não executado (falha de autenticação neste ambiente, como no gate 1.3).

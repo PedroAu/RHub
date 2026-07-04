@@ -1,0 +1,49 @@
+schema: 1
+story: '2.3'
+story_title: 'Pagamento da Venda'
+gate: PASS
+status_reason: 'Pagamento persiste forma, vencimento e status vinculados à venda, com formas restritas a deposito/boleto/empenho/cartao. Persistência é provada por teste de comportamento executado e alimenta a receita consolidada de M3/M4.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-07-03T18:00:00Z'
+
+top_issues: []
+
+quality_score: 90
+expires: '2026-07-17T18:00:00Z'
+
+evidence:
+  tests_reviewed: 4
+  risks_identified: 0
+  coverage_gaps: 0
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Acesso via service layer server-side; sem regressão de autenticação.'
+  performance:
+    status: PASS
+    notes: 'Operações de pagamento diretas por venda; sem consultas custosas.'
+  reliability:
+    status: PASS
+    notes: 'Schema exige vencimento e valida forma/status; AC3 (fonte de receita) confirmada pela view vw_pagamento_venda usada pelo Painel.'
+  maintainability:
+    status: PASS
+    notes: 'Contrato de pagamento coeso; testes cobrem formas aceitas, ausência de vencimento e edição parcial.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Se surgir parcelamento real, cobrir parcela_num com teste de integração antes de expandir o contrato.'
+      refs:
+        - 'packages/vendas/src/pagamento.service.ts'
+
+workflow_notes: |
+  Gate retroativo (Wave 2 / Closure C1). Checks globais desta wave: lint limpo, typecheck limpo,
+  npm test 43 passed / 9 skipped, build sucesso. Teste de comportamento executado:
+  "persiste forma, vencimento e status vinculados a venda".
+
+  CodeRabbit não executado (auth do CLI falha, igual ao gate 1.3).
+  Status não alterado por @qa — regularização a cargo do @sm (C2).

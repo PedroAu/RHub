@@ -1,0 +1,49 @@
+schema: 1
+story: '2.5'
+story_title: 'Registro de Nota Fiscal'
+gate: PASS
+status_reason: 'A NF persiste numero, data, valor e status vinculados à venda, com emissão manual do MVP explicitada no formulário. Persistência é provada por teste de comportamento executado.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-07-03T18:00:00Z'
+
+top_issues: []
+
+quality_score: 90
+expires: '2026-07-17T18:00:00Z'
+
+evidence:
+  tests_reviewed: 3
+  risks_identified: 0
+  coverage_gaps: 0
+  trace:
+    ac_covered: [1, 2]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Atualização via service layer server-side; sem regressão de autenticação.'
+  performance:
+    status: PASS
+    notes: 'Registro de NF é atualização pontual no campo nota_fiscal da venda; sem custo relevante.'
+  reliability:
+    status: PASS
+    notes: 'Contrato exige venda_id e os campos essenciais da NF; testes validam persistência e o shape mínimo.'
+  maintainability:
+    status: PASS
+    notes: 'Escopo enxuto e coeso; sem automação de emissão fora do MVP (aderente ao FR8).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Ao evoluir para emissão automática (Fase 2), adicionar teste de integração do fluxo fiscal.'
+      refs:
+        - 'packages/vendas/src/nota-fiscal.service.ts'
+
+workflow_notes: |
+  Gate retroativo (Wave 2 / Closure C1). Checks globais: lint limpo, typecheck limpo,
+  npm test 43 passed / 9 skipped, build sucesso. Teste executado:
+  "persiste numero, data, valor e status vinculados a venda".
+
+  CodeRabbit não executado (auth do CLI falha, igual ao gate 1.3).
+  Status não alterado por @qa — regularização a cargo do @sm (C2).

@@ -1,0 +1,49 @@
+schema: 1
+story: '2.2'
+story_title: 'Registro de Venda/Inscrição com Participantes'
+gate: PASS
+status_reason: 'A venda vincula Cliente/Turma(entrega)/Canal, separa Responsável de N Participantes e exige item + participante no contrato. Persistência com múltiplos participantes é provada por teste de comportamento executado.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-07-03T18:00:00Z'
+
+top_issues: []
+
+quality_score: 90
+expires: '2026-07-17T18:00:00Z'
+
+evidence:
+  tests_reviewed: 4
+  risks_identified: 0
+  coverage_gaps: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Acesso via service layer server-side; sem regressão de autenticação nas mudanças revisadas.'
+  performance:
+    status: PASS
+    notes: 'buscarVenda carrega itens e participantes em paralelo (Promise.all); sem loops de I/O por linha.'
+  reliability:
+    status: PASS
+    notes: 'CriarVendaSchema exige cliente_id, canal_id, responsavel_nome, ao menos um item e um participante; erros de insert são propagados, não silenciados.'
+  maintainability:
+    status: PASS
+    notes: 'Schemas Zod claros; edição substitui itens/participantes de forma transacionalmente coerente por delete+insert.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Considerar teste de integração que prove atomicidade de venda+itens+participantes contra falha parcial de insert.'
+      refs:
+        - 'packages/vendas/src/venda.service.ts'
+
+workflow_notes: |
+  Gate retroativo (Wave 2 / Closure C1). Evidência dos checks globais desta wave:
+  lint limpo, typecheck limpo, npm test 43 passed / 9 skipped, build sucesso.
+  Teste de comportamento executado: "persiste cliente, canal, responsavel e multiplos participantes".
+
+  CodeRabbit não executado (auth do CLI falha neste ambiente, igual ao gate 1.3).
+  Status não alterado por @qa — regularização a cargo do @sm (C2).

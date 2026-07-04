@@ -1,0 +1,51 @@
+schema: 1
+story: '4.2'
+story_title: 'Lucro por Curso'
+gate: CONCERNS
+status_reason: 'O lucro por curso (view vw_lucro_por_curso) agrega as margens de contribuição das entregas por oferta e é exibido no painel, mantido separado do rateio opcional de overhead. A lógica reside em SQL com apenas teste de shape executado — a correção da agregação não é exercida por teste de integração.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-07-03T18:00:00Z'
+
+top_issues:
+  - id: 'TEST-421'
+    severity: medium
+    finding: 'A correção numérica de vw_lucro_por_curso (soma das margens por oferta) não é validada por teste de integração executado; apenas LucroPorCursoSchema (shape) roda na suíte.'
+    suggested_action: 'Adicionar teste de integração com entregas/receitas/custos conhecidos verificando a soma da margem por curso.'
+
+quality_score: 82
+expires: '2026-07-17T18:00:00Z'
+
+evidence:
+  tests_reviewed: 2
+  risks_identified: 1
+  coverage_gaps: 1
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'requireAuth no painel; leitura via view sob RLS; sem números pré-calculados persistidos (NFR2).'
+  performance:
+    status: PASS
+    notes: 'Agregação por view com ordenação por margem; carregamento em paralelo com os demais indicadores.'
+  reliability:
+    status: CONCERNS
+    notes: 'AC1-AC3 implementados; a separação do rateio (mostrarRateio isolado) é respeitada. A correção da agregação SQL não tem teste executado.'
+  maintainability:
+    status: PASS
+    notes: 'View isolada e documentada; lucro líquido com rateio fica em função/rota separada (FR16 deferido).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Cobrir vw_lucro_por_curso com teste de integração; reavaliar sob fichas reais (freeze NFR4).'
+      refs:
+        - 'supabase/migrations/0005_finance_views_rpcs.sql'
+
+workflow_notes: |
+  Gate retroativo (Wave 2 / Closure C1). Status ainda em "Ready" — divergência a regularizar pelo @sm (C2).
+  Checks globais: lint limpo, typecheck limpo, npm test 43 passed / 9 skipped, build sucesso.
+  Nota NFR4: view financeira (0005) sob freeze. CodeRabbit não executado (auth do CLI falha, igual ao gate 1.3).
+  Status não alterado por @qa — regularização a cargo do @sm (C2).

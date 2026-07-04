@@ -1,0 +1,49 @@
+schema: 1
+story: '2.4'
+story_title: 'Máquina de status do ciclo do empenho'
+gate: PASS
+status_reason: 'A máquina de status cobre o fluxo público completo, o caminho privado curto Proposta→Pago e bloqueia transições inválidas, tudo com testes de comportamento executados. Persistência do histórico de transição é tratada com erro explícito.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-07-03T18:00:00Z'
+
+top_issues: []
+
+quality_score: 92
+expires: '2026-07-17T18:00:00Z'
+
+evidence:
+  tests_reviewed: 4
+  risks_identified: 0
+  coverage_gaps: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Transições via service layer server-side; sem regressão de autenticação.'
+  performance:
+    status: PASS
+    notes: 'Validação de transição em memória por tabela de estados; sem custo de I/O adicional.'
+  reliability:
+    status: PASS
+    notes: 'Transições inválidas bloqueadas por contrato; falha ao registrar histórico é propagada, evitando transição silenciosamente incompleta.'
+  maintainability:
+    status: PASS
+    notes: 'Tabela de transições explícita e legível; cobertura cobre os três caminhos-chave (público, privado curto, inválido).'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Expor a listagem/pipeline por status também em teste de componente para complementar o teste de serviço do AC3.'
+      refs:
+        - 'packages/vendas/src/status.service.ts'
+
+workflow_notes: |
+  Gate retroativo (Wave 2 / Closure C1). Checks globais: lint limpo, typecheck limpo,
+  npm test 43 passed / 9 skipped, build sucesso. Testes executados cobrem fluxo público,
+  caminho privado curto e bloqueio de transição inválida.
+
+  CodeRabbit não executado (auth do CLI falha, igual ao gate 1.3).
+  Status não alterado por @qa — regularização a cargo do @sm (C2).

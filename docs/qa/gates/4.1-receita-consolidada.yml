@@ -1,0 +1,53 @@
+schema: 1
+story: '4.1'
+story_title: 'Receita Consolidada'
+gate: CONCERNS
+status_reason: 'A receita consolidada por estágio/competência (view vw_receita_consolidada) e o recorte por período (mensal/trimestral/anual, via aggregateReceita no painel) estão implementados e derivam da fonte única de vendas/pagamentos. Porém nem a view nem a função pura aggregateReceita têm teste executado — só o shape do schema é validado.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-07-03T18:00:00Z'
+
+top_issues:
+  - id: 'TEST-411'
+    severity: medium
+    finding: 'O recorte temporal (AC3) é feito por aggregateReceita em painel/page.tsx e não possui teste unitário; a correção numérica de vw_receita_consolidada não é exercida por teste de integração executado.'
+    suggested_action: 'Adicionar teste unitário para aggregateReceita (agrupamento trimestral/anual) e teste de integração para vw_receita_consolidada com pagamentos conhecidos.'
+
+quality_score: 80
+expires: '2026-07-17T18:00:00Z'
+
+evidence:
+  tests_reviewed: 1
+  risks_identified: 1
+  coverage_gaps: 1
+  trace:
+    ac_covered: [1, 2, 3]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Painel exige requireAuth; leitura via view sob RLS do chamador; sem números manuais (NFR2).'
+  performance:
+    status: PASS
+    notes: 'Indicadores carregados em paralelo (Promise.all); agregação de período em memória sobre conjunto mensal reduzido.'
+  reliability:
+    status: CONCERNS
+    notes: 'AC1/AC2/AC3 implementados e rastreáveis à fonte única, mas a correção do cálculo (view + aggregateReceita) não é comprovada por teste executado.'
+  maintainability:
+    status: PASS
+    notes: 'View documentada; função de agregação pura e isolada, facilmente testável.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Cobrir aggregateReceita e a view de receita com testes; reavaliar sob fichas reais quando o débito NFR4 for resolvido (view sob freeze).'
+      refs:
+        - 'apps/web/src/app/(app)/painel/page.tsx'
+        - 'supabase/migrations/0005_finance_views_rpcs.sql'
+
+workflow_notes: |
+  Gate retroativo (Wave 2 / Closure C1). Status ainda em "Ready" — divergência a regularizar pelo @sm (C2).
+  Checks globais: lint limpo, typecheck limpo, npm test 43 passed / 9 skipped, build sucesso.
+  Nota NFR4: a view financeira (0005) está sob freeze e pede revalidação com fichas reais.
+  CodeRabbit não executado (auth do CLI falha, igual ao gate 1.3).
+  Status não alterado por @qa — regularização a cargo do @sm (C2).
