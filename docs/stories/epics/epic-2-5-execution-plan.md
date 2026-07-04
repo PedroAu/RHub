@@ -28,7 +28,7 @@
 |------|-----------|
 | NFR1, NFR2, NFR5, NFR6 | Absorvidos pela arquitetura/implementação; verificados nos gates |
 | NFR3 | Supabase Storage (Story 2.6) |
-| **NFR4** | ⚠️ **DÉBITO ABERTO** — fichas in-company/mentoria usadas na validação do modelo eram sintéticas. O gate final do PRD condiciona a evolução do schema à revalidação com fichas reais. **Pré-condição: nenhuma migration nova (Epic 5/Fase 2 ou refactor de schema) antes de revalidação @po/@data-engineer ou waiver documentado.** |
+| **NFR4** | ✅ **RESOLVIDO — WAIVED (condicional), 2026-07-03.** O fundador emitiu waiver condicional (`docs/qa/waivers/NFR4-waiver-condicional.md`). Núcleo turma-aberta/setor-público (ficha real) **LIBERADO** para produção e novas migrations. **Freeze cirúrgico** mantido só sobre elementos de schema de in company/mentoria/consultoria (respaldo sintético). Pré-condição de revalidação (@po/@data-engineer) agora incide **apenas** sobre a fatia congelada: nova migration que altere os enums `tipo_oferta`/`modelo_preco`/`tipo_pessoa`/`natureza_cliente`, `entrega.sessoes`, campos fiscais PF ou arestas `privado`; ou antes de venda real in company/mentoria em produção. |
 
 ## Subagent Map (Wave 1 — concluída)
 
@@ -36,7 +36,7 @@
 |---|-------|-------|-----------|---------------|
 | 1 | `@sm` | Story inventory and status hygiene | `docs/stories/*.story.md`, `docs/stories/epics/*/RUN-LOG.md` | All missing Epic 2-5 stories identified and documented; status/file lists aligned |
 | 2 | `@architect` | Service/contracts review | architecture docs, package boundaries | Remaining technical decisions for Epics 2-5 are explicit and minimal |
-| 3 | `@data-engineer` | Schema/RLS/migrations | `supabase/*`, DB-related tests | Sales, expenses, and dashboard data model is frozen for implementation **(pré-condição NFR4 para novas migrations)** |
+| 3 | `@data-engineer` | Schema/RLS/migrations | `supabase/*`, DB-related tests | Sales, expenses, and dashboard data model is frozen for implementation **(NFR4 WAIVED condicional 2026-07-03: pré-condição de revalidação só sobre a fatia congelada in company/mentoria — ver `docs/qa/waivers/NFR4-waiver-condicional.md`)** |
 | 4 | `@dev` | Epic 2 core sales flow | `packages/vendas/`, `apps/web/src/app/(app)/vendas/` | Stories 2.2-2.6 implemented and tests green |
 | 5 | `@dev` | Epic 3 finance/margins | finance package, expense pages, integration tests | Stories 3.1-3.4 implemented and tests green |
 | 6 | `@dev` | Epic 4 dashboard | dashboard routes/components/tests | Stories 4.1-4.4 implemented and tests green |
@@ -66,7 +66,7 @@ Fechamento de processo, sem código novo. 3 agentes, sequência obrigatória:
 ## Pendências de decisão (@po)
 
 1. ~~FR16 / Story 3.4 — registrar formalmente o deferral~~ **Resolvida (2026-07-03):** a story estava implementada (camada opt-in). Gate retroativo CONCERNS (80). Pendência residual do FR16: decidir quando/se **ativar** a camada por default — hoje é opt-in via flag, o que preserva a decisão.
-2. **NFR4** — revalidar modelo com fichas reais ou emitir waiver documentado antes de qualquer migration nova.
+2. ~~**NFR4** — revalidar modelo com fichas reais ou emitir waiver documentado antes de qualquer migration nova.~~ **Resolvida (2026-07-03):** waiver condicional emitido pelo fundador (`docs/qa/waivers/NFR4-waiver-condicional.md`). Núcleo turma-aberta LIBERADO; freeze agora é **cirúrgico** (só in company/mentoria/consultoria). Revalidação (@po/@data-engineer) permanece obrigatória apenas antes de migration que altere a fatia congelada ou antes de venda real desses tipos em produção. 3 pontos pendentes de confirmação do @architect no §4.6 do waiver.
 
 ## Story Matrix (estado real auditado)
 
@@ -92,7 +92,7 @@ Fechamento de processo, sem código novo. 3 agentes, sequência obrigatória:
 - `4.3` Lucro por canal — Ready → regularizar
 - `4.4` Previsão de faturamento — Ready → regularizar
 
-### Epic 5 — Fase 2 (bloqueada por NFR4 para mudanças de schema)
+### Epic 5 — Fase 2 (NFR4 WAIVED condicional: freeze cirúrgico só sobre schema de in company/mentoria)
 - `5.1` ROI por canal — Roadmap Fase 2
 - `5.2` Capacidade/Contratação — Roadmap Fase 2
 - `5.3` Geração automática de documentos — Roadmap Fase 2
@@ -114,7 +114,7 @@ Fechamento de processo, sem código novo. 3 agentes, sequência obrigatória:
 
 ## Immediate Next Step
 
-**Wave 2 status (2026-07-03):** C1 ✅ (14 gates retroativos: 9 PASS, 5 CONCERNS, 0 FAIL) · C2 ✅ (status sync 8 stories, 4 RUN-LOGs, 8 handoffs arquivados, Story 3.5 criada) · **C3 pendente** (@devops commit/push da closure). Decisão @po remanescente: **NFR4** (revalidação com fichas reais ou waiver antes de nova migration).
+**Wave 2 status (2026-07-03):** C1 ✅ (14 gates retroativos: 9 PASS, 5 CONCERNS, 0 FAIL) · C2 ✅ (status sync 8 stories, 4 RUN-LOGs, 8 handoffs arquivados, Story 3.5 criada) · **C3 pendente** (@devops commit/push da closure). Decisão @po **NFR4 resolvida (2026-07-03):** waiver condicional emitido (`docs/qa/waivers/NFR4-waiver-condicional.md`) — núcleo turma-aberta LIBERADO, freeze cirúrgico só sobre in company/mentoria/consultoria.
 
 ## Wave 1 Result
 

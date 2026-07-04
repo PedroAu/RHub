@@ -65,7 +65,7 @@
 ### Carry-forward
 
 1. **Débito de teste (medium, rastreado formalmente):** habilitar `RUN_SUPABASE_INTEGRATION` para provar numericamente `vw_receita_consolidada`, `vw_lucro_por_curso`, `vw_lucro_por_canal` e a RPC `previsao_faturamento` contra Postgres real, além de teste unitário para `aggregateReceita`. Rastreado em `docs/stories/3.5.testes-integracao-financeira.story.md` (Draft), fonte: gates CONCERNS de 4.1–4.4.
-2. **NFR4 (débito aberto, herdado do PRD):** a migration `0005_finance_views_rpcs.sql` — de onde todas as views/RPC deste epic derivam — foi validada com fichas in-company/mentoria **sintéticas**. Qualquer evolução de schema (Epic 5/Fase 2 ou refactor) está congelada até revalidação com fichas reais por @po/@data-engineer, ou waiver documentado.
+2. **NFR4 — WAIVED (condicional), 2026-07-03 (herdado do PRD):** o fundador emitiu waiver condicional (`docs/qa/waivers/NFR4-waiver-condicional.md`). A migration `0005_finance_views_rpcs.sql` — de onde todas as views/RPC deste epic derivam — permanece validada só por fichas in-company/mentoria **sintéticas**, mas o freeze agora é **cirúrgico**: o núcleo turma-aberta/setor-público (ficha real) está **LIBERADO** para produção e novas migrations. Congelados apenas os elementos específicos de in company/mentoria/consultoria. Revalidação (@po/@data-engineer) obrigatória só antes de migration que altere essa fatia congelada ou de venda real desses tipos em produção.
 3. CodeRabbit CLI segue falhando por autenticação neste ambiente em todos os 4 gates; pareceres concluídos por inspeção manual + checks locais.
 
 ### Original handoffs
