@@ -1,0 +1,80 @@
+# Backup diário do banco (Supabase Postgres) — architecture.md §16.1 / ADR-11.
+#
+# Contexto: Supabase free tier NÃO inclui backup automático/PITR (checklist
+# architect-checklist 2026-07-06, FAIL §3.4). Dados financeiros e histórico de
+# vendas são ativo comercial (NFR6) — perda seria irreversível.
+#
+# Estratégia: pg_dump lógico diário via Supabase CLI, criptografado com GPG
+# (simétrico — LGPD: o dump contém PII de participantes e CNPJ/CPF de clientes),
+# armazenado como artifact do GitHub Actions com retenção de 30 dias.
+# Custo: R$0 (dentro dos free tiers — NFR1).
+#
+# ⚠️ ATIVAÇÃO (@devops — Gage, autoridade exclusiva de CI/CD):
+#   1. Configurar secrets no repositório GitHub:
+#      - SUPABASE_DB_URL      → connection string do Postgres (Dashboard → Settings → Database)
+#      - BACKUP_PASSPHRASE    → passphrase forte para a criptografia GPG
+#        (guardar em local seguro FORA do GitHub — sem ela o backup é irrecuperável)
+#   2. Fazer push deste workflow (somente @devops faz push — Constituição Art. II).
+#   3. Disparar manualmente (workflow_dispatch) e validar o primeiro artifact.
+#
+# RESTORE (testar semestralmente — §16.1):
+#   gpg --decrypt --batch --passphrase "$BACKUP_PASSPHRASE" backup.sql.gz.gpg | gunzip \
+#     | psql "$SUPABASE_DB_URL_DESTINO"
+
+name: Database Backup
+
+on:
+  schedule:
+    # 06:00 UTC = 03:00 America/Sao_Paulo (horário de baixo uso — ferramenta interna)
+    - cron: '0 6 * * *'
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Dump database
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::Secret SUPABASE_DB_URL não configurado — ver instruções no header deste workflow (@devops)."
+            exit 1
+          fi
+          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup.sql
+          # Dados (INSERTs) em arquivo separado — o dump padrão é schema-only
+          supabase db dump --db-url "$SUPABASE_DB_URL" --data-only -f backup-data.sql
+
+      - name: Compress and encrypt (GPG symmetric — LGPD)
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "::error::Secret BACKUP_PASSPHRASE não configurado — ver instruções no header deste workflow (@devops)."
+            exit 1
+          fi
+          STAMP=$(date -u +%Y%m%d-%H%M%S)
+          tar czf "rhub-backup-${STAMP}.tar.gz" backup.sql backup-data.sql
+          gpg --symmetric --cipher-algo AES256 --batch \
+              --passphrase "$BACKUP_PASSPHRASE" \
+              --output "rhub-backup-${STAMP}.tar.gz.gpg" \
+              "rhub-backup-${STAMP}.tar.gz"
+          rm -f backup.sql backup-data.sql "rhub-backup-${STAMP}.tar.gz"
+          echo "BACKUP_FILE=rhub-backup-${STAMP}.tar.gz.gpg" >> "$GITHUB_ENV"
+
+      - name: Upload encrypted backup artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: db-backup-${{ github.run_id }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 30
+          if-no-files-found: error
