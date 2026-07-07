@@ -11,7 +11,13 @@
 #
 # ⚠️ ATIVAÇÃO (@devops — Gage, autoridade exclusiva de CI/CD):
 #   1. Configurar secrets no repositório GitHub:
-#      - SUPABASE_DB_URL      → connection string do Postgres (Dashboard → Settings → Database)
+#      - SUPABASE_DB_URL      → connection string do Postgres, modo SESSION POOLER
+#        (Dashboard → Connect → seletor "Session", porta 5432, host
+#        aws-X-region.pooler.supabase.com, usuário postgres.<project-ref>).
+#        NÃO use o Transaction Pooler (porta 6543) — não é compatível com
+#        pg_dump/supabase db dump (falha de auth/protocolo). Direct connection
+#        (db.<ref>.supabase.co) também não é recomendado aqui pois costuma ser
+#        IPv6-only e os runners do GitHub Actions são IPv4-only.
 #      - BACKUP_PASSPHRASE    → passphrase forte para a criptografia GPG
 #        (guardar em local seguro FORA do GitHub — sem ela o backup é irrecuperável)
 #   2. Fazer push deste workflow (somente @devops faz push — Constituição Art. II).
