@@ -1,0 +1,78 @@
+schema: 1
+story: '3.5'
+story_title: 'Testes de Integração das Views e RPC Financeiras'
+gate: PASS
+status_reason: 'Os 5 ACs estão cobertos por testes executados contra Postgres real: 5 specs de integração (financeiro-views.test.ts) + 5 unit tests de aggregateReceita. Traceabilidade AC↔SQL verificada linha a linha contra a migration 0005. Suíte completa 62/62 em duas execuções consecutivas após refactorings de estabilidade aplicados pelo QA.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-07-06T20:30:00Z'
+
+top_issues: []
+waiver: { active: false }
+
+quality_score: 100
+expires: '2026-07-20T20:30:00Z'
+
+evidence:
+  tests_reviewed: 10
+  risks_identified: 3
+  trace:
+    ac_covered: [1, 2, 3, 4, 5]
+    ac_gaps: []
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Teste novo exige SUPABASE_SERVICE_ROLE via env (falha explícita se ausente) — melhor prática que o fallback hardcoded do teste pré-existente. Service role usado apenas para fixtures em ambiente local.'
+  performance:
+    status: PASS
+    notes: 'Suíte nova executa em <1s; fixtures mínimas por cenário; sem impacto em runtime de produção (extração de aggregateReceita é neutra).'
+  reliability:
+    status: PASS
+    notes: 'Fixtures isoladas por teste com nomes/documentos únicos; flakiness latente do baseYear (ciclo de 700ms) corrigida pelo QA durante o review; 62/62 em duas execuções consecutivas.'
+  maintainability:
+    status: PASS
+    notes: 'aggregateReceita extraída como função pura exportada em packages/financeiro (mudança verbatim, verificada por diff); testes bem comentados incluindo o gotcha do trigger append-only.'
+
+recommendations:
+  immediate: []
+  future:
+    - action: 'Débito de schema (descoberto pela story): trg_transicao_status_no_update bloqueia DELETE incondicionalmente, inclusive via ON DELETE CASCADE de venda — nenhuma venda é deletável via API, e transitivamente cliente/oferta ficam presos. Avaliar na próxima revisão de schema se o trigger deve permitir DELETE em cascata (ex.: pg_trigger_depth() ou session_replication_role) ou se a imutabilidade é intencional; se intencional, documentar como constraint de produto.'
+      suggested_owner: 'data-engineer'
+      refs:
+        - 'supabase/migrations/0003_sales_core.sql'
+    - action: 'Reavaliar as views/RPC sob fichas reais quando o débito NFR4 for resolvido (migration 0005 sob freeze; waiver condicional formalizado).'
+      refs:
+        - 'supabase/migrations/0005_finance_views_rpcs.sql'
+        - 'docs/stories/epics/epic-2-5-execution-plan.md'
+
+workflow_notes: |
+  Review executado em 2026-07-06 (task qa-review-story, deep review auto-escalado: área financeira +
+  gates anteriores CONCERNS + diff >500 linhas).
+
+  Traceabilidade (Given-When-Then → teste executado):
+    AC1 → financeiro-views.test.ts "vw_margem_entrega" (margem = 5000−1500 = 3500; overhead 800 fora)
+    AC2a → receita-consolidada.util.test.ts (5 casos: mensal/trimestral/anual/vazio/4 campos)
+    AC2b → financeiro-views.test.ts "vw_receita_consolidada" (3 competências com valores exatos)
+    AC3 → financeiro-views.test.ts "vw_lucro_por_curso" (2 entregas: 6000/1500/4500)
+    AC4 → financeiro-views.test.ts "vw_lucro_por_canal" (3000−400=2600; custo direto 700 fora)
+    AC5 → financeiro-views.test.ts "previsao_faturamento" (valor_a_receber 6000; janela empenho+15/30d)
+
+  Active refactoring (QA, verificado com 62/62 em 2 execuções consecutivas):
+    1. tests/integration/cliente.test.ts — documento hardcoded 55.444.333/0001-22 substituído por
+       documento único por execução (o teste falhava em base não resetada; reproduzido antes do fix: 61/62).
+    2. tests/integration/financeiro-views.test.ts — baseYear via Date.now() % 700 (ciclo de 700ms,
+       colisão ~1/700 entre execuções acumuladas) trocado por faixa aleatória de 100.000 anos.
+
+  Task 7 da story executada pelo @qa neste review: gates 3.3, 4.1, 4.2, 4.3 e 4.4 atualizados
+  CONCERNS → PASS (TEST-331/411/421/431/441 resolvidos, com histórico preservado em workflow_notes).
+
+  CodeRabbit: @dev rodou 2 iterações + passada de confirmação (0 findings) sobre o arquivo principal.
+  A passada do @qa completou na 3ª tentativa (rate limit do plano Free nas 2 primeiras): 6 findings,
+  nenhum CRITICAL/HIGH no escopo da story —
+    - major cliente.test.ts (cleanup órfão): duplicata do débito de schema já rastreado acima
+      (fix exigiria alterar trigger/migration, explicitamente fora do escopo da story);
+    - 3x major .github/workflows/db-backup.yml (passphrase em args do gpg, dumps em snapshots
+      separados, runbook de restore defasado): arquivo fora do File List — débito roteado a @devops;
+    - 2x minor (metadata de handoff Epic 5; versionamento architecture.md): outras frentes.
+  Checks: lint limpo (warnings a11y pré-existentes fora do escopo), typecheck limpo.
+  Gate aplicado em 2026-07-06: Status da story InReview → Done (PASS).

@@ -1,24 +1,20 @@
 schema: 1
 story: '4.4'
 story_title: 'Previsão de Faturamento'
-gate: CONCERNS
-status_reason: 'A previsão (RPC previsao_faturamento) projeta vendas Empenhadas/Liquidadas na janela empenho→pagamento de 15–30 dias, derivada da máquina de status e dos pagamentos, exibida no painel. A lógica reside na RPC SQL com apenas teste de shape executado — a correção da projeção não é exercida por teste de integração.'
+gate: PASS
+status_reason: 'A previsão (RPC previsao_faturamento) projeta vendas Empenhadas/Liquidadas na janela empenho→pagamento de 15–30 dias e, desde a Story 3.5, é provada numericamente por teste de integração contra Postgres real (janela de datas a partir do histórico de transição e valor_a_receber). TEST-441 resolvido.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2026-07-03T18:00:00Z'
+updated: '2026-07-06T20:15:00Z'
 
-top_issues:
-  - id: 'TEST-441'
-    severity: medium
-    finding: 'A correção da RPC previsao_faturamento (janela de datas e valor_a_receber) não é validada por teste de integração executado; apenas PrevisaoFaturamentoSchema (shape) roda na suíte.'
-    suggested_action: 'Adicionar teste de integração com vendas em Empenhado/Liquidado e histórico de transição conhecidos, verificando data_prevista_min/max e valor_a_receber.'
+top_issues: [] # TEST-441 resolvido pela Story 3.5 (integração RPC previsao_faturamento, AC5)
 
-quality_score: 80
-expires: '2026-07-17T18:00:00Z'
+quality_score: 100
+expires: '2026-07-20T20:15:00Z'
 
 evidence:
-  tests_reviewed: 1
+  tests_reviewed: 2
   risks_identified: 1
-  coverage_gaps: 1
+  coverage_gaps: 0
   trace:
     ac_covered: [1, 2, 3]
     ac_gaps: []
@@ -31,8 +27,8 @@ nfr_validation:
     status: PASS
     notes: 'RPC STABLE agregando transição de status e pagamentos; parâmetros de janela default 15/30.'
   reliability:
-    status: CONCERNS
-    notes: 'AC1-AC3 implementados e rastreáveis à máquina de status/pagamentos. A correção da projeção (datas/valores) não tem teste executado.'
+    status: PASS
+    notes: 'Correção da projeção comprovada por integração (Story 3.5): venda Empenhada com pagamentos liquidado+pendente retorna valor_a_receber correto e data_prevista_min/max = empenhado_em::date + 15/30 dias.'
   maintainability:
     status: PASS
     notes: 'RPC documentada e parametrizável (dias_min/dias_max); filtro por status Empenhado/Liquidado explícito.'
@@ -40,12 +36,15 @@ nfr_validation:
 recommendations:
   immediate: []
   future:
-    - action: 'Cobrir previsao_faturamento com teste de integração; reavaliar sob fichas reais (freeze NFR4).'
+    - action: 'Reavaliar sob fichas reais quando o débito NFR4 for resolvido (objetos sob freeze).'
       refs:
         - 'supabase/migrations/0005_finance_views_rpcs.sql'
 
 workflow_notes: |
-  Gate retroativo (Wave 2 / Closure C1). Status ainda em "Ready" — divergência a regularizar pelo @sm (C2).
-  Checks globais: lint limpo, typecheck limpo, npm test 43 passed / 9 skipped, build sucesso.
-  Nota NFR4: objetos financeiros (0005) sob freeze. CodeRabbit não executado (auth do CLI falha, igual ao gate 1.3).
-  Status não alterado por @qa — regularização a cargo do @sm (C2).
+  Gate retroativo (Wave 2 / Closure C1), atualizado em 2026-07-06 pelo fechamento da Story 3.5.
+  Histórico: verdict original CONCERNS (2026-07-03) por lacuna de teste de integração (TEST-441).
+  Resolução (Story 3.5): tests/integration/financeiro-views.test.ts (AC5) prova a janela empenho→pagamento
+  e valor_a_receber contra Postgres real, com transição de status real gerada pela máquina de status.
+  Evidência: suíte completa 62/62 em duas execuções consecutivas (2026-07-06), lint/typecheck limpos.
+
+  Nota NFR4: objetos financeiros (0005) sob freeze — revalidação com fichas reais segue rastreada fora deste gate.

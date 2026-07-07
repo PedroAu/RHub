@@ -118,7 +118,10 @@ describeIf('cliente integration', () => {
     const created = await criarCliente(
       {
         tipo_pessoa: 'PJ',
-        documento: '55.444.333/0001-22',
+        // Documento único por execução: a venda criada abaixo nunca pode ser deletada
+        // (trigger append-only de transicao_status bloqueia o cascade — ver Story 3.5),
+        // então o cleanup deste cliente falha e um documento fixo colide na execução seguinte.
+        documento: String(Date.now() * 1000 + Math.floor(Math.random() * 1000)).slice(-14).padStart(14, '0'),
         razao_social_ou_nome: 'Cliente com Venda',
         natureza: 'publico',
         endereco: {

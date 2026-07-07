@@ -1,24 +1,20 @@
 schema: 1
 story: '4.1'
 story_title: 'Receita Consolidada'
-gate: CONCERNS
-status_reason: 'A receita consolidada por estágio/competência (view vw_receita_consolidada) e o recorte por período (mensal/trimestral/anual, via aggregateReceita no painel) estão implementados e derivam da fonte única de vendas/pagamentos. Porém nem a view nem a função pura aggregateReceita têm teste executado — só o shape do schema é validado.'
+gate: PASS
+status_reason: 'A receita consolidada por estágio/competência (view vw_receita_consolidada) e o recorte por período (aggregateReceita) estão implementados e, desde a Story 3.5, cobertos por teste executado: unit test da função pura (extraída para packages/financeiro) e teste de integração da view contra Postgres real. TEST-411 resolvido.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2026-07-03T18:00:00Z'
+updated: '2026-07-06T20:15:00Z'
 
-top_issues:
-  - id: 'TEST-411'
-    severity: medium
-    finding: 'O recorte temporal (AC3) é feito por aggregateReceita em painel/page.tsx e não possui teste unitário; a correção numérica de vw_receita_consolidada não é exercida por teste de integração executado.'
-    suggested_action: 'Adicionar teste unitário para aggregateReceita (agrupamento trimestral/anual) e teste de integração para vw_receita_consolidada com pagamentos conhecidos.'
+top_issues: [] # TEST-411 resolvido pela Story 3.5 (unit test aggregateReceita + integração vw_receita_consolidada)
 
-quality_score: 80
-expires: '2026-07-17T18:00:00Z'
+quality_score: 100
+expires: '2026-07-20T20:15:00Z'
 
 evidence:
-  tests_reviewed: 1
+  tests_reviewed: 3
   risks_identified: 1
-  coverage_gaps: 1
+  coverage_gaps: 0
   trace:
     ac_covered: [1, 2, 3]
     ac_gaps: []
@@ -31,23 +27,26 @@ nfr_validation:
     status: PASS
     notes: 'Indicadores carregados em paralelo (Promise.all); agregação de período em memória sobre conjunto mensal reduzido.'
   reliability:
-    status: CONCERNS
-    notes: 'AC1/AC2/AC3 implementados e rastreáveis à fonte única, mas a correção do cálculo (view + aggregateReceita) não é comprovada por teste executado.'
+    status: PASS
+    notes: 'Correção do cálculo comprovada por teste executado (Story 3.5): aggregateReceita coberta por unit test (mensal/trimestral/anual) e vw_receita_consolidada por integração com pagamentos conhecidos.'
   maintainability:
     status: PASS
-    notes: 'View documentada; função de agregação pura e isolada, facilmente testável.'
+    notes: 'View documentada; aggregateReceita extraída para packages/financeiro/src/receita-consolidada.util.ts como função pura exportada (Story 3.5), melhorando a testabilidade.'
 
 recommendations:
   immediate: []
   future:
-    - action: 'Cobrir aggregateReceita e a view de receita com testes; reavaliar sob fichas reais quando o débito NFR4 for resolvido (view sob freeze).'
+    - action: 'Reavaliar sob fichas reais quando o débito NFR4 for resolvido (view sob freeze).'
       refs:
-        - 'apps/web/src/app/(app)/painel/page.tsx'
         - 'supabase/migrations/0005_finance_views_rpcs.sql'
 
 workflow_notes: |
-  Gate retroativo (Wave 2 / Closure C1). Status ainda em "Ready" — divergência a regularizar pelo @sm (C2).
-  Checks globais: lint limpo, typecheck limpo, npm test 43 passed / 9 skipped, build sucesso.
-  Nota NFR4: a view financeira (0005) está sob freeze e pede revalidação com fichas reais.
-  CodeRabbit não executado (auth do CLI falha, igual ao gate 1.3).
-  Status não alterado por @qa — regularização a cargo do @sm (C2).
+  Gate retroativo (Wave 2 / Closure C1), atualizado em 2026-07-06 pelo fechamento da Story 3.5.
+  Histórico: verdict original CONCERNS (2026-07-03) por lacuna de teste (TEST-411) — aggregateReceita
+  vivia como função privada em painel/page.tsx sem unit test e a view só tinha validação de shape.
+  Resolução (Story 3.5): packages/financeiro/tests/receita-consolidada.util.test.ts (AC2a, 5 casos) +
+  tests/integration/financeiro-views.test.ts (AC2b, integração com pagamentos conhecidos por competência).
+  Evidência: suíte completa 62/62 em duas execuções consecutivas (2026-07-06), lint/typecheck limpos.
+
+  Nota NFR4: a view financeira (0005) está sob freeze e pede revalidação com fichas reais (waiver
+  condicional formalizado — segue rastreado, fora deste gate).

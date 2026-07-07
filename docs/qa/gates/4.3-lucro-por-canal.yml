@@ -1,24 +1,20 @@
 schema: 1
 story: '4.3'
 story_title: 'Lucro por Canal'
-gate: CONCERNS
-status_reason: 'O lucro por canal (view vw_lucro_por_canal = receita paga do canal − custos proporcionais) usa o canal explícito da venda e dados rastreáveis do PRD, exibido no painel. A lógica reside em SQL com apenas teste de shape executado — a correção da agregação não é exercida por teste de integração.'
+gate: PASS
+status_reason: 'O lucro por canal (view vw_lucro_por_canal = receita paga do canal − custos proporcionais) usa o canal explícito da venda e, desde a Story 3.5, é provado numericamente por teste de integração contra Postgres real, confirmando também que custos diretos ficam fora do cálculo por canal. TEST-431 resolvido.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2026-07-03T18:00:00Z'
+updated: '2026-07-06T20:15:00Z'
 
-top_issues:
-  - id: 'TEST-431'
-    severity: medium
-    finding: 'A correção numérica de vw_lucro_por_canal não é validada por teste de integração executado; apenas LucroPorCanalSchema (shape) roda na suíte.'
-    suggested_action: 'Adicionar teste de integração com vendas por canal e custos proporcionais conhecidos verificando lucro_canal = receita_paga − custos_proporcionais.'
+top_issues: [] # TEST-431 resolvido pela Story 3.5 (integração vw_lucro_por_canal, AC4)
 
-quality_score: 82
-expires: '2026-07-17T18:00:00Z'
+quality_score: 100
+expires: '2026-07-20T20:15:00Z'
 
 evidence:
-  tests_reviewed: 1
+  tests_reviewed: 2
   risks_identified: 1
-  coverage_gaps: 1
+  coverage_gaps: 0
   trace:
     ac_covered: [1, 2, 3]
     ac_gaps: []
@@ -31,8 +27,8 @@ nfr_validation:
     status: PASS
     notes: 'Agregação por view com CTEs de receita/custo por canal; carregamento paralelo.'
   reliability:
-    status: CONCERNS
-    notes: 'AC1-AC3 implementados e a atribuição respeita o canal da venda. A correção da agregação SQL não tem teste executado.'
+    status: PASS
+    notes: 'Correção da agregação SQL comprovada por integração (Story 3.5): lucro_canal = receita_paga − custos_proporcionais com custo direto da entrega comprovadamente fora do cálculo.'
   maintainability:
     status: PASS
     notes: 'View documentada; custos diretos corretamente fora do cálculo por canal (só proporcionais com canal_id).'
@@ -40,12 +36,15 @@ nfr_validation:
 recommendations:
   immediate: []
   future:
-    - action: 'Cobrir vw_lucro_por_canal com teste de integração; reavaliar sob fichas reais (freeze NFR4).'
+    - action: 'Reavaliar sob fichas reais quando o débito NFR4 for resolvido (view sob freeze).'
       refs:
         - 'supabase/migrations/0005_finance_views_rpcs.sql'
 
 workflow_notes: |
-  Gate retroativo (Wave 2 / Closure C1). Status ainda em "Ready" — divergência a regularizar pelo @sm (C2).
-  Checks globais: lint limpo, typecheck limpo, npm test 43 passed / 9 skipped, build sucesso.
-  Nota NFR4: view financeira (0005) sob freeze. CodeRabbit não executado (auth do CLI falha, igual ao gate 1.3).
-  Status não alterado por @qa — regularização a cargo do @sm (C2).
+  Gate retroativo (Wave 2 / Closure C1), atualizado em 2026-07-06 pelo fechamento da Story 3.5.
+  Histórico: verdict original CONCERNS (2026-07-03) por lacuna de teste de integração (TEST-431).
+  Resolução (Story 3.5): tests/integration/financeiro-views.test.ts (AC4) prova lucro_canal =
+  receita_paga − custos_proporcionais contra Postgres real, com custo direto excluído.
+  Evidência: suíte completa 62/62 em duas execuções consecutivas (2026-07-06), lint/typecheck limpos.
+
+  Nota NFR4: view financeira (0005) sob freeze — revalidação com fichas reais segue rastreada fora deste gate.
