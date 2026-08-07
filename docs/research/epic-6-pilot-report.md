@@ -6,6 +6,21 @@ O dry-run real das duas raízes foi concluído e está registrado em [`epic-6-dr
 
 O relatório sanitizado do piloto controlado está em [`epic-6-pilot-report-local-2026-08-07.json`](epic-6-pilot-report-local-2026-08-07.json): 14 arquivos elegíveis, 7 extrações bem-sucedidas, 7 falhas explícitas, 8 fatos e 20 chunks. O estado `completed_with_errors` impede que falhas de extração sejam confundidas com sucesso operacional; embeddings permanecem zerados até o provisionamento local do modelo E5.
 
+Antes de uma publicação, a CLI agora executa uma pré-validação sem escrever no banco: as duas raízes precisam estar montadas, as cinco medições de quota precisam ser finitas e a URL do Supabase precisa responder. Em caso de falha, nenhum arquivo é processado e a mensagem contém apenas o código e o host, nunca a chave ou o conteúdo documental.
+
+```bash
+EPIC6_DB_BYTES_USED=<medido> \
+EPIC6_STORAGE_BYTES_USED=<medido> \
+EPIC6_DB_LIMIT_BYTES=<limite> \
+EPIC6_STORAGE_LIMIT_BYTES=<limite> \
+EPIC6_GUARD_RATIO=0.8 \
+SUPABASE_URL=<url-local-ou-supabase> \
+SUPABASE_SERVICE_ROLE_KEY=<secret> \
+npm run epic6:ingest -- --publish
+```
+
+Se a URL remota não resolver DNS, corrija a conectividade do ambiente ou use o Supabase local (`http://127.0.0.1:55321`) antes de repetir; não há fallback para API externa nem publicação parcial.
+
 ```bash
 EPIC6_RUN_ID=<uuid> \
 SUPABASE_URL=http://127.0.0.1:55321 \
