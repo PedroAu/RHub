@@ -6,6 +6,12 @@ O dry-run real das duas raízes foi concluído e está registrado em [`epic-6-dr
 
 O relatório sanitizado do piloto controlado está em [`epic-6-pilot-report-local-2026-08-07.json`](epic-6-pilot-report-local-2026-08-07.json): 14 arquivos elegíveis, 7 extrações bem-sucedidas, 7 falhas explícitas, 8 fatos e 20 chunks. O estado `completed_with_errors` impede que falhas de extração sejam confundidas com sucesso operacional; embeddings permanecem zerados até o provisionamento local do modelo E5.
 
+O piloto E5 local, após provisionar o artefato quantizado, está em [`epic-6-pilot-report-e5-2026-08-07.json`](epic-6-pilot-report-e5-2026-08-07.json): 15 arquivos elegíveis, 8 extrações, 1 necessidade de OCR, 14 fatos, 8 chunks e 8 embeddings 384d. O manifesto e os checksums do modelo estão em [`epic-6-e5-model-manifest-2026-08-07.json`](epic-6-e5-model-manifest-2026-08-07.json). Os 6 PDFs restantes foram mantidos como falha explícita por serem inválidos ou dependerem de OCR; nenhum texto foi enviado a serviço externo.
+
+O smoke test autenticado de busca está em [`epic-6-search-smoke-e5-2026-08-07.json`](epic-6-search-smoke-e5-2026-08-07.json): busca semântica e híbrida retornaram 5 resultados cada, com `nfe_xml` no topo, sem persistir texto da consulta ou dos documentos.
+
+O extrator PDF local exige `pdftotext` (Poppler); no macOS, instalar com `brew install poppler`. O pipeline continua falhando fechado quando a ferramenta não existe e não transforma PDF escaneado em texto sem uma decisão explícita de OCR.
+
 Antes de uma publicação, a CLI agora executa uma pré-validação sem escrever no banco: as duas raízes precisam estar montadas, as cinco medições de quota precisam ser finitas e a URL do Supabase precisa responder. Em caso de falha, nenhum arquivo é processado e a mensagem contém apenas o código e o host, nunca a chave ou o conteúdo documental.
 
 ```bash

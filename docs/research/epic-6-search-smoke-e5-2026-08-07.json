@@ -1,0 +1,20 @@
+{
+  "reportVersion": "1.0.0",
+  "generatedAt": "2026-08-07T19:14:00Z",
+  "runId": "02f6619d-0058-4fe3-8322-8cd8b739ad94",
+  "executionLocation": "supabase_local",
+  "embeddingModel": "intfloat/multilingual-e5-small",
+  "embeddingDimension": 384,
+  "authenticatedSession": true,
+  "semantic": {
+    "queryLabel": "nota fiscal e valor total",
+    "results": 5,
+    "topCategory": "nfe_xml"
+  },
+  "hybrid": {
+    "queryLabel": "nota fiscal",
+    "results": 5,
+    "topCategory": "nfe_xml"
+  },
+  "contentPersistedInReport": false
+}

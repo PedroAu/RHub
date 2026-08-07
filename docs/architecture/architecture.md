@@ -7,7 +7,7 @@
 > **Substitui:** `docs/architecture/architecture-v1-obsoleto.md` (arquitetura v1.0, baseada no PRD v1.0 B2C/EdTech descartado)
 > **Preset técnico ativo:** `nextjs-react` (`.aiox-core/data/technical-preferences.md`)
 > **Estado do MVP:** Épicos 1–4 **Done com QA gates** (Wave 2 closure, 2026-07-03). 19/20 stories Done; débito aberto: Story 3.5 (testes de integração financeira, status Ready). Schema implementado em `supabase/migrations/0000`–`0006`.
-> **Próximo passo:** executar o piloto do Epic 6 com as raízes autorizadas, quota medida e modelo local provisionado; ver §2.6 e migrations `0008`–`0012`.
+> **Estado do piloto:** o piloto local com as raízes autorizadas, quota medida e E5 q8 provisionado foi executado; evidências sanitizadas estão em `docs/research/epic-6-pilot-report-e5-2026-08-07.json` e `docs/research/epic-6-search-smoke-e5-2026-08-07.json`. A expansão do corpus e publicação remota continuam condicionadas à revisão PO/Architect e à conectividade do Supabase.
 
 ---
 

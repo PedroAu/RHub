@@ -432,7 +432,7 @@ A seleção “mais recente” usa `modified_at`, depois a precedência da raiz 
 
 ## 10. Migrations aplicadas e rollback
 
-As migrations `0008_epic6_ingestion_knowledge_warehouse.sql` até `0012_epic6_hardening.sql` implementam o contrato no Supabase local, incluindo schemas, catálogo, RPCs, RLS, dedupe/replay, quota, pgvector e endurecimento de Storage/validação. Embeddings semânticos usam E5 local de 384 dimensões quando o modelo está provisionado; o provider determinístico permanece somente como fallback de testes.
+As migrations `0008_epic6_ingestion_knowledge_warehouse.sql` até `0012_epic6_hardening.sql` implementam o contrato no Supabase local, incluindo schemas, catálogo, RPCs, RLS, dedupe/replay, quota, pgvector e endurecimento de Storage/validação. Embeddings semânticos usam E5 local de 384 dimensões; o piloto validado usa o artefato ONNX quantizado q8 registrado em `docs/research/epic-6-e5-model-manifest-2026-08-07.json`. O provider determinístico permanece somente como fallback de testes.
 
 Operação do piloto:
 

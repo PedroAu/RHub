@@ -31,7 +31,11 @@ export class LocalE5EmbeddingProvider implements EmbeddingProvider {
       const transformers = await import('@huggingface/transformers');
       transformers.env.allowRemoteModels = false;
       transformers.env.allowLocalModels = true;
-      return transformers.pipeline('feature-extraction', this.modelPath, { local_files_only: true, revision: this.modelRevision });
+      // The pilot provisions the quantized ONNX artifact (`model_quantized.onnx`)
+      // to keep local memory and disk usage compatible with the Free-tier guard.
+      // Explicit dtype selection also prevents Transformers.js from looking for
+      // the much larger fp32 `model.onnx` when the provider is offline.
+      return transformers.pipeline('feature-extraction', this.modelPath, { dtype: 'q8', local_files_only: true, revision: this.modelRevision });
     })();
     return this.extractorPromise;
   }
