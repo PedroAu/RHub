@@ -1,0 +1,195 @@
+{
+  "reportVersion": "1.0.0",
+  "generatedAt": "2026-08-07T16:47:51.312Z",
+  "runId": "d36cc64b-742b-48c7-a78c-a40f3a3f121c",
+  "run": {
+    "id": "d36cc64b-742b-48c7-a78c-a40f3a3f121c",
+    "status": "completed_with_errors",
+    "mode": "publish",
+    "source_roots": [
+      "01_RH-CURSOS_ATUAL",
+      "02_RH-CURSOS_HISTORICO"
+    ],
+    "counters": {
+      "facts": 8,
+      "chunks": 20,
+      "failed": 7,
+      "replayed": 0,
+      "ambiguous": 0,
+      "extracted": 7,
+      "needs_ocr": 0,
+      "unsupported": 0,
+      "eligible:cursos": 1,
+      "eligible:boletos": 1,
+      "eligible:nfe_xml": 1,
+      "eligible:contratos": 1,
+      "eligible:avaliacoes": 1,
+      "eligible:documentos": 1,
+      "eligible:inscricoes": 1,
+      "eligible:documentacao": 1,
+      "eligible:nota_empenho": 1,
+      "eligible:propostas_pdf": 1,
+      "eligible:administrativo": 1,
+      "eligible:lista_presenca": 1,
+      "eligible:ficha_inscricoes": 1,
+      "eligible:relatorios_financeiros": 1
+    },
+    "bytes_scanned": 3720732,
+    "bytes_published": 80708,
+    "error_summary": {
+      "codes": [
+        "extractor_error",
+        "extractor_error",
+        "extractor_error",
+        "extractor_error",
+        "extractor_error",
+        "extractor_error",
+        "extractor_error"
+      ]
+    },
+    "parent_run_id": null
+  },
+  "coverage": {
+    "administrativo": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "boletos": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "contratos": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "cursos": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "declaracoes_optante_simples": {
+      "eligible": 0,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "documentacao": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "documentos": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "ficha_inscricoes": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "inscricoes": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "avaliacoes": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "lista_presenca": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "nfe_xml": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "nota_empenho": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "propostas_pdf": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "relatorios_financeiros": {
+      "eligible": 1,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "planilhas": {
+      "eligible": 0,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "recibos": {
+      "eligible": 0,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "agenda_cursos": {
+      "eligible": 0,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "cadastro": {
+      "eligible": 0,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "justificativa_preco": {
+      "eligible": 0,
+      "quarantined": 0,
+      "excluded": 0
+    },
+    "professores": {
+      "eligible": 0,
+      "quarantined": 0,
+      "excluded": 0
+    }
+  },
+  "extraction": {
+    "succeeded": 7,
+    "needs_ocr": 0,
+    "unsupported": 0,
+    "failed": 7,
+    "quarantined": 0
+  },
+  "facts": {
+    "pending": 8,
+    "validated": 0,
+    "rejected": 0
+  },
+  "artifacts": {
+    "documents": 7,
+    "chunks": 20,
+    "embeddings": 0,
+    "activeModels": 1
+  },
+  "quota": [
+    {
+      "measured_at": "2026-08-07T16:47:26.988514+00:00",
+      "db_bytes_used": 0,
+      "storage_bytes_used": 0,
+      "estimated_db_delta": 3720732,
+      "estimated_storage_delta": 0,
+      "guard_ratio": 0.8,
+      "decision": "allow"
+    }
+  ],
+  "verificationQuestions": [
+    "valor total por boleto",
+    "empenhos por período",
+    "contratos vigentes",
+    "fatos de NFe"
+  ],
+  "decision": "pending_po_review"
+}

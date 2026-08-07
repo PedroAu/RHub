@@ -1,0 +1,18 @@
+{
+  "reportVersion": "1.0.0",
+  "executedAt": "2026-08-07",
+  "mode": "dry_run",
+  "roots": ["01_RH-CURSOS_ATUAL", "02_RH-CURSOS_HISTORICO"],
+  "filesScanned": 14194,
+  "eligible": 6963,
+  "quarantined": 116,
+  "excluded": 7115,
+  "bytesScanned": 34951675089,
+  "status": "dry_run",
+  "published": false,
+  "notes": [
+    "A varredura foi somente leitura e não publicou binários nem texto.",
+    "O acervo integral (~34,95 GB nesta medição) não deve ser enviado ao plano Free sem quota medida e lote aprovado.",
+    "O volume externo foi desmontado após a varredura; o próximo passo é provisionar/conectar o Supabase e executar uma amostra controlada."
+  ]
+}

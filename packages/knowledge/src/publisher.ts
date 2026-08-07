@@ -55,7 +55,7 @@ function assertDb(error: unknown): void {
   if (error) throw error;
 }
 
-type PublishResult = { facts: number; chunks: number; bytes: number; extractionStatus: string | null };
+type PublishResult = { facts: number; chunks: number; bytes: number; extractionStatus: string | null; errorCode?: string | null };
 
 async function ensureEmbeddingModel(client: Epic6Client, provider: EmbeddingProvider) {
   const active = provider.modelName === 'intfloat/multilingual-e5-small';
@@ -186,7 +186,7 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
     text_bytes: extraction.textBytes, table_bytes: extraction.tableBytes, output_digest: extraction.outputDigest,
     error_code: extraction.errorCode, error_detail: extraction.errorDetail,
   }, 'run_id,source_version_id,extractor_name,extractor_version');
-  if (extraction.status !== 'succeeded' || !extraction.text) return { facts: 0, chunks: 0, bytes: extraction.textBytes, extractionStatus: extraction.status };
+  if (extraction.status !== 'succeeded' || !extraction.text) return { facts: 0, chunks: 0, bytes: extraction.textBytes, extractionStatus: extraction.status, errorCode: extraction.errorCode };
 
   const document = await insertOrGet(client, 'knowledge', 'knowledge_document', {
     source_file_id: sourceFile.id, title: file.relativePath.split('/').pop() ?? file.relativePath,
@@ -269,6 +269,8 @@ export async function runIngestion(client: Epic6Client, options: IngestionOption
       if (result.extractionStatus === 'unsupported') report.unsupported += 1;
       if (result.extractionStatus === 'ambiguous') report.ambiguous += 1;
       if (result.extractionStatus === 'replayed') report.replayed += 1;
+      if (result.extractionStatus === 'failed') report.failed += 1;
+      if (result.errorCode) report.errors.push(result.errorCode);
     } catch (error) {
       report.failed += 1;
       report.errors.push(errorCode(error));

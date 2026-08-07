@@ -2,6 +2,10 @@
 
 Este arquivo é o runbook/evidência do piloto; o relatório sanitizado é gerado sem texto documental por:
 
+O dry-run real das duas raízes foi concluído e está registrado em [`epic-6-dry-run-2026-08-07.json`](epic-6-dry-run-2026-08-07.json). Ele confirmou 14.194 arquivos e 34,95 GB; isso é inventário, não autorização para carga integral.
+
+O relatório sanitizado do piloto controlado está em [`epic-6-pilot-report-local-2026-08-07.json`](epic-6-pilot-report-local-2026-08-07.json): 14 arquivos elegíveis, 7 extrações bem-sucedidas, 7 falhas explícitas, 8 fatos e 20 chunks. O estado `completed_with_errors` impede que falhas de extração sejam confundidas com sucesso operacional; embeddings permanecem zerados até o provisionamento local do modelo E5.
+
 ```bash
 EPIC6_RUN_ID=<uuid> \
 SUPABASE_URL=http://127.0.0.1:55321 \

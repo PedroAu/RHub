@@ -21,6 +21,8 @@ describe('Epic 6 classifier', () => {
     expect(categoryFromPath('Relatório Financeiros/relatorio.pdf')).toBe('relatorios_financeiros');
     expect(categoryFromPath('Listas de Presença/lista.pdf')).toBe('lista_presenca');
     expect(categoryFromPath('Notas de Empenho/nota.pdf')).toBe('nota_empenho');
+    expect(categoryFromPath('nfe_xml/nota.xml')).toBe('nfe_xml');
+    expect(categoryFromPath('relatorios_financeiros/relatorio.pdf')).toBe('relatorios_financeiros');
     expect(classifyFile(file('Contratos/contrato-1.pdf')).classificationStatus).toBe('eligible');
     expect(classifyFile(file('Professores/prof-1.pdf')).classificationStatus).toBe('excluded');
   });
