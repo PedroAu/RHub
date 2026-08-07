@@ -57,6 +57,37 @@ function assertDb(error: unknown): void {
 
 type PublishResult = { facts: number; chunks: number; bytes: number; extractionStatus: string | null };
 
+async function ensureEmbeddingModel(client: Epic6Client, provider: EmbeddingProvider) {
+  const active = provider.modelName === 'intfloat/multilingual-e5-small';
+  if (active) {
+    const deactivate = await client.schema('knowledge').from('embedding_model').update({ active: false })
+      .eq('model_name', provider.modelName).eq('dimension', 384).neq('model_revision', provider.modelRevision).eq('active', true);
+    assertDb(deactivate.error);
+  }
+  return insertOrGet(client, 'knowledge', 'embedding_model', {
+    model_name: provider.modelName, model_revision: provider.modelRevision,
+    execution_location: 'local', dimension: 384, distance_metric: 'cosine', normalized: true, active,
+  }, 'model_name,model_revision,dimension');
+}
+
+async function persistEmbedding(client: Epic6Client, chunkId: string, provider: EmbeddingProvider, model: Record<string, any>, text: string): Promise<void> {
+  const [embedding] = await provider.embed([text]);
+  if (embedding.length !== provider.dimension || embedding.length !== 384 || embedding.some((value) => !Number.isFinite(value))) throw new Error('embedding_dimension_must_be_384');
+  const vectorDigest = Buffer.from(new Float32Array(embedding).buffer).toString('hex').slice(0, 64).padEnd(64, '0');
+  await insertOrGet(client, 'knowledge', 'chunk_embedding', { chunk_id: chunkId, model_id: model.id, embedding: `[${embedding.join(',')}]`, vector_digest: vectorDigest }, 'chunk_id,model_id');
+}
+
+async function backfillEmbeddings(client: Epic6Client, documentVersionId: string, provider: EmbeddingProvider): Promise<void> {
+  const model = await ensureEmbeddingModel(client, provider);
+  const chunksResponse = await client.schema('knowledge').from('knowledge_chunk').select('id,text').eq('document_version_id', documentVersionId).eq('status', 'ready').order('ordinal', { ascending: true });
+  assertDb(chunksResponse.error);
+  for (const chunk of chunksResponse.data ?? []) {
+    const existing = await client.schema('knowledge').from('chunk_embedding').select('id').eq('chunk_id', chunk.id).eq('model_id', model.id).maybeSingle();
+    assertDb(existing.error);
+    if (!existing.data) await persistEmbedding(client, chunk.id, provider, model, chunk.text);
+  }
+}
+
 async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFile, options: IngestionOptions): Promise<PublishResult> {
   const sourceFile = await insertOrGet(client, 'private_ingestion', 'source_file', {
     root_key: file.rootKey, relative_path: file.relativePath, path_display: file.pathDisplay,
@@ -135,7 +166,10 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
 
   const existingPublishedVersion = await client.schema('knowledge').from('knowledge_document_version').select('id,publication_status').eq('source_version_id', sourceVersion.id).eq('publication_status', 'published').maybeSingle();
   assertDb(existingPublishedVersion.error);
-  if (existingPublishedVersion.data) return { facts: 0, chunks: 0, bytes: 0, extractionStatus: 'replayed' };
+  if (existingPublishedVersion.data) {
+    if (options.embeddingProvider) await backfillEmbeddings(client, existingPublishedVersion.data.id, options.embeddingProvider);
+    return { facts: 0, chunks: 0, bytes: 0, extractionStatus: 'replayed' };
+  }
 
   let extraction = await extractFile(file);
   try {
@@ -170,6 +204,7 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
 
   const chunks = chunkText(extraction.text);
   let chunksPublished = 0;
+  const embeddingModel = options.embeddingProvider ? await ensureEmbeddingModel(client, options.embeddingProvider) : null;
   for (const chunk of chunks) {
     const locator = await insertOrGet(client, 'knowledge', 'source_locator', {
       document_version_id: documentVersion.id, char_start: chunk.locator.charStart, char_end: chunk.locator.charEnd, locator_digest: chunk.locator.locatorDigest,
@@ -179,17 +214,7 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
       search_vector: undefined, chunker_name: 'word-window', chunker_version: '1.0.0', token_count: chunk.tokenCount, status: 'ready', sensitivity: file.sensitivity,
     }, 'document_version_id,ordinal,chunker_version');
     chunksPublished += 1;
-    if (options.embeddingProvider) {
-      const [embedding] = await options.embeddingProvider.embed([chunk.text]);
-      if (embedding.length !== options.embeddingProvider.dimension || embedding.length !== 384) throw new Error('embedding_dimension_must_be_384');
-      const vectorDigest = Buffer.from(new Float32Array(embedding).buffer).toString('hex').slice(0, 64).padEnd(64, '0');
-      const model = await insertOrGet(client, 'knowledge', 'embedding_model', {
-        model_name: options.embeddingProvider.modelName, model_revision: options.embeddingProvider.modelRevision,
-        execution_location: 'local', dimension: 384, distance_metric: 'cosine', normalized: true,
-        active: options.embeddingProvider.modelName === 'intfloat/multilingual-e5-small',
-      }, 'model_name,model_revision,dimension');
-      await insertOrGet(client, 'knowledge', 'chunk_embedding', { chunk_id: savedChunk.id, model_id: model.id, embedding: `[${embedding.join(',')}]`, vector_digest: vectorDigest }, 'chunk_id,model_id');
-    }
+    if (options.embeddingProvider && embeddingModel) await persistEmbedding(client, savedChunk.id, options.embeddingProvider, embeddingModel, chunk.text);
   }
   const facts = extractFacts(extraction.text, file.relativePath, file.categoryCode ?? undefined);
   let factsPublished = 0;

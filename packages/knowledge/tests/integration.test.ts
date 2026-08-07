@@ -41,6 +41,14 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect(second.replayed).toBeGreaterThan(0);
     const { data: replayRun } = await client.schema('private_ingestion').from('ingestion_run').select('parent_run_id').eq('id', second.runId).single();
     expect(replayRun.parent_run_id).toBe(first.runId);
+    const semanticProvider = {
+      modelName: 'intfloat/multilingual-e5-small', modelRevision: 'pilot-v2', dimension: 384,
+      embed: async (texts: string[]) => texts.map(() => semanticVector),
+    };
+    const third = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, parentRunId: second.runId ?? undefined, embeddingProvider: semanticProvider, quota });
+    expect(third.replayed).toBeGreaterThan(0);
+    const { count: activeModels } = await client.schema('knowledge').from('embedding_model').select('*', { count: 'exact', head: true }).eq('active', true).eq('model_name', 'intfloat/multilingual-e5-small');
+    expect(activeModels).toBe(1);
     const { count: documentsAfterReplay } = await client.schema('knowledge').from('knowledge_document').select('*', { count: 'exact', head: true });
     const { count: chunksAfterReplay } = await client.schema('knowledge').from('knowledge_chunk').select('*', { count: 'exact', head: true });
     const { count: factsAfterReplay } = await client.schema('warehouse').from('fact_record').select('*', { count: 'exact', head: true });
