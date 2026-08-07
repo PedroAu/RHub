@@ -1,0 +1,108 @@
+# Epic 6 — Ingestão Documental, Warehouse de Fatos e Base de Conhecimento
+
+> **Status:** `Proposed / PM-Ratified — story refinement complete; PO validation NO-GO pending technical closure`
+> **Owner:** @pm (Morgan)
+> **Created:** 2026-08-05
+> **Product source:** requisitos confirmados pelo fundador nesta conversa e adendo do PRD v2.1.
+> **Canonical story:** `docs/stories/6.1.ingestao-documental-e-base-conhecimento.story.md`
+
+## Decisão de workflow
+
+Este trabalho **não é um brownfield epic pequeno**: exige decisões de arquitetura, mudança de modelo de dados, pipeline de ingestão, segurança, operação e integração com a aplicação. Portanto, o fluxo correto é o processo completo de produto/arquitetura, com um adendo rastreável no PRD e stories sequenciadas. Não serão criados SQL, migrations ou código nesta etapa.
+
+O Epic 6 está ratificado pelo @pm como **escopo de produto**. Isso não promove a Story 6.1 para `Ready` ou `Approved`: o @architect e o @data-engineer ainda precisam fechar as decisões técnicas, e o @po deve executar a validação por-story novamente.
+
+## Objetivo do produto
+
+Transformar o acervo administrativo e financeiro disponível nas duas raízes do HD em uma camada pesquisável do RHub que ofereça, simultaneamente:
+
+- busca documental e perguntas por significado (RAG);
+- pesquisa por termos e metadados;
+- fatos estratégicos e mensuráveis com proveniência, sem alterar os registros operacionais oficiais.
+
+O resultado é uma fonte de consulta interna para o fundador e a diretora, processada somente localmente ou dentro do Supabase, preservando histórico e controles LGPD.
+
+## Decisões de escopo ratificadas
+
+| Tema | Decisão |
+|---|---|
+| Usuários | Somente fundador e diretora, ambos com acesso integral autenticado. |
+| Fontes | `/Volumes/NO NAME/Backups/01_RH-CURSOS_ATUAL` e `/Volumes/NO NAME/Backups/02_RH-CURSOS_HISTORICO`. |
+| Primeira onda | Administrativo, Boletos, Contratos, Cursos, Declarações Optante Simples, Documentação, Documentos, Ficha de inscrições, Inscrições, Avaliações, Lista de presença, NFe (XML), Nota de Empenho, Propostas (PDF) e Relatórios Financeiros. |
+| Prioridade posterior | Planilhas, Recibos, Agenda de Cursos, Cadastro, Justificativa de Preço e Professores; só entram após medição do piloto. |
+| Processamento | Local ou Supabase; nenhum envio a API externa de OCR, LLM ou embeddings. |
+| Versões | SHA-256 elimina duplicata exata; a versão mais recente é vigente; versões anteriores permanecem auditáveis. |
+| Exclusões | Certificados, certificados digitais, chaves, credenciais, temporários e arquivos não classificados ficam bloqueados/quarentenados. |
+| Escrita no RHub | A camada é somente pesquisável; fatos extraídos não promovem nem mutam automaticamente `cliente`, `venda`, `pagamento`, `despesa` ou demais tabelas operacionais. |
+| Capacidade | O plano Free é somente para piloto com guarda de cota; o acervo integral não é compromisso deste epic. |
+
+## Story map proposto
+
+As quatro stories abaixo reduzem o risco da Story 6.1, que foi criada como um vertical slice XL. O @sm deve aplicar o refinamento final e preservar a rastreabilidade dos ACs já aprovados.
+
+| Story | Entregável | Escopo principal | Dependências | Executor → gate |
+|---|---|---|---|---|
+| **6.1 — Fundação de ingestão e catálogo documental** | CLI/local control plane + inventário idempotente | dry-run, classificação, quarentena, SHA-256, versões vigentes, extração com estados explícitos e relatório de execução; sem fatos oficiais e sem UI | 1.2, 2.6; decisões iniciais de @architect | @data-engineer → @architect (`schema-review`, `replay`, `security-review`) |
+| **6.2 — Warehouse de fatos e proveniência** | Modelo pesquisável de fatos | fatos de NFe, empenhos, propostas, contratos, boletos, inscrições, presença, avaliações e financeiro; confiança, localização, validação humana e links de origem | 6.1; catálogo de fatos definido por @data-engineer/@po | @data-engineer → @dev (`fact-lineage`, `integration-tests`, `validation-workflow`) |
+| **6.3 — Knowledge base e busca híbrida** | Busca textual + vetorial com citações | chunks, full-text, embeddings locais/Supabase, filtros de categoria/período/sensibilidade/entidade e origem/página no resultado | 6.1; decisão de modelo/dimensão e contrato de consulta por @architect/@data-engineer | @data-engineer → @architect (`vector-review`, `query-contract`, `RLS-validation`) |
+| **6.4 — Piloto, segurança e operação** | Piloto verificável e operável | RLS para os dois usuários, Storage privado ou referência no HD, guarda de cota Free, retomada, observabilidade, relatório de qualidade e perguntas reais | 6.1–6.3; 3.5 para integração; execução aprovada pelo @po | @dev → @architect (`quota-guard`, `RLS-integration`, `pilot-report`) |
+
+### Refinamento executado pelo @sm (2026-08-05)
+
+O sizing `XL` foi removido da 6.1 e o vertical slice foi reduzido à fundação de ingestão/catalogação. Os ACs de warehouse, knowledge search e operação foram redistribuídos sem alterar o contrato de produto:
+
+| Story | Arquivo | Sizing | Entrega refinada | Status |
+|---|---|---:|---|---|
+| **6.1** | `docs/stories/6.1.ingestao-documental-e-base-conhecimento.story.md` | L (8) | CLI/control plane, dry-run, classificação/quarentena, SHA-256, versões, estados de extração, replay e relatório sanitizado | Draft |
+| **6.2** | `docs/stories/6.2.warehouse-de-fatos-e-proveniencia.story.md` | L (8) | catálogo de fatos, valores tipados, proveniência, confiança, validação humana e consulta sem mutação operacional | Draft |
+| **6.3** | `docs/stories/6.3.knowledge-base-e-busca-hibrida.story.md` | L (8) | documentos/chunks, FTS, embeddings registrados, busca text/semantic/hybrid, filtros e citações | Draft |
+| **6.4** | `docs/stories/6.4.piloto-seguranca-e-operacao.story.md` | M (5) | RLS, Storage privado/referência HD, quota guard, pausa/retomada, purge LGPD, relatório e decisão de expansão | Draft |
+
+Cada story contém ACs Given/When/Then, executor, quality gate, dependências, checklist, file list e referências aos requisitos/arquitetura. A 6.4 usa `@architect` como gate por tratar de RLS, Storage e operação; nenhum `@qa` é usado no frontmatter. Nenhuma migration, SQL, seed ou código foi criado. ClickUp não está disponível neste ambiente; o backlog/story map permanece local e o aviso foi registrado aqui.
+
+## Critérios de sucesso do Epic
+
+O Epic só poderá ser considerado concluído quando houver evidência de que:
+
+1. um dry-run identifica os candidatos das duas raízes, bloqueia segredos/certificados e não publica conteúdo proibido;
+2. repetir a mesma execução é idempotente e a regra de versão vigente é auditável;
+3. o piloto extrai texto/dados com estados explícitos de sucesso, OCR necessário, formato não suportado e falha;
+4. fatos mensuráveis têm documento, versão, localização, extrator, confiança e validação humana, sem mutar o domínio operacional;
+5. consultas textuais e semânticas retornam resultado com origem e página/seção, respeitando filtros e versão vigente;
+6. RLS nega acesso anônimo e limita o domínio aos dois usuários, sem `service_role` no browser;
+7. a guarda do plano Free interrompe antes de exceder a cota e permite retomada sem duplicação;
+8. o relatório do piloto mede cobertura, qualidade, erros, pendências, consumo e perguntas reais de verificação.
+
+## Dependências e handoffs obrigatórios
+
+- **@architect:** atualizar `docs/architecture/architecture.md` com a extensão conceitual para ingestão, warehouse, busca híbrida, política de binários e fronteiras de serviço. Decidir o contrato de consulta e os limites de arquitetura; não delegar DDL final.
+- **@data-engineer:** ~~definir DDL, extensão vetorial, dimensão/modelo de embedding, índices, catálogo mínimo de fatos, níveis de sensibilidade e SQL/RLS somente após o handoff do @architect.~~ **Handoff documental concluído em 2026-08-05:** desenho físico e RLS registrados em `docs/architecture/epic-6-schema-design.md` e `docs/architecture/epic-6-rls-policies.md`; nenhuma migration/SQL/seed/código foi criado.
+- **@sm:** refinar a Story 6.1 para o novo limite e criar 6.2–6.4 com ACs Given/When/Then, sizing, file list e dependências.
+- **@po:** validar o adendo do PRD e executar novamente `*validate-story-draft` na 6.1 depois dos handoffs técnicos.
+- **@dev/@qa:** só entram após stories `Ready`; não implementar decisões ainda abertas.
+
+Dependências herdadas: Story 1.2 (autenticação), Story 2.6 (anexos/Storage) e Story 3.5 (testes de integração financeira). As tabelas operacionais e os indicadores existentes permanecem compatíveis e sem mutação automática.
+
+## Blockers restantes para a validação do PO
+
+1. A validação PO da Story 6.1 foi executada em `docs/qa/validation-reports/VALIDATION-EPIC6-STORY6.1-2026-08-05.md` e resultou `NO-GO (6/10)`; o adendo do PRD está ratificado pelo @pm, mas ainda precisa de aceite explícito do @po junto com a delimitação das decisões condicionadas.
+2. ~~@architect precisa registrar as decisões de alto nível e a fronteira de serviço.~~ **Concluído em 2026-08-05** no adendo `docs/architecture/architecture.md` (§2.6, §10.2, §11 ADR-13–17 e §12.4). O contrato é lógico; nenhuma decisão de DDL/SQL/embedding foi antecipada.
+3. ~~@data-engineer precisa fechar catálogo de fatos, DDL/RLS, `pgvector`/modelo/dimensão, nomes físicos das RPCs e política de Storage no Free, respeitando o handoff arquitetural.~~ **Concluído documentalmente em 2026-08-05**; permanecem sujeitos à revisão @architect/@po: modelo/dimensão de embedding, parâmetros de índice, guard de 80% proposto e retenção.
+4. ~~@sm precisa ajustar o escopo XL da 6.1 e criar as stories 6.2–6.4.~~ **Concluído em 2026-08-05** nos quatro arquivos de story listados acima.
+5. O piloto precisa medir capacidade real do plano Free; nenhum volume integral está aprovado.
+6. ClickUp não está habilitado/disponível no workspace; sincronização deve ser feita posteriormente, sem bloquear o refinamento local.
+
+Enquanto esses itens não forem fechados, a Story 6.1 permanece `Draft` e o Epic 6 permanece fora de implementação.
+
+## Change Log
+
+| Date | Version | Description | Author |
+|---|---|---|---|
+| 2026-08-05 | 0.1 | Epic 6 estruturado pelo @pm a partir dos requisitos confirmados pelo fundador; decidido o fluxo completo de produto/arquitetura, decomposição em 4 stories e critérios de sucesso. | @pm (Morgan) |
+| 2026-08-05 | 0.2 | Status `Proposed / PM-Ratified — PO revalidation pending`; Story 6.1 deliberadamente permanece `Draft` até os handoffs técnicos e nova validação do @po. | @pm (Morgan) |
+| 2026-08-05 | 0.3 | **Handoff @architect concluído:** arquitetura atualizada com fronteiras CLI/extração/Postgres/Storage/knowledge/app, fluxo CLI-first, contrato lógico de consulta/RPC, política de binários no Free, processamento local/Supabase, RLS/LGPD, observabilidade/replay/idempotência/rollback e compatibilidade operacional. DDL, SQL/RLS final, índices, catálogo físico e embedding permanecem com @data-engineer. | @architect (Aria) |
+| 2026-08-05 | 0.4 | **Handoff @data-engineer concluído:** desenho físico de schemas/tabelas/estados/constraints, catálogo mínimo de fatos, proveniência/versionamento SHA-256, FTS/pgvector/chunking propostos, RPCs físicas, bucket privado, quota guard, retenção/expurgo LGPD, RLS, testes/replay e estratégia de migration/rollback registrados nos dois documentos de arquitetura. Sem SQL/migration/seed/código e sem conexão remota. | @data-engineer (Dara) |
+| 2026-08-05 | 0.5 | **Refinamento @sm concluído:** 6.1 reduzida a fundação/catalogação (L/8), e criadas 6.2 warehouse/proveniência (L/8), 6.3 knowledge/busca híbrida (L/8) e 6.4 piloto/segurança/operação (M/5), todas Draft com ACs testáveis, dependências e gates. ClickUp indisponível; rastreabilidade local preservada. | @sm (River) |
+| 2026-08-05 | 0.6 | Quality gate alinhado: 6.4 usa `@dev` → `@architect`; todas as stories têm CodeRabbit disabled notice e referências técnicas. | @sm (River) |
+| 2026-08-05 | 0.7 | **Validação @po executada:** Story 6.1 permanece `Draft` com `NO-GO (6/10)` por decisões físicas/governança ainda não fechadas; relatório persistido em `docs/qa/validation-reports/VALIDATION-EPIC6-STORY6.1-2026-08-05.md`. | @po (Pax) |
+| 2026-08-05 | 0.6 | Gate da 6.4 alinhado para `@architect` (segurança/operação), mantendo `@dev` como executor; story map e nota de governança sincronizados. | @sm (River) |
