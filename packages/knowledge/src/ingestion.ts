@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
 import { constants } from 'node:fs';
-import { createReadStream } from 'node:fs';
 import { open, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { classifyFile } from './classifier.ts';
@@ -17,14 +16,8 @@ export function normalizeRelativePath(value: string): string {
 }
 
 export async function sha256File(filePath: string): Promise<string> {
-  const hash = createHash('sha256');
-  await new Promise<void>((resolve, reject) => {
-    const stream = createReadStream(filePath);
-    stream.on('data', (chunk) => hash.update(chunk));
-    stream.once('error', reject);
-    stream.once('end', () => resolve());
-  });
-  return hash.digest('hex');
+  const handle = await open(filePath, constants.O_RDONLY | constants.O_NOFOLLOW);
+  try { return await sha256Handle(handle); } finally { await handle.close(); }
 }
 
 async function sha256Handle(handle: Awaited<ReturnType<typeof open>>): Promise<string> {
@@ -47,6 +40,9 @@ function mimeForExtension(filePath: string): string {
 async function walk(root: string, current: string, output: ScannedFile[], rootKey: SourceRootKey): Promise<void> {
   const entries = await readdir(current, { withFileTypes: true });
   for (const entry of entries) {
+    // macOS Finder resource forks/metadata are not user documents and may
+    // return ENXIO on removable volumes. Ignore them before stat/open.
+    if (entry.name.startsWith('._') || entry.name === '.DS_Store') continue;
     const absolutePath = path.join(current, entry.name);
     if (entry.isSymbolicLink()) continue;
     if (entry.isDirectory()) {
@@ -54,8 +50,15 @@ async function walk(root: string, current: string, output: ScannedFile[], rootKe
       continue;
     }
     if (!entry.isFile()) continue;
-    const metadata = await stat(absolutePath);
     const relativePath = normalizeRelativePath(path.relative(root, absolutePath));
+    let metadata: Awaited<ReturnType<typeof stat>>;
+    try {
+      metadata = await stat(absolutePath);
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error ? String((error as { code?: unknown }).code) : 'stat_failed';
+      output.push({ rootKey, absolutePath, relativePath, pathDisplay: absolutePath, sizeBytes: 0, modifiedAt: new Date(0), mimeType: mimeForExtension(absolutePath), sha256: '', scanError: code });
+      continue;
+    }
     const candidate: ScannedFile = { rootKey, absolutePath, relativePath, pathDisplay: absolutePath, sizeBytes: metadata.size, modifiedAt: metadata.mtime, mimeType: mimeForExtension(absolutePath), sha256: '' };
     // Classification happens before content access. Blocked/quarantined files
     // are recorded by metadata only and are never opened or hashed.
@@ -64,11 +67,21 @@ async function walk(root: string, current: string, output: ScannedFile[], rootKe
       output.push(candidate);
       continue;
     }
-    const handle = await open(absolutePath, constants.O_RDONLY | constants.O_NOFOLLOW);
+    let handle: Awaited<ReturnType<typeof open>>;
+    try {
+      handle = await open(absolutePath, constants.O_RDONLY | constants.O_NOFOLLOW);
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error ? String((error as { code?: unknown }).code) : 'open_failed';
+      output.push({ ...candidate, scanError: code });
+      continue;
+    }
     try {
       const descriptorMetadata = await handle.stat();
       if (!descriptorMetadata.isFile()) throw new Error('ingestion_entry_not_regular_file');
       output.push({ ...candidate, sizeBytes: descriptorMetadata.size, modifiedAt: descriptorMetadata.mtime, sha256: await sha256Handle(handle) });
+    } catch (error) {
+      const code = error && typeof error === 'object' && 'code' in error ? String((error as { code?: unknown }).code) : 'hash_failed';
+      output.push({ ...candidate, scanError: code });
     } finally {
       await handle.close();
     }

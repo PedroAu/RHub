@@ -7,11 +7,13 @@ const args = new Set(process.argv.slice(2));
 const currentRoot = process.env.RHUB_EPIC6_CURRENT_ROOT ?? '/Volumes/NO NAME/Backups/01_RH-CURSOS_ATUAL';
 const historyRoot = process.env.RHUB_EPIC6_HISTORY_ROOT ?? '/Volumes/NO NAME/Backups/02_RH-CURSOS_HISTORICO';
 const mode = args.has('--publish') ? 'publish' : 'dry_run';
+const parentRunId = process.env.EPIC6_PARENT_RUN_ID ?? [...args].find((arg) => arg.startsWith('--parent-run-id='))?.slice('--parent-run-id='.length);
 
 const options = {
   mode,
   roots: { '01_RH-CURSOS_ATUAL': currentRoot, '02_RH-CURSOS_HISTORICO': historyRoot },
   pipelineVersion: 'epic6-local-cli-1.0.0',
+  parentRunId,
 };
 
 let client = null;

@@ -26,6 +26,7 @@ export interface ScannedFile {
   modifiedAt: Date;
   mimeType: string;
   sha256: string;
+  scanError?: string;
 }
 
 export interface ClassifiedFile extends ScannedFile {

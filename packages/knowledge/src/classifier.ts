@@ -7,12 +7,14 @@ const CATEGORY_ALIASES: Record<string, string> = {
   contratos: 'contratos',
   cursos: 'cursos',
   'declarações optante simples': 'declaracoes_optante_simples',
+  'declaracao optante simples': 'declaracoes_optante_simples',
   declaracoes_optante_simples: 'declaracoes_optante_simples',
   documentacao: 'documentacao',
   documentação: 'documentacao',
   documentos: 'documentos',
   'ficha de inscricoes': 'ficha_inscricoes',
   'ficha de inscrições': 'ficha_inscricoes',
+  'ficha de inscricao': 'ficha_inscricoes',
   ficha_inscricoes: 'ficha_inscricoes',
   inscricoes: 'inscricoes',
   inscrições: 'inscricoes',
@@ -20,11 +22,18 @@ const CATEGORY_ALIASES: Record<string, string> = {
   avaliações: 'avaliacoes',
   'lista de presenca': 'lista_presenca',
   'lista de presença': 'lista_presenca',
+  'listas de presenca': 'lista_presenca',
+  'listas de presença': 'lista_presenca',
   'nfe (xml)': 'nfe_xml',
   nfe: 'nfe_xml',
   'nota de empenho': 'nota_empenho',
+  'notas de empenho': 'nota_empenho',
   'propostas (pdf)': 'propostas_pdf',
   propostas: 'propostas_pdf',
+  proposta: 'propostas_pdf',
+  'nfe emitidas': 'nfe_xml',
+  danfe: 'nfe_xml',
+  financeiro: 'relatorios_financeiros',
   'relatorios financeiros': 'relatorios_financeiros',
   'relatórios financeiros': 'relatorios_financeiros',
   'relatorio financeiro': 'relatorios_financeiros',
@@ -67,6 +76,9 @@ export function classifyFile(file: ScannedFile): ClassifiedFile {
   const extension = path.extname(normalized);
   const blocked = BLOCKED_EXTENSIONS.has(extension) || BLOCKED_NAME_PARTS.some((part) => normalized.includes(part)) || TEMP_PARTS.some((part) => normalized.includes(part));
   const categoryCode = categoryFromPath(file.relativePath);
+  if (file.scanError) {
+    return { ...file, categoryCode, classificationStatus: 'quarantined', quarantineReason: `scan_error:${file.scanError}`, sensitivity: 'quarantined' };
+  }
   if (blocked) {
     return { ...file, categoryCode, classificationStatus: 'quarantined', quarantineReason: 'blocked_sensitive_or_temporary', sensitivity: 'quarantined' };
   }

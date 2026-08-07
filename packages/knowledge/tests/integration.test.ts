@@ -1,5 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
-import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import { mkdtemp, mkdir, utimes, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -15,7 +15,11 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'rhub-epic6-integration-'));
     const historicalRoot = await mkdtemp(path.join(os.tmpdir(), 'rhub-epic6-integration-history-'));
     await mkdir(path.join(root, 'Boletos'), { recursive: true });
+    await mkdir(path.join(historicalRoot, 'Boletos'), { recursive: true });
     await writeFile(path.join(root, 'Boletos', 'nota.txt'), 'Valor total: R$ 1.234,56 em 07/08/2026.');
+    const historicalPath = path.join(historicalRoot, 'Boletos', 'nota.txt');
+    await writeFile(historicalPath, 'Valor total: R$ 1.234,56 em 07/08/2026.');
+    await utimes(historicalPath, new Date('2020-01-01'), new Date('2020-01-01'));
     const url = process.env.SUPABASE_URL ?? 'http://127.0.0.1:55321';
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
     const client = createClient(url, key);
@@ -32,8 +36,11 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     const { data: firstChunk } = await client.schema('knowledge').from('knowledge_chunk').select('id').limit(1).single();
     const semanticVector = [1, ...Array(383).fill(0)];
     await client.schema('knowledge').from('chunk_embedding').insert({ chunk_id: firstChunk.id, model_id: model.id, embedding: `[${semanticVector.join(',')}]`, vector_digest: '0'.repeat(64) });
-    const second = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, quota });
+    const second = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, parentRunId: first.runId ?? undefined, quota });
     expect(second.status).toBe('completed');
+    expect(second.replayed).toBeGreaterThan(0);
+    const { data: replayRun } = await client.schema('private_ingestion').from('ingestion_run').select('parent_run_id').eq('id', second.runId).single();
+    expect(replayRun.parent_run_id).toBe(first.runId);
     const { count: documentsAfterReplay } = await client.schema('knowledge').from('knowledge_document').select('*', { count: 'exact', head: true });
     const { count: chunksAfterReplay } = await client.schema('knowledge').from('knowledge_chunk').select('*', { count: 'exact', head: true });
     const { count: factsAfterReplay } = await client.schema('warehouse').from('fact_record').select('*', { count: 'exact', head: true });

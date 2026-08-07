@@ -2,7 +2,7 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 import { chunkText } from './chunking.ts';
 import { extractFacts, factDedupeKey } from './facts.ts';
 import { extractFile } from './extraction.ts';
-import { buildSanitizedCounters, scanAndClassify, selectCurrentVersion } from './ingestion.ts';
+import { buildSanitizedCounters, scanAndClassify, selectCurrentVersion, sha256File } from './ingestion.ts';
 import { decideQuota, type QuotaMeasurement } from './quota.ts';
 import type { ClassifiedFile, EmbeddingProvider, SourceRootKey } from './types.ts';
 
@@ -13,6 +13,7 @@ export interface IngestionOptions {
   mode?: 'dry_run' | 'publish';
   pipelineVersion?: string;
   extractorManifest?: Record<string, string>;
+  parentRunId?: string;
   embeddingProvider?: EmbeddingProvider;
   quota?: Omit<QuotaMeasurement, 'estimatedDbDelta' | 'estimatedStorageDelta'> & Partial<Pick<QuotaMeasurement, 'estimatedDbDelta' | 'estimatedStorageDelta'>>;
 }
@@ -30,6 +31,7 @@ export interface IngestionReport {
   needsOcr: number;
   unsupported: number;
   ambiguous: number;
+  replayed: number;
   factsPublished: number;
   chunksPublished: number;
   bytesScanned: number;
@@ -131,7 +133,18 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
     return { facts: 0, chunks: 0, bytes: 0, extractionStatus: 'purged' };
   }
 
-  const extraction = await extractFile(file);
+  const existingPublishedVersion = await client.schema('knowledge').from('knowledge_document_version').select('id,publication_status').eq('source_version_id', sourceVersion.id).eq('publication_status', 'published').maybeSingle();
+  assertDb(existingPublishedVersion.error);
+  if (existingPublishedVersion.data) return { facts: 0, chunks: 0, bytes: 0, extractionStatus: 'replayed' };
+
+  let extraction = await extractFile(file);
+  try {
+    if (await sha256File(file.absolutePath) !== file.sha256) {
+      extraction = { status: 'failed', extractorName: 'source-stability-guard', extractorVersion: '1.0.0', text: null, textBytes: 0, tableBytes: 0, outputDigest: null, errorCode: 'source_changed_during_extraction', errorDetail: null };
+    }
+  } catch {
+    extraction = { status: 'failed', extractorName: 'source-stability-guard', extractorVersion: '1.0.0', text: null, textBytes: 0, tableBytes: 0, outputDigest: null, errorCode: 'source_unavailable_after_extraction', errorDetail: null };
+  }
   const extractionTimestamp = new Date().toISOString();
   const attempt = await insertOrGet(client, 'private_ingestion', 'extraction_attempt', {
     run_id: runId, source_version_id: sourceVersion.id, extractor_name: extraction.extractorName,
@@ -204,9 +217,9 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
 export async function runIngestion(client: Epic6Client, options: IngestionOptions): Promise<IngestionReport> {
   const mode = options.mode ?? 'dry_run';
   const files = await scanAndClassify(options.roots);
-  const base = { runId: null, mode, filesScanned: files.length, eligible: files.filter((f) => f.classificationStatus === 'eligible').length, quarantined: files.filter((f) => f.classificationStatus === 'quarantined').length, excluded: files.filter((f) => f.classificationStatus === 'excluded').length, extracted: 0, failed: 0, needsOcr: 0, unsupported: 0, ambiguous: 0, factsPublished: 0, chunksPublished: 0, bytesScanned: files.reduce((total, file) => total + file.sizeBytes, 0), bytesPublished: 0, errors: [] as string[] };
+  const base = { runId: null, mode, filesScanned: files.length, eligible: files.filter((f) => f.classificationStatus === 'eligible').length, quarantined: files.filter((f) => f.classificationStatus === 'quarantined').length, excluded: files.filter((f) => f.classificationStatus === 'excluded').length, extracted: 0, failed: 0, needsOcr: 0, unsupported: 0, ambiguous: 0, replayed: 0, factsPublished: 0, chunksPublished: 0, bytesScanned: files.reduce((total, file) => total + file.sizeBytes, 0), bytesPublished: 0, errors: [] as string[] };
   if (mode === 'dry_run') return { ...base, status: 'dry_run' };
-  const run = await insertOrGet(client, 'private_ingestion', 'ingestion_run', { mode, status: 'running', source_roots: Object.keys(options.roots), pipeline_version: options.pipelineVersion ?? 'epic6-local-1.0.0', extractor_manifest: options.extractorManifest ?? {}, counters: buildSanitizedCounters(files), bytes_scanned: base.bytesScanned, bytes_published: 0, error_summary: {} }, 'id');
+  const run = await insertOrGet(client, 'private_ingestion', 'ingestion_run', { mode, status: 'running', source_roots: Object.keys(options.roots), pipeline_version: options.pipelineVersion ?? 'epic6-local-1.0.0', extractor_manifest: options.extractorManifest ?? {}, parent_run_id: options.parentRunId ?? null, counters: buildSanitizedCounters(files), bytes_scanned: base.bytesScanned, bytes_published: 0, error_summary: {} }, 'id');
   const quotaMeasurement = options.quota ? {
     ...options.quota,
     estimatedDbDelta: options.quota.estimatedDbDelta ?? base.bytesScanned,
@@ -230,13 +243,14 @@ export async function runIngestion(client: Epic6Client, options: IngestionOption
       if (result.extractionStatus === 'needs_ocr') report.needsOcr += 1;
       if (result.extractionStatus === 'unsupported') report.unsupported += 1;
       if (result.extractionStatus === 'ambiguous') report.ambiguous += 1;
+      if (result.extractionStatus === 'replayed') report.replayed += 1;
     } catch (error) {
       report.failed += 1;
       report.errors.push(errorCode(error));
     }
   }
   report.status = report.failed > 0 || report.needsOcr > 0 || report.unsupported > 0 || report.ambiguous > 0 ? 'completed_with_errors' : 'completed';
-  const updateRunResponse = await client.schema('private_ingestion').from('ingestion_run').update({ status: report.status, finished_at: new Date().toISOString(), counters: { ...buildSanitizedCounters(files), extracted: report.extracted, failed: report.failed, needs_ocr: report.needsOcr, unsupported: report.unsupported, ambiguous: report.ambiguous, facts: report.factsPublished, chunks: report.chunksPublished }, bytes_published: report.bytesPublished, error_summary: { codes: report.errors.slice(0, 25) } }).eq('id', run.id);
+  const updateRunResponse = await client.schema('private_ingestion').from('ingestion_run').update({ status: report.status, finished_at: new Date().toISOString(), counters: { ...buildSanitizedCounters(files), extracted: report.extracted, failed: report.failed, needs_ocr: report.needsOcr, unsupported: report.unsupported, ambiguous: report.ambiguous, replayed: report.replayed, facts: report.factsPublished, chunks: report.chunksPublished }, bytes_published: report.bytesPublished, error_summary: { codes: report.errors.slice(0, 25) } }).eq('id', run.id);
   assertDb(updateRunResponse.error);
   return report;
 }

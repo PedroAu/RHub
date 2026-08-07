@@ -19,6 +19,8 @@ describe('Epic 6 classifier', () => {
     expect(categoryFromPath('Contratos/contrato-1.pdf')).toBe('contratos');
     expect(categoryFromPath('Declarações Optante Simples/declaração.pdf')).toBe('declaracoes_optante_simples');
     expect(categoryFromPath('Relatório Financeiros/relatorio.pdf')).toBe('relatorios_financeiros');
+    expect(categoryFromPath('Listas de Presença/lista.pdf')).toBe('lista_presenca');
+    expect(categoryFromPath('Notas de Empenho/nota.pdf')).toBe('nota_empenho');
     expect(classifyFile(file('Contratos/contrato-1.pdf')).classificationStatus).toBe('eligible');
     expect(classifyFile(file('Professores/prof-1.pdf')).classificationStatus).toBe('excluded');
   });
@@ -55,6 +57,8 @@ describe('Epic 6 ingestion', () => {
     expect(files).toHaveLength(1);
     expect(files[0].relativePath).toBe('Documentos/arquivo.txt');
     expect(files[0].sha256).toHaveLength(64);
+    await writeFile(path.join(root, '._FinderMetadata'), 'not a document');
+    expect((await scanRoot(root, '01_RH-CURSOS_ATUAL')).some((item) => item.relativePath.startsWith('._'))).toBe(false);
   });
 
   it('does not open blocked files during scan', async () => {
