@@ -9,3 +9,4 @@ export * from './facts.ts';
 export * from './publisher.ts';
 export * from './quota.ts';
 export * from './purge.ts';
+export * from './pilot-report.ts';

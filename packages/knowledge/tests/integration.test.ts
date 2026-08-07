@@ -6,6 +6,7 @@ import { describe, expect, it } from 'vitest';
 import { runIngestion } from '../src/publisher';
 import { searchFacts, searchKnowledge, validateWarehouseFact } from '../src/repository';
 import { approvePurge, executeDocumentPurge, requestPurge } from '../src/purge';
+import { buildPilotReport } from '../src/pilot-report';
 
 const integration = process.env.EPIC6_INTEGRATION === '1';
 const describeIntegration = integration ? describe : describe.skip;
@@ -49,6 +50,12 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect(third.replayed).toBeGreaterThan(0);
     const { count: activeModels } = await client.schema('knowledge').from('embedding_model').select('*', { count: 'exact', head: true }).eq('active', true).eq('model_name', 'intfloat/multilingual-e5-small');
     expect(activeModels).toBe(1);
+    const pilotReport = await buildPilotReport(client, first.runId!, ['valor total por boleto', 'empenhos por período']);
+    expect(pilotReport.runId).toBe(first.runId);
+    expect(pilotReport.extraction.succeeded).toBeGreaterThan(0);
+    expect(pilotReport.coverage.boletos.eligible).toBe(2);
+    expect(pilotReport.verificationQuestions).toHaveLength(2);
+    expect(JSON.stringify(pilotReport)).not.toContain(root);
     const { count: documentsAfterReplay } = await client.schema('knowledge').from('knowledge_document').select('*', { count: 'exact', head: true });
     const { count: chunksAfterReplay } = await client.schema('knowledge').from('knowledge_chunk').select('*', { count: 'exact', head: true });
     const { count: factsAfterReplay } = await client.schema('warehouse').from('fact_record').select('*', { count: 'exact', head: true });

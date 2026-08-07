@@ -15,6 +15,7 @@
     "typecheck": "npm run typecheck --workspace @rhub/web",
     "test": "npm test --workspace @rhub/web",
     "epic6:ingest": "node --experimental-strip-types scripts/epic6-ingest.mjs",
+    "epic6:pilot-report": "node --experimental-strip-types scripts/epic6-pilot-report.mjs",
     "format": "prettier --write '**/*.{ts,tsx,js,jsx,json,md}'",
     "prepare": "husky"
   },
