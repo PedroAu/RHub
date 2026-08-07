@@ -25,6 +25,20 @@ async function count(client: Client, schema: string, table: string, filters: Arr
   return total ?? 0;
 }
 
+async function countFactsForRun(client: Client, runId: string, status: string): Promise<number> {
+  const attempts = await client.schema('private_ingestion').from('extraction_attempt').select('id').eq('run_id', runId);
+  if (attempts.error) throw attempts.error;
+  const attemptIds = (attempts.data ?? []).map((attempt) => attempt.id);
+  if (attemptIds.length === 0) return 0;
+  const query = client.schema('warehouse').from('fact_record')
+    .select('id', { count: 'exact', head: true })
+    .in('extraction_attempt_id', attemptIds)
+    .eq('validation_status', status);
+  const { count: total, error } = await query;
+  if (error) throw error;
+  return total ?? 0;
+}
+
 export async function buildPilotReport(client: Client, runId: string, verificationQuestions: string[] = []): Promise<PilotReport> {
   const runResponse = await client.schema('private_ingestion').from('ingestion_run').select('*').eq('id', runId).single();
   if (runResponse.error) throw runResponse.error;
@@ -32,12 +46,13 @@ export async function buildPilotReport(client: Client, runId: string, verificati
   if (quotaResponse.error) throw quotaResponse.error;
 
   const categories = [...FIRST_WAVE_CATEGORIES, ...SECOND_WAVE_CATEGORIES];
+  const counters = (runResponse.data.counters ?? {}) as Record<string, unknown>;
   const coverage: PilotReport['coverage'] = {};
   for (const category of categories) {
     coverage[category] = {
-      eligible: await count(client, 'private_ingestion', 'source_file', [['category_code', category], ['classification_status', 'eligible']]),
-      quarantined: await count(client, 'private_ingestion', 'source_file', [['category_code', category], ['classification_status', 'quarantined']]),
-      excluded: await count(client, 'private_ingestion', 'source_file', [['category_code', category], ['classification_status', 'excluded']]),
+      eligible: Number(counters[`eligible:${category}`] ?? 0),
+      quarantined: Number(counters[`quarantined:${category}`] ?? 0),
+      excluded: Number(counters[`excluded:${category}`] ?? 0),
     };
   }
   const extraction: Record<string, number> = {};
@@ -45,7 +60,7 @@ export async function buildPilotReport(client: Client, runId: string, verificati
     extraction[status] = await count(client, 'private_ingestion', 'extraction_attempt', [['run_id', runId], ['status', status]]);
   }
   const facts: Record<string, number> = {};
-  for (const status of ['pending', 'validated', 'rejected']) facts[status] = await count(client, 'warehouse', 'fact_record', [['validation_status', status]]);
+  for (const status of ['pending', 'validated', 'rejected']) facts[status] = await countFactsForRun(client, runId, status);
   return {
     reportVersion: '1.0.0', generatedAt: new Date().toISOString(), runId,
     run: {

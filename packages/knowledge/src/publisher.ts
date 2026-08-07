@@ -1,4 +1,5 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { createHash } from 'node:crypto';
 import { chunkText } from './chunking.ts';
 import { extractFacts, factDedupeKey } from './facts.ts';
 import { extractFile } from './extraction.ts';
@@ -21,7 +22,7 @@ export interface IngestionOptions {
 export interface IngestionReport {
   runId: string | null;
   mode: 'dry_run' | 'publish';
-  status: 'dry_run' | 'completed' | 'completed_with_errors' | 'quota_blocked' | 'failed';
+  status: 'dry_run' | 'completed' | 'completed_with_errors' | 'paused' | 'quota_blocked' | 'failed';
   filesScanned: number;
   eligible: number;
   quarantined: number;
@@ -73,7 +74,7 @@ async function ensureEmbeddingModel(client: Epic6Client, provider: EmbeddingProv
 async function persistEmbedding(client: Epic6Client, chunkId: string, provider: EmbeddingProvider, model: Record<string, any>, text: string): Promise<void> {
   const [embedding] = await provider.embed([text]);
   if (embedding.length !== provider.dimension || embedding.length !== 384 || embedding.some((value) => !Number.isFinite(value))) throw new Error('embedding_dimension_must_be_384');
-  const vectorDigest = Buffer.from(new Float32Array(embedding).buffer).toString('hex').slice(0, 64).padEnd(64, '0');
+  const vectorDigest = createHash('sha256').update(Buffer.from(new Float32Array(embedding).buffer)).digest('hex');
   await insertOrGet(client, 'knowledge', 'chunk_embedding', { chunk_id: chunkId, model_id: model.id, embedding: `[${embedding.join(',')}]`, vector_digest: vectorDigest }, 'chunk_id,model_id');
 }
 
@@ -252,11 +253,15 @@ export async function runIngestion(client: Epic6Client, options: IngestionOption
   } : undefined;
   const quotaDecision = decideQuota(quotaMeasurement);
   if (quotaDecision !== 'allow') {
-    await client.schema('private_ingestion').from('quota_snapshot').insert({ run_id: run.id, db_bytes_used: quotaMeasurement?.dbBytesUsed ?? 0, storage_bytes_used: quotaMeasurement?.storageBytesUsed ?? 0, estimated_db_delta: quotaMeasurement?.estimatedDbDelta ?? base.bytesScanned, estimated_storage_delta: quotaMeasurement?.estimatedStorageDelta ?? 0, guard_ratio: quotaMeasurement?.guardRatio ?? 0.8, decision: quotaDecision, provider_payload: { measured: Boolean(quotaMeasurement) } });
-    await client.schema('private_ingestion').from('ingestion_run').update({ status: quotaDecision === 'quota_blocked' ? 'quota_blocked' : 'paused', finished_at: new Date().toISOString(), error_summary: { codes: [`quota_${quotaDecision}`] } }).eq('id', run.id);
-    return { ...base, runId: run.id, status: 'quota_blocked', errors: [`quota_${quotaDecision}`] };
+    const snapshot = await client.schema('private_ingestion').from('quota_snapshot').insert({ run_id: run.id, db_bytes_used: quotaMeasurement?.dbBytesUsed ?? 0, storage_bytes_used: quotaMeasurement?.storageBytesUsed ?? 0, estimated_db_delta: quotaMeasurement?.estimatedDbDelta ?? base.bytesScanned, estimated_storage_delta: quotaMeasurement?.estimatedStorageDelta ?? 0, guard_ratio: quotaMeasurement?.guardRatio ?? 0.8, decision: quotaDecision, provider_payload: { measured: Boolean(quotaMeasurement) } });
+    assertDb(snapshot.error);
+    const runStatus = quotaDecision === 'pause' ? 'paused' : 'quota_blocked';
+    const update = await client.schema('private_ingestion').from('ingestion_run').update({ status: runStatus, finished_at: new Date().toISOString(), error_summary: { codes: [`quota_${quotaDecision}`] } }).eq('id', run.id);
+    assertDb(update.error);
+    return { ...base, runId: run.id, status: runStatus, errors: [`quota_${quotaDecision}`] };
   }
-  await client.schema('private_ingestion').from('quota_snapshot').insert({ run_id: run.id, db_bytes_used: quotaMeasurement!.dbBytesUsed, storage_bytes_used: quotaMeasurement!.storageBytesUsed, estimated_db_delta: quotaMeasurement!.estimatedDbDelta, estimated_storage_delta: quotaMeasurement!.estimatedStorageDelta, guard_ratio: quotaMeasurement!.guardRatio, decision: 'allow', provider_payload: { measured: true } });
+  const snapshot = await client.schema('private_ingestion').from('quota_snapshot').insert({ run_id: run.id, db_bytes_used: quotaMeasurement!.dbBytesUsed, storage_bytes_used: quotaMeasurement!.storageBytesUsed, estimated_db_delta: quotaMeasurement!.estimatedDbDelta, estimated_storage_delta: quotaMeasurement!.estimatedStorageDelta, guard_ratio: quotaMeasurement!.guardRatio, decision: 'allow', provider_payload: { measured: true } });
+  assertDb(snapshot.error);
   const report: IngestionReport = { ...base, runId: run.id, status: 'completed' };
   for (const file of files) {
     try {

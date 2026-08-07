@@ -44,6 +44,8 @@ export async function extractFile(file: ClassifiedFile): Promise<ExtractionResul
     if (!normalized) return { status: ext === '.pdf' ? 'needs_ocr' : 'failed', extractorName, extractorVersion: DEFAULT_EXTRACTOR_VERSION, text: null, textBytes: 0, tableBytes: 0, outputDigest: null, errorCode: ext === '.pdf' ? 'ocr_required' : 'empty_extraction', errorDetail: null };
     return { status: 'succeeded', extractorName, extractorVersion: DEFAULT_EXTRACTOR_VERSION, text: normalized, textBytes: Buffer.byteLength(normalized), tableBytes: 0, outputDigest: digest(normalized), errorCode: null, errorDetail: null };
   } catch (error) {
-    return { status: 'failed', extractorName: 'local-extractor', extractorVersion: DEFAULT_EXTRACTOR_VERSION, text: null, textBytes: 0, tableBytes: 0, outputDigest: null, errorCode: 'extractor_error', errorDetail: error instanceof Error ? error.message.slice(0, 240) : 'unknown_error' };
+    // Child-process diagnostics may contain absolute paths or document
+    // snippets; persist only a stable, non-content diagnostic label.
+    return { status: 'failed', extractorName: 'local-extractor', extractorVersion: DEFAULT_EXTRACTOR_VERSION, text: null, textBytes: 0, tableBytes: 0, outputDigest: null, errorCode: 'extractor_error', errorDetail: error instanceof Error ? error.name : 'unknown_error' };
   }
 }

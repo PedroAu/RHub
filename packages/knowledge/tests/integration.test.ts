@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, utimes, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -25,6 +26,12 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
     const client = createClient(url, key);
     const quota = { dbBytesUsed: 0, storageBytesUsed: 0, dbLimitBytes: 10_000_000, storageLimitBytes: 10_000_000, guardRatio: 0.8 };
+    const paused = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, quota: { ...quota, dbBytesUsed: 8_000_000, estimatedDbDelta: 1 } });
+    expect(paused.status).toBe('paused');
+    const { data: pausedRun } = await client.schema('private_ingestion').from('ingestion_run').select('status').eq('id', paused.runId).single();
+    expect(pausedRun.status).toBe('paused');
+    const { data: pausedSnapshot } = await client.schema('private_ingestion').from('quota_snapshot').select('decision').eq('run_id', paused.runId).single();
+    expect(pausedSnapshot.decision).toBe('pause');
     const first = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, quota });
     expect(first.status).toBe('completed');
     expect(first.chunksPublished).toBeGreaterThan(0);
@@ -50,6 +57,9 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect(third.replayed).toBeGreaterThan(0);
     const { count: activeModels } = await client.schema('knowledge').from('embedding_model').select('*', { count: 'exact', head: true }).eq('active', true).eq('model_name', 'intfloat/multilingual-e5-small');
     expect(activeModels).toBe(1);
+    const { data: generatedEmbedding } = await client.schema('knowledge').from('chunk_embedding').select('vector_digest,embedding_model!inner(model_revision)').eq('embedding_model.model_revision', 'pilot-v2').limit(1).single();
+    const expectedDigest = createHash('sha256').update(Buffer.from(new Float32Array(semanticVector).buffer)).digest('hex');
+    expect(generatedEmbedding.vector_digest).toBe(expectedDigest);
     const pilotReport = await buildPilotReport(client, first.runId!, ['valor total por boleto', 'empenhos por período']);
     expect(pilotReport.runId).toBe(first.runId);
     expect(pilotReport.extraction.succeeded).toBeGreaterThan(0);
@@ -72,6 +82,13 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     const authenticated = createClient(url, anonKey);
     const { error: signInError } = await authenticated.auth.signInWithPassword({ email, password: 'Epic6-local-password-123!' });
     expect(signInError).toBeNull();
+    const { data: unprivilegedUser } = await admin.auth.admin.createUser({ email: `epic6-unprivileged-${Date.now()}@example.test`, password: 'Epic6-local-password-123!', email_confirm: true });
+    const unprivileged = createClient(url, anonKey);
+    expect((await unprivileged.auth.signInWithPassword({ email: unprivilegedUser.user!.email!, password: 'Epic6-local-password-123!' })).error).toBeNull();
+    // Keep the already-issued JWT but remove its profile/user through Auth
+    // Admin. The RLS helper must then deny the session as non-gestor.
+    await admin.auth.admin.deleteUser(unprivilegedUser.user!.id);
+    expect(await searchKnowledge(unprivileged, { query: 'Valor', mode: 'text' })).toEqual([]);
     const searchResults = await searchKnowledge(authenticated, { query: 'Valor', mode: 'text' });
     expect(searchResults.length).toBeGreaterThan(0);
     const semanticResults = await searchKnowledge(authenticated, { query: 'termo ausente', mode: 'semantic', embedding: semanticVector });
@@ -105,5 +122,5 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect(await searchKnowledge(authenticated, { query: 'Valor', mode: 'text' })).toEqual([]);
     await admin.auth.admin.deleteUser(createdUser.user!.id);
     await admin.auth.admin.deleteUser(approver.user!.id);
-  });
+  }, 30_000);
 });

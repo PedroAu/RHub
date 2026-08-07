@@ -189,7 +189,7 @@ As operações são chamadas server-side pela service layer, propagam a sessão 
 
 - O HD permanece a fonte autoritativa dos originais quando o arquivo não for publicado. O catálogo guarda caminho, tamanho, MIME, timestamps e SHA-256 para permitir reprocessamento e auditoria.
 - O Storage privado recebe somente originais escolhidos pelo piloto e aprovados pela guarda de cota. Não há compromisso de copiar os ~42 GB nem de publicar automaticamente todos os binários.
-- A decisão de publicar um binário é feita antes do upload, com estimativa de bytes e margem de segurança baseada no uso real do projeto; ao atingir o limite configurado, a execução pausa e registra `quota_blocked`, permitindo retomada posterior.
+- A decisão de publicar um binário é feita antes do upload, com estimativa de bytes e margem de segurança baseada no uso real do projeto; ao atingir o guard, a execução registra `paused` (ou `quota_blocked` quando o limite já foi excedido), permitindo retomada posterior.
 - Conteúdo extraído (texto/tabelas/fatos) pode ser publicado sem o original, desde que a referência ao HD permaneça. A aplicação deve sinalizar ao usuário quando a citação exige abrir o original fora do Supabase.
 - Upload deve ser retomável e verificável por checksum. Objetos incompletos ou que falhem na verificação não entram na versão vigente.
 

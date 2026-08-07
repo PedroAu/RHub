@@ -77,7 +77,7 @@ Essa escolha impede que um client autenticado contorne a service layer usando o 
 
 ## 5. Quota guard e superfície de ataque
 
-Antes de upload/publicação, o pipeline grava `quota_snapshot`, estima delta de texto/índice/vetor/Storage e reserva margem. Ao atingir o guard, a execução passa a `quota_blocked`; retomada cria nova tentativa e não duplica objetos confirmados. O valor operacional de 80% é apenas proposta condicionada à medição do piloto.
+Antes de upload/publicação, o pipeline grava `quota_snapshot`, estima delta de texto/índice/vetor/Storage e reserva margem. Ao atingir o guard, a execução passa a `paused`; se a medição já excede o limite, passa a `quota_blocked`. A retomada cria nova tentativa e não duplica objetos confirmados. O valor operacional de 80% é apenas proposta condicionada à medição do piloto.
 
 Proteções adicionais:
 

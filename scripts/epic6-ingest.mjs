@@ -31,4 +31,4 @@ if (mode === 'publish') {
 
 const report = await runIngestion(client, options);
 process.stdout.write(`${JSON.stringify(report, null, 2)}\n`);
-if (report.status === 'failed' || report.status === 'quota_blocked') process.exitCode = 2;
+if (report.status === 'failed' || report.status === 'paused' || report.status === 'quota_blocked') process.exitCode = 2;
