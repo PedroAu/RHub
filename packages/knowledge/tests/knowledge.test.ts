@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { categoryFromPath, classifyFile, isBlockedPath } from '../src/classifier';
 import { chunkText } from '../src/chunking';
 import { extractFile } from '../src/extraction';
+import { extractFacts } from '../src/facts';
 import { normalizeRelativePath, scanRoot, selectCurrentVersion } from '../src/ingestion';
 import { decideQuota } from '../src/quota';
 import type { ScannedFile } from '../src/types';
@@ -16,6 +17,8 @@ function file(relativePath: string): ScannedFile {
 describe('Epic 6 classifier', () => {
   it('maps Portuguese category labels and keeps only the first wave eligible', () => {
     expect(categoryFromPath('Contratos/contrato-1.pdf')).toBe('contratos');
+    expect(categoryFromPath('Declarações Optante Simples/declaração.pdf')).toBe('declaracoes_optante_simples');
+    expect(categoryFromPath('Relatório Financeiros/relatorio.pdf')).toBe('relatorios_financeiros');
     expect(classifyFile(file('Contratos/contrato-1.pdf')).classificationStatus).toBe('eligible');
     expect(classifyFile(file('Professores/prof-1.pdf')).classificationStatus).toBe('excluded');
   });
@@ -37,6 +40,11 @@ describe('Epic 6 ingestion', () => {
       { sourceFileId: '1', rootKey: '01_RH-CURSOS_ATUAL', sha256: 'a'.repeat(64), modifiedAt: new Date('2026-01-02'), discoveredAt: new Date('2026-01-03'), lifecycleStatus: 'candidate' },
     ]);
     expect(selected?.rootKey).toBe('01_RH-CURSOS_ATUAL');
+    expect(selectCurrentVersion([
+      { sourceFileId: '1', rootKey: '01_RH-CURSOS_ATUAL', sha256: 'a'.repeat(64), modifiedAt: new Date('2026-01-02'), discoveredAt: new Date('2026-01-04'), lifecycleStatus: 'candidate' },
+      { sourceFileId: '1', rootKey: '01_RH-CURSOS_ATUAL', sha256: 'b'.repeat(64), modifiedAt: new Date('2026-01-02'), discoveredAt: new Date('2026-01-05'), lifecycleStatus: 'candidate' },
+      { sourceFileId: '2', rootKey: '02_RH-CURSOS_HISTORICO', sha256: 'c'.repeat(64), modifiedAt: new Date('2026-01-02'), discoveredAt: new Date('2026-01-06'), lifecycleStatus: 'candidate' },
+    ])).toBeNull();
   });
 
   it('scans files without following symlinks and preserves relative paths', async () => {
@@ -80,6 +88,11 @@ describe('Epic 6 extraction and chunks', () => {
     expect(result.status).toBe('quarantined');
     expect(result.errorCode).toBe('classification_excluded');
   });
+
+  it('emits measurable facts only for the document category being processed', () => {
+    expect(extractFacts('Valor total: R$ 1.234,56 em 07/08/2026.', 'nota.txt', 'boletos').map((fact) => fact.code)).toEqual(['amount', 'due_date']);
+    expect(extractFacts('Valor total: R$ 1.234,56 em 07/08/2026.', 'nota.txt', 'documentos')).toEqual([]);
+  });
 });
 
 describe('Epic 6 quota guard', () => {
@@ -87,5 +100,7 @@ describe('Epic 6 quota guard', () => {
     expect(decideQuota()).toBe('unknown');
     expect(decideQuota({ dbBytesUsed: 800, storageBytesUsed: 0, dbLimitBytes: 1000, storageLimitBytes: 1000, estimatedDbDelta: 1, estimatedStorageDelta: 0, guardRatio: 0.8 })).toBe('pause');
     expect(decideQuota({ dbBytesUsed: 0, storageBytesUsed: 0, dbLimitBytes: 1000, storageLimitBytes: 1000, estimatedDbDelta: 1, estimatedStorageDelta: 0, guardRatio: 0.8 })).toBe('allow');
+    expect(decideQuota({ dbBytesUsed: 0, storageBytesUsed: 0, dbLimitBytes: 1000, storageLimitBytes: 1000, estimatedDbDelta: -1, estimatedStorageDelta: 0, guardRatio: 0.8 })).toBe('unknown');
+    expect(decideQuota({ dbBytesUsed: Number.NaN, storageBytesUsed: 0, dbLimitBytes: 1000, storageLimitBytes: 1000, estimatedDbDelta: 1, estimatedStorageDelta: 0, guardRatio: 0.8 })).toBe('unknown');
   });
 });

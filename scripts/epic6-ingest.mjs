@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { createClient } from '@supabase/supabase-js';
+import { localEmbeddingProviderFromEnv } from '../packages/knowledge/src/embeddings.ts';
 import { runIngestion } from '../packages/knowledge/src/publisher.ts';
 
 const args = new Set(process.argv.slice(2));
@@ -22,6 +23,7 @@ if (mode === 'publish') {
   const quota = Object.fromEntries(numbers.map((name) => [name, Number(process.env[`EPIC6_${name.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase()}`])]));
   if (Object.values(quota).some((value) => !Number.isFinite(value))) throw new Error('publish_requires_EPIC6_quota_measurements');
   options.quota = quota;
+  options.embeddingProvider = localEmbeddingProviderFromEnv();
   client = createClient(url, key);
 }
 

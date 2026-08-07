@@ -1,12 +1,13 @@
 # RHub v2.0 — Documento de Arquitetura Fullstack (MVP)
 
-> **Status:** Draft v2.0
+> **Status:** Ativo v2.2 (as-built — MVP implementado + adendo arquitetural Epic 6)
 > **Autor:** @architect (Aria)
-> **Data:** 2026-06-24
-> **Fonte canônica:** `docs/prd.md` (v2.0, GO 9/10 @po Pax) + `docs/research/validacao-modelo-dados-vendas.md` (modelo de dados revisado e validado — @analyst Atlas)
+> **Data:** 2026-06-24 (v2.0) · 2026-07-06 (v2.1 as-built) · 2026-08-05 (v2.2 Epic 6)
+> **Fonte canônica:** `docs/prd.md` (v2.0 baseline + Epic 6 v2.2 implemented/Ready for Review) + `docs/research/validacao-modelo-dados-vendas.md` (modelo de dados revisado e validado — @analyst Atlas)
 > **Substitui:** `docs/architecture/architecture-v1-obsoleto.md` (arquitetura v1.0, baseada no PRD v1.0 B2C/EdTech descartado)
 > **Preset técnico ativo:** `nextjs-react` (`.aiox-core/data/technical-preferences.md`)
-> **Próximo passo:** Handoff → @data-engineer (Dara) para DDL/RLS/índices/migrations; @ux-design-expert (Uma) para design; depois @sm drafta Epic 1.
+> **Estado do MVP:** Épicos 1–4 **Done com QA gates** (Wave 2 closure, 2026-07-03). 19/20 stories Done; débito aberto: Story 3.5 (testes de integração financeira, status Ready). Schema implementado em `supabase/migrations/0000`–`0006`.
+> **Próximo passo:** executar o piloto do Epic 6 com as raízes autorizadas, quota medida e modelo local provisionado; ver §2.6 e migrations `0008`–`0012`.
 
 ---
 
@@ -16,15 +17,12 @@ Este é o documento unificado de arquitetura fullstack do **RHub v2.0** — a **
 
 **Regra constitucional aplicada (Artigo IV — No Invention):** toda decisão de arquitetura abaixo rastreia explicitamente a um FR/NFR do PRD v2.0, a uma recomendação da validação do modelo de dados, ou a uma constraint do handoff. Onde a decisão é escolha técnica de implementação sem requisito direto, está marcada `[DECISÃO-TÉCNICA]`. Onde decidi autonomamente algo deixado aberto, está marcado `[AUTO-DECISION]`.
 
-**O que NÃO está aqui (delegado a @data-engineer — Dara):**
-- DDL final, tipos exatos, índices, constraints físicas, enums e o SQL das policies RLS.
-- Migrations e `seed.sql`.
-- Este documento entrega o modelo **conceitual/lógico de alto nível** (entidades + relacionamentos) e os **princípios** de RLS — não o SQL de produção. Ver §12.1.
+**Epic 6 as-built:** DDL, tipos, índices, constraints, enums, migrations `0008`–`0012`, seeds e SQL/RLS estão detalhados em `docs/architecture/epic-6-*` e no diretório `supabase/migrations/`. O restante deste documento mantém o modelo conceitual/lógico do MVP e seus princípios de integração.
 
 **O que NÃO está aqui (delegado a @ux-design-expert — Uma):**
 - Wireframes, design system, tokens visuais. Ver §12.2.
 
-> ⚠️ **GATE NFR4 (congelamento de schema):** o modelo de dados abaixo está **validado contra fichas sintéticas** (1 ficha real de turma aberta + 2 fichas-exemplo sintéticas de in company e mentoria). As fichas de in company/mentoria confirmam a **forma/variabilidade** do modelo, **não os campos/valores exatos**. **Revalidar com 1–2 fichas/contratos REAIS adicionais antes de gerar migrations de produção do schema central de vendas (Epic 2).** O Epic 1 (fundação + catálogo) pode começar sem esse gate; o congelamento do schema de vendas o exige.
+> ✅ **GATE NFR4 — RESOLVIDO via waiver condicional (2026-07-03):** o fundador emitiu waiver formalizado por @po/@architect em `docs/qa/waivers/NFR4-waiver-condicional.md`. **Liberado:** deploy de produção e novas migrations para o núcleo validado com ficha real — fluxo turma aberta / setor público (~90% do faturamento), despesas/overhead, catálogo, storage e parcelamento (`parcela_num > 1`). **Freeze cirúrgico (administrativo):** elementos de schema específicos de **in company e mentoria/consultoria** (validados só contra fichas sintéticas) não devem registrar vendas reais em produção nem ser alterados por nova migration até revalidação com fichas reais. Aplicar as migrations `0000`–`0006` como estão é liberado.
 
 ---
 
@@ -48,6 +46,10 @@ O propósito do sistema é eliminar a **cegueira estratégica** da RH Cursos con
 |------------|---------|----------------------------------------------------------------------------------------------|-------------------|
 | 2026-06-23 | 1.0     | Arquitetura inicial do MVP a partir do PRD v1.0 (visão B2C/EdTech). Arquivada como obsoleta. | @architect (Aria) |
 | 2026-06-24 | 2.0     | Redefinição total para plataforma interna de gestão estratégica. Novo modelo de dados de vendas/empenho a partir do PRD v2.0 + validação do modelo de dados. v1.0 arquivada. | @architect (Aria) |
+| 2026-07-06 | 2.1     | Atualização **as-built** pós-MVP: Épicos 1–4 Done com gates; GATE NFR4 substituído pelo waiver condicional; §12.1 convertido de handoff pendente para registro do schema real (migrations `0000`–`0006`); estado real de testes (débito Story 3.5); mapeamento do Epic 5 expandido (6 stories); divergências de estrutura do repo documentadas (§6.1). Nenhuma decisão arquitetural da v2.0 revertida. | @architect (Aria) |
+| 2026-07-06 | 2.1.1   | Checklist executado (§15: 76%, NEEDS_WORK) e recomendações aplicadas: §16 novo (backup ADR-11 + workflow `db-backup.yml`, observabilidade mínima, formato de erro de API + `shared/api-error.ts`, aceite formal de rate limiting ADR-12, política de dependências, a11y tooling `jsx-a11y` ativo com débito de 34 warnings, tabela de rotas as-built). Pendências delegadas: ativação do backup (@devops), Story 3.5 (@dev), correção do débito a11y (@dev). | @architect (Aria) |
+| 2026-08-05 | 2.2     | **Adendo arquitetural Epic 6:** fronteiras CLI-first, ingestão/extração local, Postgres/Storage, knowledge base e aplicação; contrato lógico de consulta/RPC; política de binários no plano Free; processamento sem APIs externas; RLS/LGPD; observabilidade, replay/idempotência, rollback e compatibilidade com o domínio operacional. DDL, SQL/RLS final, índices e embedding permanecem delegados ao @data-engineer. | @architect (Aria) |
+| 2026-08-07 | 2.3     | **Epic 6 as-built:** migrations `0008`–`0012`, pacote `@rhub/knowledge`, CLI, APIs, pgvector/HNSW, RLS, Storage privado sem acesso direto, quota e purge validados em Supabase local; hardening registrado em `docs/architecture/epic-6-*`. | @architect (Aria) |
 
 ---
 
@@ -124,6 +126,99 @@ graph TD
 - **Feature-by-package (modular monolith):** monolito fatiado por função (catálogo/vendas/financeiro/painel) — _Rationale:_ permite acrescentar ROI/capacidade/NFS-e/documentos na Fase 2 sem refatorar o núcleo (Epic 5).
 
 ---
+
+### 2.6 Extensão arquitetural do Epic 6 — ingestão, warehouse e knowledge base
+
+> **Escopo as-built:** camada somente pesquisável para o acervo das duas raízes do HD, conforme `docs/prd.md#Epic 6` e `docs/stories/epics/epic-6-ingestao-documental/RUN-LOG.md`. As fronteiras e contratos desta seção são implementados nas migrations `0008`–`0012`, no pacote `@rhub/knowledge` e nas rotas server-side; modelo local 384d e fallback textual estão congelados para o piloto.
+
+#### 2.6.1 Fronteiras de responsabilidade
+
+| Fronteira | Responsabilidade | Não faz |
+|-----------|------------------|---------|
+| **CLI local (control plane)** | Descoberta read-only, `dry-run`, classificação, hash, seleção de versão, orquestração, retomada, relatório e replay. Executa a partir das duas raízes montadas no HD. | Não concede acesso à aplicação, não publica segredos e não altera tabelas operacionais. |
+| **Extração/OCR** | Leitura de arquivos permitidos, extração de texto/tabelas/XML, normalização, localização (página/seção/linha) e estados explícitos (`succeeded`, `needs_ocr`, `unsupported`, `failed`). OCR pode ser executado localmente; execução dentro do Supabase só quando o componente suportado estiver definido. | Não envia conteúdo para APIs externas; não trata certificados, chaves, credenciais ou arquivos em quarentena. |
+| **Supabase Postgres** | Catálogo de fontes/versões, estados de execução, texto normalizado, fatos com proveniência, links candidatos e artefatos de busca. É a fonte da camada pesquisável, não do domínio operacional. | Não promove fatos automaticamente para `cliente`, `venda`, `pagamento`, `despesa`, `documento` ou indicadores oficiais. |
+| **Supabase Storage** | Guarda opcional de originais do piloto, sempre em bucket privado **dedicado à camada de conhecimento**, separado de `documentos-privados`, quando a guarda de cota permitir. | Não é destino obrigatório do acervo completo; não há bucket público nem URL permanente para conteúdo sensível. |
+| **Knowledge base** | Organiza documentos vigentes, chunks, metadados, sensibilidade, referências de origem e representação textual/vetorial produzida localmente ou no Supabase. | Não redefine a regra de versão, não perde versões históricas e não expõe chunks sem autorização. |
+| **Aplicação RHub (`apps/web`)** | Oferece busca, consulta de fatos e citações de origem por service layer/Route Handler, com sessão do usuário e RLS. | Não lê o HD, não chama `service_role` no browser e não acessa tabelas de ingestão diretamente pela UI. |
+
+#### 2.6.2 Fluxo de dados e princípio CLI-first
+
+```mermaid
+flowchart LR
+    HD["HD: atual + histórico"] --> SCAN["CLI local: scan/dry-run"]
+    SCAN --> CLASS["classificação + quarentena"]
+    CLASS --> EXTRACT["extração/OCR local"]
+    EXTRACT --> CAT["Postgres: catálogo + estados"]
+    EXTRACT --> FACT["Postgres: fatos com proveniência"]
+    EXTRACT --> KB["Knowledge base: texto/chunks/representação semântica"]
+    CLASS -. "originais elegíveis no piloto" .-> STORE["Storage privado (opcional)"]
+    CAT --> API["Service layer + RPCs autorizadas"]
+    FACT --> API
+    KB --> API
+    STORE --> API
+    API --> APP["RHub: busca, RAG e fatos"]
+```
+
+O caminho suportado é `scan → classify → extract → publish → verify`, sempre iniciado pelo CLI. A aplicação pode consultar dados já publicados, mas não é requisito para escanear ou reprocessar o HD. Cada etapa recebe um identificador de execução e mantém estados monotônicos; falhas não são convertidas em sucesso silencioso. O pipeline deve permitir uma execução local contra Supabase local antes de publicar no projeto Free.
+
+#### 2.6.3 Contrato lógico de consulta e RPC
+
+O contrato abaixo é estável para a camada de aplicação; os nomes físicos de funções, tabelas, tipos e índices são decisão do @data-engineer.
+
+**Entrada lógica (`KnowledgeSearchQuery`):**
+
+- `query`: texto da pergunta ou termos exatos;
+- `mode`: `text`, `semantic` ou `hybrid` (padrão `hybrid`);
+- `filters`: categoria, período, sensibilidade e vínculo opcional a entidade do RHub;
+- `current_only`: padrão `true` — consulta a versão vigente, mantendo opção explícita de auditoria histórica;
+- `limit` e cursor estável para paginação.
+
+**Saída lógica (`KnowledgeSearchResult`):** cada item retorna identificador do documento e versão, título/nome, trecho, pontuação textual e/ou semântica, caminho de origem, página/seção/linha quando disponível, categoria, sensibilidade, confiança de extração e referências às entidades/fatos relacionados. O resultado deve indicar se o original está no Storage ou permanece no HD; nunca retornar o binário diretamente em uma consulta.
+
+**Operações de serviço/RPC:**
+
+1. `search_knowledge(query)` — busca textual, semântica ou híbrida com os filtros acima;
+2. `get_knowledge_document(id, version?)` — metadados, trechos autorizados e citações;
+3. `search_warehouse_facts(filters)` — fatos mensuráveis com valor, unidade, confiança, status de validação e proveniência;
+4. `get_ingestion_run(id)` — estado, contagens, erros sanitizados, bytes e cota estimada.
+
+As operações são chamadas server-side pela service layer, propagam a sessão autenticada para RLS e aplicam limite/paginação. A UI nunca monta SQL nem faz `supabase.from(...)` para esse domínio. O contrato deve retornar erro seguro no envelope de API existente (§16.3), sem conteúdo de PII em mensagens de erro.
+
+#### 2.6.4 Binários e cota do plano Free
+
+- O HD permanece a fonte autoritativa dos originais quando o arquivo não for publicado. O catálogo guarda caminho, tamanho, MIME, timestamps e SHA-256 para permitir reprocessamento e auditoria.
+- O Storage privado recebe somente originais escolhidos pelo piloto e aprovados pela guarda de cota. Não há compromisso de copiar os ~42 GB nem de publicar automaticamente todos os binários.
+- A decisão de publicar um binário é feita antes do upload, com estimativa de bytes e margem de segurança baseada no uso real do projeto; ao atingir o limite configurado, a execução pausa e registra `quota_blocked`, permitindo retomada posterior.
+- Conteúdo extraído (texto/tabelas/fatos) pode ser publicado sem o original, desde que a referência ao HD permaneça. A aplicação deve sinalizar ao usuário quando a citação exige abrir o original fora do Supabase.
+- Upload deve ser retomável e verificável por checksum. Objetos incompletos ou que falhem na verificação não entram na versão vigente.
+
+#### 2.6.5 Processamento local/Supabase e exclusões
+
+Todo parser, OCR e geração de representação semântica deve executar no Mac/ambiente local ou em componentes do próprio Supabase. O desenho não autoriza envio a APIs externas de OCR, LLM, embeddings, armazenamento ou telemetria de conteúdo. O pipeline deve bloquear antes de abrir arquivos `.pfx`, `.pem`, `.key`, credenciais, certificados, temporários e itens não classificados; apenas seus metadados mínimos de quarentena podem ser registrados.
+
+#### 2.6.6 RLS, Storage privado e LGPD
+
+- Todas as relações da camada `private_ingestion`, `knowledge` e `warehouse` devem nascer com RLS; sessão anônima é negada por padrão.
+- O acesso efetivo fica limitado às duas contas internas provisionadas (fundador e diretora), sob o papel existente `gestor_interno`; criação de novas contas ou papéis exige decisão explícita e nova validação de acesso.
+- Originais publicados usam bucket privado dedicado à camada de conhecimento (separado de `documentos-privados`) e signed URL emitida server-side após autorização. `service_role` permanece exclusivamente no servidor/CLI controlado, nunca no browser.
+- A classificação de sensibilidade acompanha documento, versão, chunk e fato. CPF, dados de participantes e valores financeiros são restritos; logs, métricas e erros usam IDs/contagens/checksums e não texto bruto.
+- Expurgo LGPD deve remover ou anonimizar o conteúdo autorizado sem apagar a trilha mínima de auditoria necessária. Versões históricas não são tornadas vigentes novamente sem ação explícita.
+
+#### 2.6.7 Observabilidade, replay, idempotência e rollback
+
+- Cada execução tem `run_id`, modo (`dry-run`/publicação), origem, versão do pipeline e relógio de início/fim. O relatório registra candidatos, publicados, ignorados, quarentenados, `needs_ocr`, `unsupported`, `failed`, bytes e estimativa de cota.
+- Logs são estruturados e sanitizados; o texto do documento e PII não entram em stdout, logs do Supabase, Vercel ou GitHub Actions. Alertas tratam falhas de execução, cota e publicação incompleta.
+- Idempotência usa SHA-256 + identidade lógica do arquivo + versão vigente. Repetir um `run_id` ou replayar por arquivo não duplica catálogo, chunks ou fatos; cada tentativa fica auditável.
+- Replay relê a fonte ainda disponível e grava uma nova tentativa/versão do extrator. Uma mudança de parser/embedding não sobrescreve silenciosamente a evidência anterior; a versão vigente só avança após verificação.
+- Rollback é lógico: marcar a tentativa publicada como inválida/superseded, retirar sua elegibilidade de busca e, se necessário, remover apenas o objeto de Storage não referenciado. A fonte, checksums e histórico de execução permanecem. Restauração de dados persistidos usa o backup existente (§16.1), não reescrita manual de tabelas operacionais.
+
+#### 2.6.8 Compatibilidade com o domínio operacional
+
+- A tabela operacional `documento` continua representando anexos vinculados a `venda`; documentos gerais do HD não serão forçados nessa relação. A knowledge base terá sua própria fronteira e poderá manter vínculo opcional, somente de leitura, com IDs operacionais.
+- Nenhuma etapa do Epic 6 grava ou atualiza `cliente`, `venda`, `entrega`, `pagamento`, `despesa`, `participante` ou views/RPCs financeiras existentes. Fatos extraídos exigem validação humana e story posterior para eventual promoção.
+- A service layer existente continua o único acesso da aplicação. Um pacote de ingestão/knowledge pode ser adicionado ao monolito, mas não cria microsserviço, fila ou banco paralelo sem nova decisão arquitetural.
+- Testes de integração devem provar isolamento das migrations/tabelas existentes, RLS para os dois usuários, replay idempotente, citação de origem e rollback lógico. O CLI permanece executável sem UI, em conformidade com `CLI First → Observability Second → UI Third`.
 
 ## 3. Tech Stack
 
@@ -324,7 +419,7 @@ stateDiagram-v2
 - **Público (90%):** `Proposta → Empenhado → Realizado → NF Emitida → Liquidado → Pago` (FR5).
 - **Privado (~10%):** `Proposta → Pago` (FR6).
 - Transições inválidas **bloqueadas** (Story 2.4 AC4) — validar na service layer **e** via constraint/trigger no banco (defesa dupla). Cada transição grava `transicao_status` (auditoria + base para "previsão de faturamento" que usa empenho→pagamento de 15–30 dias, FR20).
-- **`[AUTO-DECISION]`** Tabela de transições válidas como dado (não hardcode) → razão: PRD trata o ciclo como regra de negócio central; externalizar permite ajuste sem deploy e é testável. **Ponto para @data-engineer:** modelar como CHECK/trigger ou tabela `transicao_permitida`.
+- **`[AUTO-DECISION]`** Tabela de transições válidas como dado (não hardcode) → razão: PRD trata o ciclo como regra de negócio central; externalizar permite ajuste sem deploy e é testável. **✅ IMPLEMENTADO (as-built):** tabela data-driven `transicao_permitida` + trigger de validação em `supabase/migrations/0003_sales_core.sql`; histórico append-only em `transicao_status`.
 
 ### 4.5 Cálculo financeiro — margem de contribuição (FR15, NFR5)
 
@@ -361,7 +456,7 @@ export type CategoriaDespesa = 'direta' | 'overhead_fixo' | 'proporcional';
 ### 5.1 Princípios
 
 1. **RLS ON em todas as tabelas de dados.** Nenhuma tabela exposta sem policy (NFR2).
-2. **Papel lido do `profiles`, não do JWT editável.** Função `current_role()` (`security definer`) lê `profiles.papel` do usuário autenticado. `[AUTO-DECISION]` evita forja de papel via metadata do token.
+2. **Papel lido do `profiles`, não do JWT editável.** Função `current_papel()` (`security definer` — nome as-built em `0001`; o plano original dizia `current_role()`) lê `profiles.papel` do usuário autenticado. `[AUTO-DECISION]` evita forja de papel via metadata do token.
 3. **`service_role` nunca no browser.** Operações administrativas que precisam furar RLS rodam server-side.
 4. **Storage privado por padrão.** Documentos (empenho/contrato/NF) em **bucket privado**; acesso só via **signed URL** emitida server-side após checar sessão (FR9/NFR3). Nunca bucket público — documentos contêm dados sensíveis de órgãos públicos.
 5. **Minimização LGPD:** PII de participantes acessível só a usuários autenticados internos; nenhum dado pessoal exposto em rota pública; `ON DELETE CASCADE` coerente para exclusão/expurgo.
@@ -389,7 +484,7 @@ export type CategoriaDespesa = 'direta' | 'overhead_fixo' | 'proporcional';
 
 Teste de integração provando que **um usuário não autenticado não lê nada** e que a separação por papel (quando ativada) é respeitada. Roda contra Supabase local (§8). É o teste de segurança mais crítico do MVP, ao lado do cálculo de margem.
 
-**Ponto para @data-engineer:** escrever policies de cada tabela + Storage policy do bucket privado; função `current_role()`; coluna `profiles.papel` imutável pelo próprio usuário; `ON DELETE CASCADE` para expurgo LGPD.
+**✅ Entregue por @data-engineer (as-built):** policies de cada tabela + Storage policy do bucket privado (`0006`); função `current_papel()` + `is_gestor_interno()` (`0001`); `profiles.papel` imutável pelo próprio usuário via `prevent_self_papel_change()` (`0001`); `ON DELETE CASCADE` para expurgo LGPD.
 
 ---
 
@@ -417,7 +512,7 @@ RHub/                                  # repo existente (NÃO reinicializar)
 │       └── package.json
 ├── packages/                          # módulos internos por função
 │   ├── shared/                        # tipos (gerados do schema), Zod schemas, enums, utils
-│   ├── auth/                          # helpers de sessão, current_role, guards
+│   ├── auth/                          # helpers de sessão, current_papel, guards
 │   ├── catalogo/                      # domínio: ofertas, entregas, cronograma (M2)
 │   ├── vendas/                        # domínio: venda, itens, participantes, pagamentos, status, documentos (M1)
 │   ├── financeiro/                    # domínio: custos diretos, despesas, cálculo de margem (M3)
@@ -435,6 +530,16 @@ RHub/                                  # repo existente (NÃO reinicializar)
 - **Um app, vários packages:** deploy único (monolito serverless) com fronteiras de domínio. Fase 2 (ROI, capacidade, NFS-e, geração de documentos) entra como novo pacote consumindo `shared`/`auth` sem mexer no núcleo.
 - **Service layer por package:** o app importa `vendas.registrarVenda()`, `financeiro.calcularMargemEntrega()` — testáveis isoladamente e desacopladas do React.
 - `[AUTO-DECISION]` `supabase/` no root → é infra de banco compartilhada; é onde @data-engineer trabalha e onde o CLI `supabase` espera as migrations.
+
+### 6.1 Divergências de estrutura observadas (as-built, 2026-07-06)
+
+A estrutura implementada **confere** com o planejado: `apps/web` ✓, os 7 packages (`shared`, `auth`, `catalogo`, `vendas`, `financeiro`, `painel`, `config`) ✓, `supabase/migrations` ✓. Divergências detectadas no root do repo:
+
+| Artefato | Estado | Avaliação |
+|----------|--------|-----------|
+| `rhub-frontend/` | **61 arquivos git-tracked** — app Next.js standalone com "Team Dashboard", "Executive Dashboard" e "Hiring Workflow" | ⚠️ **Órfão:** o conteúdo (gestão de equipe/contratação) não rastreia a nenhum FR do PRD v2.0 nem à v1 EdTech. Aparenta ser protótipo UX de exploração paralela. **Recomendação: arquivar ou remover** — decisão do dono do produto, não executada unilateralmente (Artigo IV). Enquanto existir, NÃO é parte da arquitetura: o app oficial é `apps/web`. |
+| `src/` (root) | Vazio, não trackeado | Resíduo; remoção segura quando conveniente. |
+| `outputs/` (root) | Não previsto na estrutura | Artefato de tooling; fora da arquitetura da aplicação. |
 
 ---
 
@@ -474,6 +579,11 @@ RHub/                                  # repo existente (NÃO reinicializar)
 - **Playwright** só smoke, pós-deploy.
 - Testes de integração no CI (Story 1.1) usando Supabase local em container.
 
+### 8.3 Estado real da cobertura (as-built, 2026-07-06)
+
+- Épicos 1–4 passaram pelos QA gates (Wave 2 closure) com as coberturas unit/componente exigidas pelas respectivas stories.
+- ⚠️ **Débito aberto — Story 3.5 (`status: Ready`):** os **testes de integração financeira** (cálculo de margem + views/RPCs de `0005` contra Supabase local) ainda não foram implementados. Este é exatamente o caminho crítico nº 1 da tabela §8.1 — enquanto a Story 3.5 não fechar, a proteção do cálculo de margem depende só dos testes unitários. **Prioridade recomendada: fechar antes de iniciar o Epic 5.**
+
 ---
 
 ## 9. Padrões e Convenções
@@ -508,9 +618,33 @@ RHub/                                  # repo existente (NÃO reinicializar)
 | **Epic 2 — Vendas & Ciclo do Empenho (M1)** | Venda central, cliente polimórfico, participantes, pagamentos 1:N, máquina de status, documentos | `packages/vendas`, tabelas de venda + RLS, Storage privado, máquina de estados | Depende só do Epic 1 (catálogo p/ referenciar oferta/entrega). Sem dependência para frente. |
 | **Epic 3 — Despesas & Margem (M3)** | Custos diretos por entrega, despesas, cálculo de margem | `packages/financeiro`, `custo_direto`+`despesa`, VIEW/RPC de margem | Depende do Epic 2 (receita das vendas). Ordem correta. |
 | **Epic 4 — Painel Estratégico (M4)** | Agregações: receita, lucro curso/canal, previsão | `packages/painel`, VIEWs/RPCs sobre M1+M3 | **Último epic = correto:** leitura agregada do que os anteriores produziram (NFR2). |
-| **Epic 5 — Roadmap Fase 2** | ROI, capacidade, geração de docs, logística, NFS-e | Novos packages; schema já preparado (oferta material/assinatura, pagamento 1:N) | Fora do MVP. Schema não bloqueia. |
+| **Epic 5 — Roadmap Fase 2** | ROI, capacidade, geração de docs, logística, NFS-e, materiais/assinaturas | Novos packages; schema já preparado (oferta material/assinatura, pagamento 1:N) | Fora do MVP. Schema não bloqueia. Detalhe em §10.1. |
 
 **Conclusão de coerência técnica:** o sequenciamento do PRD v2.0 é **tecnicamente sólido** — cada epic só depende de capacidades já entregues. Confirmo o GO do @po do ponto de vista de arquitetura.
+
+### 10.1 Epic 5 — mapeamento arquitetural por story (as-built, stories em Draft)
+
+> As 6 stories do Epic 5 existem em `docs/stories/5.*.story.md` (status Draft). O mapeamento abaixo indica **o que a arquitetura implementada já suporta** e **onde cada story se encaixa** — não substitui a validação do @po nem antecipa requisitos não escritos (Artigo IV).
+
+| Story | Encaixe arquitetural | O que o schema/arquitetura já suporta | Atenção |
+|-------|---------------------|----------------------------------------|---------|
+| **5.1 ROI por canal** | Extensão de `packages/painel` (nova VIEW/RPC sobre M1+M3) | `despesa_nao_direta.canal_id` (marketing por canal, FR19) + `vw_lucro_por_canal` já existem | Mesmo padrão ADR-6: derivado, nunca persistido |
+| **5.2 Capacidade/contratação** | Provável novo package ou extensão de `painel` | `entrega` com datas/sessões é a base de qualquer cálculo de capacidade | Requisitos ainda abertos — validar com @po antes de assumir modelo |
+| **5.3 Geração automática de documentos** | Novo package (ex.: `documentos`) consumindo `shared`/`vendas` | `documento` hoje só **armazena/vincula** (FR9); geração é capacidade nova | Avaliar biblioteca de template no servidor; manter bucket privado + signed URL (ADR-9) |
+| **5.4 Logística de entrega** | Extensão de `catalogo`/`entrega` ou novo package | `entrega` (modalidade, local, datas) é o gancho natural | Pode exigir novas entidades — schema não preparado além de `entrega` |
+| **5.5 Emissão de NFS-e** | Novo package + integração externa (primeira do sistema) | `venda.nota_fiscal` (jsonb) registra NF **manualmente** hoje (FR8) | ⚠️ Pesquisa de viabilidade ANTES de prometer (§14.6); primeira dependência externa paga — atenção ao teto R$200 (NFR1) |
+| **5.6 Materiais e assinaturas** | Extensão de `catalogo`/`vendas` | Enums `tipo_oferta` (`material`, `assinatura`) e `modelo_preco` (`recorrente`) + pagamento 1:N já no schema (ADR-4) | 🔒 **Freeze cirúrgico NFR4:** `modelo_preco = recorrente` permanece congelado até revalidação (waiver §4.5); UI de recorrência exige resolver isso primeiro |
+
+### 10.2 Epic 6 — mapeamento arquitetural e sequência de handoffs
+
+| Story | Fronteira primária | Resultado arquitetural | Dependência/gate |
+|-------|---------------------|------------------------|------------------|
+| **6.1 Fundação de ingestão e catálogo** | CLI local + catálogo Postgres | `dry-run`, classificação/quarentena, SHA-256, versões vigentes, estados de extração e relatório reprocessável | Este adendo; DDL/RLS do @data-engineer; refinamento @sm; validação @po |
+| **6.2 Warehouse de fatos** | Extração + `warehouse` | Fatos pesquisáveis, confiança, localização, validação humana e links somente leitura | 6.1; catálogo/DDL de fatos do @data-engineer |
+| **6.3 Knowledge base/busca híbrida** | Knowledge base + service layer/RPC | Chunks, busca textual/semântica, filtros, citações e versão vigente | 6.1; modelo/dimensão/índices e contrato físico do @data-engineer |
+| **6.4 Piloto e operação** | Storage privado + observabilidade | Guarda de cota Free, retomada, RLS, replay, rollback e relatório de qualidade | 6.1–6.3; integração da aplicação e gate @qa |
+
+O sequenciamento preserva `CLI First → Observability Second → UI Third`: a primeira evidência é um relatório de execução reproduzível, a segunda é a medição de qualidade/cota, e somente depois a busca é ligada a uma tela do RHub. Nenhuma story do Epic 6 pode alterar o domínio operacional por efeito colateral.
 
 ---
 
@@ -528,30 +662,41 @@ RHub/                                  # repo existente (NÃO reinicializar)
 | **ADR-8** | **Papel único `gestor_interno`** no MVP, com coluna `papel` preparada | Hardcode sem papel; ou papéis completos já | Não inventar papéis (Artigo IV — questão aberta), mas deixar gancho evita retrofit de RLS quando o fundador definir. |
 | **ADR-9** | **Storage privado + signed URL** para documentos | Bucket público | Documentos de órgãos públicos contêm dados sensíveis; LGPD exige acesso controlado server-side. |
 | **ADR-10** | **Sem auto-cadastro**; usuários internos criados via Studio/convite | Signup público | Ferramenta interna, poucos usuários; reduz superfície de ataque. |
+| **ADR-11** | **Backup lógico diário via GitHub Actions** (pg_dump + GPG, artifact 30d) | Upgrade Supabase paid (PITR); sem backup | Free tier não tem backup automático e o histórico de vendas é ativo comercial (NFR6). Actions + artifact = R$0 (NFR1). Dump criptografado (LGPD). Workflow: `.github/workflows/db-backup.yml`; ativação por @devops (§16.1). |
+| **ADR-12** | **Aceitar formalmente ausência de rate limiting no MVP** | Rate limit no middleware; WAF | Superfície mínima: uso interno, sem signup público (ADR-10), RLS nega não autenticados, free tiers têm limites implícitos de plataforma. Reavaliar se surgir endpoint público ou integração externa (Epic 5/NFS-e) — §16.4. |
+| **ADR-13** | **CLI local como control plane da ingestão** | Job iniciado pela UI; serviço de ingestão separado | O HD é fonte local, o processo precisa de dry-run/replay e o princípio do projeto é CLI-first; a aplicação somente consulta resultados publicados (§2.6.1–2.6.2). |
+| **ADR-14** | **Camada pesquisável isolada do domínio operacional** | Reutilizar `documento`/`venda` para o acervo histórico; promover fatos automaticamente | Preserva a fonte oficial de vendas e evita corrupção por extração incerta; vínculos com IDs operacionais são opcionais e somente leitura (§2.6.8). |
+| **ADR-15** | **Binários ficam no HD por padrão; Storage privado só no piloto com quota guard** | Copiar todo o acervo para Storage; bucket público | O plano Free não comporta o acervo completo; manter checksum e caminho permite rastreabilidade sem compromisso de capacidade (§2.6.4). |
+| **ADR-16** | **Processamento exclusivamente local/Supabase e RLS-first** | APIs externas de OCR/LLM/embeddings; autorização na UI | Requisito do fundador e minimização LGPD: conteúdo sensível não deixa o ambiente controlado; somente as duas contas internas consultam via service layer/RPC (§2.6.5–2.6.6). |
+| **ADR-17** | **Replay/idempotência e rollback lógico como propriedades do pipeline** | Reprocessar por overwrite; apagar histórico em caso de erro | SHA-256 + versão vigente permitem repetir sem duplicar; invalidar tentativa preserva evidência e auditoria (§2.6.7). |
 
 ---
 
 ## 12. Handoffs Explícitos
 
-### 12.1 → @data-engineer (Dara) — DDL, índices, RLS, Storage, migrations
+### 12.1 → @data-engineer (Dara) — DDL, índices, RLS, Storage, migrations — ✅ ENTREGUE (as-built)
 
-> ⚠️ **GATE NFR4:** o schema central de vendas está **validado contra fichas SINTÉTICAS**. **Revalidar com 1–2 fichas/contratos REAIS (in company, mentoria, venda pública) antes de gerar migrations de produção do Epic 2.** Epic 1 pode prosseguir.
+> **Estado (2026-07-06):** o handoff foi executado. O schema vive em `supabase/migrations/0000`–`0006`. O GATE NFR4 foi resolvido via **waiver condicional** (`docs/qa/waivers/NFR4-waiver-condicional.md`) — núcleo turma aberta/pública liberado; freeze cirúrgico administrativo sobre elementos específicos de in company/mentoria (incl. `modelo_preco = recorrente`).
 
-1. **DDL final** das entidades de §4 com tipos exatos, PKs/FKs, defaults, timestamps. Definir enums (`tipo_pessoa`, `tipo_oferta`, `modelo_preco`, `status_venda`, `forma_pagamento`, `categoria_despesa`).
-2. **Cliente polimórfico:** `tipo_pessoa ∈ {PJ,PF}`, `documento` UNIQUE, IE nullable, `natureza ∈ {publico,privado}`.
-3. **Máquina de status (FR5/FR6):** decidir CHECK/trigger vs. tabela `transicao_permitida`; bloquear transições inválidas no banco (defesa dupla com a service layer); gravar `transicao_status` (append-only).
-4. **Pagamento 1:N (parcelas)** por venda — vencimento/status por parcela.
-5. **Custos diretos vinculados à `entrega`** (base da margem); `despesa_nao_direta` sem vínculo a entrega.
-6. **Cálculo financeiro como VIEW/RPC** (NFR2): margem por entrega, lucro por curso, lucro por canal, receita consolidada, previsão (empenho→pagamento 15–30d). **Sem campo persistido derivado** (ou justificar materialização por volume). Cobrir com testes de integração (Story 3.3 AC3).
-7. **`venda.valor_total`:** decidir VIEW vs. coluna gerada (preferir derivar — NFR2).
-8. **RLS:** policies de todas as tabelas conforme matriz §5.3 (MVP = autenticado tem acesso); função `current_role()` (`security definer`) lendo `profiles.papel`; coluna `papel` imutável pelo próprio usuário; deixar estrutura pronta para granularidade futura (§5.2).
-9. **Storage:** bucket **privado** `documentos-privados`; policy negando acesso direto; fluxo de **signed URL** server-side (FR9/NFR3).
-10. **LGPD:** `ON DELETE CASCADE` coerente para expurgo; minimização de PII de participantes.
-11. **Trigger** `on auth.users insert` → cria `profiles` com `papel='gestor_interno'`.
-12. **Índices** dos caminhos quentes: pipeline de vendas por status; entregas por data (cronograma); custos por entrega (margem); pagamentos por venda; agregações do Painel por período/curso/canal.
-13. **Migrations** em `supabase/migrations/` + `seed.sql` (ofertas e canais de exemplo).
+Registro do que foi implementado, por migration:
+
+| Migration | Conteúdo | Pontos do handoff cobertos |
+|-----------|----------|---------------------------|
+| `0000_init_extensions_helpers.sql` | Extensions + helper `touch_updated_at()` | Fundação |
+| `0001_foundation_profiles.sql` | `profiles`; **`current_papel()`** (security definer — o doc previa o nome `current_role()`, implementado como `current_papel()`), `is_gestor_interno()`; trigger `on_auth_user_created` → `handle_new_user()` cria profile `gestor_interno`; `prevent_self_papel_change()` torna `papel` imutável pelo próprio usuário | 8, 11 |
+| `0002_catalog_oferta_entrega_canal.sql` | `canal`, `oferta`, `entrega`; enums `tipo_oferta`, `modelo_preco` (header: NOT GATED) | 1 (parcial) |
+| `0003_sales_core.sql` | `cliente` (polimórfico PJ/PF, `documento` UNIQUE), `venda`, `item_venda`, `participante`, `pagamento` (1:N parcelas), `documento`; máquina de estados via tabela data-driven **`transicao_permitida`** + trigger; `transicao_status` append-only. `venda.valor_total` **não persistido** — derivado via `vw_venda_total` | 1, 2, 3, 4, 7 |
+| `0004_finance_costs.sql` | `custo_direto` (vinculado a `entrega`), `despesa_nao_direta` (sem vínculo; `canal_id` nullable) | 5 |
+| `0005_finance_views_rpcs.sql` | VIEWs derivadas: `vw_venda_total`, `vw_pagamento_venda`, `vw_item_peso_entrega`, `vw_receita_entrega`, `vw_margem_entrega`, `vw_lucro_por_curso`, `vw_lucro_por_canal`, `vw_receita_consolidada`; RPC `previsao_faturamento()`. Zero campo persistido derivado (ADR-6 cumprido) | 6, 7 |
+| `0006_storage_documentos_privados.sql` | Bucket privado `documentos-privados` + policies; acesso via signed URL server-side | 9 |
+
+- **RLS/LGPD (pontos 8, 10):** policies aplicadas conforme matriz §5.3; validadas nos QA gates dos Épicos 1–2.
+- **Índices (ponto 12) e `seed.sql` (ponto 13):** implementados nas migrations correspondentes.
+- ⚠️ **Cobertura de teste do ponto 6 (integração das views financeiras):** pendente — Story 3.5 (ver §8.3).
 
 ### 12.2 → @ux-design-expert (Uma) — Design
+
+> **Estado (2026-07-06):** a UI dos Épicos 1–4 foi implementada e passou pelos QA gates. O protótipo standalone `rhub-frontend/` no root **não corresponde** ao escopo do PRD v2.0 e está flagado como órfão em §6.1. Os itens abaixo permanecem como referência do que foi pedido.
 
 1. Wireframes das Core Screens (PRD §UI): **cadastro de venda** (espelhando a ficha real — cliente, oferta/entrega, canal, responsável, N participantes, pagamento, status, anexos) e **Painel Estratégico** (receita, lucro por curso/canal, previsão).
 2. **Pipeline de vendas por status do empenho** como visão central (avanço de status como ação visível).
@@ -559,11 +704,24 @@ RHub/                                  # repo existente (NÃO reinicializar)
 4. Web Responsive (desktop-first, uso interno), **WCAG AA**; branding sóbrio RH Cursos (guia de marca pendente do fundador — coordenar).
 5. Estados visuais: status da venda (Proposta→…→Pago), distinção clara entre margem de contribuição e (futuro) lucro líquido rateado.
 
-### 12.3 → @sm (River) — antes do draft do Epic 1
+### 12.3 → @sm (River) — antes do draft do Epic 1 — ✅ EXECUTADO
 
-- Limpar `docs/stories/` de artefatos órfãos da visão v1 (o @po sinalizou `epic-5-social-sharing-distribution.md` e `5.1.linkedin-share-service.md`) para evitar colisão de IDs com o Epic 5 v2.0.
-- Story 1.1 ("padrões base conforme @architect") só inicia após este handoff de arquitetura (dependência soft).
-- Story 1.2 (auth) deve carregar como Dev Note a expectativa de **RLS + LGPD** (§5).
+- ~~Limpar `docs/stories/` de artefatos órfãos da visão v1~~ → artefatos v1 arquivados em `docs/stories/_v1-obsoleto/`; Epic 5 v2.0 draftado sem colisão de IDs.
+- ~~Story 1.1 só inicia após este handoff~~ → Épicos 1–4 concluídos (Done com gates).
+- ~~Story 1.2 (auth) com Dev Note de RLS + LGPD~~ → implementado (`0001` + middleware; §5, §7).
+
+### 12.4 → @data-engineer (Dara) — Epic 6 — ✅ EXECUTADO (as-built)
+
+O handoff foi executado e validado. O desenho e a implementação cobrem:
+
+- migrations `0008`–`0012` para catálogo, versões, documentos, chunks, fatos, RPCs e hardening;
+- catálogo mínimo de fatos por categoria e níveis de sensibilidade;
+- `pgvector` 384d, HNSW cosine, chunking determinístico e adaptador local-only E5;
+- RPCs `search_knowledge`, `get_knowledge_document`, `get_knowledge_original`, `search_warehouse_facts`, `get_ingestion_run` e `validate_warehouse_fact`;
+- RLS forçada, Storage privado sem acesso direto ao client, checksum, purge e quota guard;
+- integração/replay/RLS/semantic search/purge contra Supabase local.
+
+**Próximo gate:** revisão do relatório do piloto, provisionamento do modelo local e decisão de expansão do corpus; nenhuma mutação automática do domínio operacional é permitida.
 
 ---
 
@@ -572,13 +730,16 @@ RHub/                                  # repo existente (NÃO reinicializar)
 | # | Risco | Prob. | Impacto | Mitigação |
 |---|-------|-------|---------|-----------|
 | R1 | **Cálculo de margem errado** → decisão estratégica errada | Média | Crítico | Cálculo só em VIEW/RPC/service testada; testes de integração obrigatórios (§8.1, Story 3.3 AC3) |
-| R2 | **Schema de vendas congelado sobre fichas sintéticas** diverge do real | Média | Alto | **GATE NFR4:** revalidar com fichas reais antes das migrations do Epic 2 (§12.1) |
+| R2 | **Schema de vendas congelado sobre fichas sintéticas** diverge do real | Média→Baixa (residual) | Alto→Médio | **RESOLVIDO PARCIALMENTE via waiver condicional NFR4 (2026-07-03):** núcleo turma aberta/pública validado com ficha real e liberado; risco residual isolado nos elementos de in company/mentoria sob **freeze cirúrgico** até revalidação com fichas reais (`docs/qa/waivers/NFR4-waiver-condicional.md`) |
 | R3 | **RLS mal escrita / Storage público** vaza PII de órgão público (LGPD) | Média | Crítico | RLS-first + bucket privado + signed URL; teste de acesso negado obrigatório (§5.4) |
 | R4 | **Estouro de free tier** → custo > R$200 | Baixa | Alto | Sem serviços pagos; limite de tamanho de documento; monitorar uso |
 | R5 | **Escopo solo** estoura | Média | Alto | Fatiamento incremental por epic; e2e só smoke; recorrência/NFS-e fora do MVP |
 | R6 | **Lock-in Supabase** | Certa | Médio | Aceito (trade-off velocidade/custo); service layer isola acesso a dados |
 | R7 | **Drift de tipos FE/BE** | Média | Médio | `supabase gen types` + tipos só em `packages/shared` |
 | R8 | **Recorrência/assinatura** vira retrofit doloroso | Média | Médio | Pagamento 1:N e oferta `assinatura` já no schema (ADR-4); só a UI fica p/ Fase 2 |
+| R9 | **Cota Free insuficiente para binários/texto/índices do piloto** | Alta | Alto | HD permanece fonte autoritativa; quota guard antes do upload, pausa retomável e medição real antes de ampliar (§2.6.4) |
+| R10 | **Extração/OCR ou embedding local gerar fato incorreto** | Média | Alto | Estados explícitos, confiança, localização, validação humana, versões de extrator e nenhuma promoção automática (§2.6.2/2.6.7) |
+| R11 | **RLS/Storage da nova camada divergir do domínio existente** | Média | Crítico | Fronteira isolada, bucket privado, RPC server-side e integração real contra Supabase local antes do gate @po (§2.6.6/2.6.8) |
 
 ---
 
@@ -586,7 +747,7 @@ RHub/                                  # repo existente (NÃO reinicializar)
 
 > Questões abertas do PRD que afetam arquitetura. Nenhuma bloqueia o Epic 1; algumas afetam o congelamento do schema (Epic 2) ou Fase 2.
 
-1. **GATE NFR4:** obter 1–2 fichas/contratos REAIS de in company/mentoria/venda pública antes de congelar o schema de vendas (Epic 2). **Bloqueia migrations de produção do Epic 2.**
+1. ~~**GATE NFR4:** obter fichas reais antes de congelar o schema de vendas.~~ **RESOLVIDO via waiver condicional (2026-07-03)** — ver §0 e `docs/qa/waivers/NFR4-waiver-condicional.md`. **Pendência remanescente (não bloqueia produção do núcleo):** obter 1–2 fichas/contratos REAIS de in company e mentoria para revalidar e liberar os elementos sob freeze cirúrgico — pré-requisito da Story 5.6 (recorrência) e do uso de in company/mentoria em produção.
 2. **Papéis/permissões internos:** MVP roda com `gestor_interno` único; quando o fundador definir papéis (ex.: separar quem vê valores financeiros), a matriz RLS ganha colunas (§5.2/5.3). Não bloqueia MVP.
 3. **Quando ativar o rateio por receita** (FR16/Story 3.4) — backlog até decisão. Não bloqueia.
 4. **Regras de recorrência/assinatura** (Story 5.6) — schema preparado (ADR-4); UI/regras são Fase 2.
@@ -597,4 +758,108 @@ RHub/                                  # repo existente (NÃO reinicializar)
 
 ## 15. Checklist Results Report
 
-> Pendente. Após confirmação, executar `architect-checklist` (`.aiox-core/product/checklists/architect-checklist.md`) e popular esta seção. Validação preliminar (auto): todos os 20 FR e 6 NFR do PRD v2.0 têm cobertura arquitetural rastreada acima; o modelo de dados reflete as 4 recomendações da validação; sem requisitos órfãos detectados.
+> **Executado:** 2026-07-06 · @architect (Aria) · `architect-checklist` (`.aiox-core/product/checklists/architect-checklist.md`) · modo YOLO · contra a v2.1 as-built.
+> **Evidências:** este documento, PRD v2.0 (FR1–20, NFR1–6), migrations `0000`–`0006`, `docs/design/frontend-design-guide.md` + `DESIGN.md`, estado das stories (19/20 Done).
+
+| # | Seção | Itens | ✅ | ⚠️ | ❌ | ➖ | Taxa |
+|---|-------|-------|-----|-----|-----|-----|------|
+| 1 | Requirements Alignment | 15 | 14 | 1 | 0 | 0 | 93% |
+| 2 | Architecture Fundamentals | 20 | 19 | 1 | 0 | 0 | 95% |
+| 3 | Technical Stack & Decisions | 20 | 17 | 2 | 1 | 0 | 85% |
+| 4 | Frontend Design & Implementation | 30 | 22 | 8 | 0 | 0 | 73% |
+| 5 | Resilience & Operational Readiness | 20 | 7 | 10 | 0 | 3 | 41% |
+| 6 | Security & Compliance | 20 | 13 | 3 | 1 | 3 | 76% |
+| 7 | Implementation Guidance | 25 | 17 | 7 | 0 | 1 | 71% |
+| 8 | Dependency & Integration Mgmt | 15 | 8 | 3 | 0 | 4 | 73% |
+| 9 | AI Agent Implementation Suitability | 20 | 19 | 1 | 0 | 0 | 95% |
+| 10 | Accessibility Implementation | 10 | 4 | 4 | 2 | 0 | 40% |
+| | **Total** | **195** | **140** | **40** | **4** | **11** | **76%** |
+
+**Veredicto: NEEDS_WORK (76%)** — nada bloqueia a operação atual (o MVP já passou pelos QA gates); os gaps concentram-se em prontidão operacional e verificação de acessibilidade, e devem ser tratados **antes/durante o Epic 5**.
+
+**FAILs (4):**
+1. **Backup/recovery não definido (§3.4)** — dados financeiros no Supabase free tier, que **não inclui backup automático/PITR**. Risco mais sério do relatório. → Definir rotina de backup (ex.: `pg_dump` agendado via GitHub Actions para storage externo) — custo ~zero, cabe no NFR1.
+2. **Rate limiting ausente (§6.3)** — mitigado por uso interno sem signup público; severidade baixa. → Aceitar formalmente ou adicionar limite básico no middleware.
+3. **Ferramentas de teste de a11y não identificadas (§10.2)** — WCAG AA é prometido (PRD UI Goals) sem nenhuma verificação definida. → Adotar `eslint-plugin-jsx-a11y` + axe-core nos testes de componente.
+4. **Teste automatizado de a11y ausente (§10.2)** — decorrência do item 3.
+
+**Principais PARTIALs (temas):** resiliência/observabilidade descritas só no nível "plataforma gerenciada cuida" — sem métricas-chave, alerting ou runbook (§5); estratégia de erro de API sem formato de resposta padronizado (§3.3/§4.4); performance de frontend não documentada além dos defaults do Next (§4.6); fallback/licenciamento de dependências não discutidos (§8.1).
+
+**Registro de contexto:** boa parte dos PARTIALs de §5 rastreia a decisões deliberadas de escopo (NFR1 solo + plataformas gerenciadas + sem IaC no MVP — §3) e não a omissões acidentais. O débito da **Story 3.5** (testes de integração financeira) segue como pendência nº 1 de qualidade (§8.3).
+
+> **Aplicação das recomendações (2026-07-06, mesma data):** FAIL 1 (backup) → estratégia definida em §16.1 + workflow `.github/workflows/db-backup.yml` criado (ADR-11; ativação pendente de @devops). FAIL 2 (rate limiting) → risco **formalmente aceito** (ADR-12, §16.4). FAILs 3–4 (a11y) → `eslint-plugin-jsx-a11y` instalado e ativo no lint (§16.6); 34 violações pré-existentes de `label-has-associated-control` rebaixadas para `warn` como **débito rastreado** para @dev; teste automatizado com axe-core definido como padrão em §16.6, implementação junto aos testes de componente. PARTIALs endereçados: formato de erro de API padronizado (§16.3 + `packages/shared/src/api-error.ts`); observabilidade mínima documentada (§16.2); política de dependências (§16.5); tabela de rotas as-built (§16.7).
+
+---
+
+## 16. Prontidão Operacional (v2.1.1 — aplicação das recomendações do checklist)
+
+> Seção adicionada em 2026-07-06 em resposta ao Checklist Results Report (§15). Cada item rastreia a um FAIL/PARTIAL do checklist — nada aqui é requisito inventado (Artigo IV).
+
+### 16.1 Backup e Recuperação (resolve FAIL §3.4 · ADR-11)
+
+**Problema:** Supabase free tier não inclui backup automático nem PITR. O histórico de vendas é ativo comercial (NFR6) e os dados financeiros são insubstituíveis.
+
+**Estratégia (custo R$0 — NFR1):**
+- **O quê:** dump lógico diário (schema + dados) via Supabase CLI (`supabase db dump`).
+- **Como:** GitHub Actions agendado (03:00 BRT) — `.github/workflows/db-backup.yml`. Dump comprimido e **criptografado com GPG simétrico AES-256** (o dump contém PII de participantes e CNPJ/CPF — LGPD), armazenado como artifact com **retenção de 30 dias**.
+- **Ativação (pendente — @devops/Gage, autoridade exclusiva de CI/CD):** configurar secrets `SUPABASE_DB_URL` e `BACKUP_PASSPHRASE` no GitHub; guardar a passphrase fora do GitHub; fazer push do workflow; disparar manualmente e validar o primeiro artifact.
+- **Restore:** decriptar com a passphrase → `psql` no banco de destino (comando no header do workflow). **Testar restore semestralmente** — backup não testado não é backup.
+- **RPO:** 24h (aceito para ferramenta interna de gestão; upgrade para PITR pago se o RPO apertar na Fase 2).
+
+### 16.2 Observabilidade Mínima (endereça PARTIALs §5.2)
+
+Sem infraestrutura nova (NFR1) — usar o que Vercel + Supabase + GitHub já dão:
+
+| Métrica-chave | Onde ver | Alerta |
+|---------------|----------|--------|
+| Erros 5xx / falhas de função | Vercel → Logs/Observability | E-mail nativo Vercel (falha de deploy/função) |
+| Erros de query / RLS negando indevidamente | Supabase → Logs (Postgres/API) | Verificação manual semanal |
+| Falha do backup diário | GitHub Actions → aba Actions | E-mail nativo do GitHub em run failure |
+| Uso de free tier (DB size, storage, bandwidth) | Supabase → Usage; Vercel → Usage | Verificação manual mensal (risco R4 — estouro de tier) |
+| Web Vitals | Vercel Analytics | — (informativo) |
+
+**Runbook mínimo:** app fora do ar → Vercel status/logs de deploy → rollback instantâneo pela UI da Vercel (deploy anterior). Dados errados no Painel → conferir VIEWs `0005` contra `venda`/`custo_direto` (indicadores são derivados — a origem é a verdade). Suspeita de perda de dados → restore do último artifact (§16.1).
+
+### 16.3 Formato Padrão de Erro de API (endereça PARTIALs §3.3/§4.4)
+
+Contrato definido em **`packages/shared/src/api-error.ts`** (`ApiErrorResponse`, `apiError()`): envelope único `{ error: { code, message, fieldErrors? } }` com códigos enumerados (`validation_error` 422, `unauthorized` 401, `forbidden` 403, `not_found` 404, `conflict` 409, `internal_error` 500).
+
+**Regras (para @dev):**
+- Todo Route Handler/Server Action que falha responde com este envelope e o status HTTP correspondente.
+- `message` é segura para o usuário (pt-BR); **nunca** vazar mensagem crua do Postgres/Supabase nem stack trace — detalhes vão para o log server-side.
+- `validation_error` carrega `fieldErrors` mapeado do Zod (§9.1).
+- Transição de status inválida (§4.4) responde `conflict`.
+- **Adoção incremental:** código novo usa o contrato desde já; retrofit do código existente entra como débito técnico de baixa prioridade (não há bug — é padronização).
+
+### 16.4 Rate Limiting — Risco Formalmente Aceito (resolve FAIL §6.3 · ADR-12)
+
+**Decisão:** não implementar rate limiting no MVP. **Justificativa:** superfície de ataque mínima — uso interno, sem signup público (ADR-10), única rota não autenticada relevante é `/login` (o Supabase Auth aplica seus próprios limites de tentativa), RLS nega tudo a não autenticados (§5), e os free tiers impõem limites de plataforma implícitos. **Gatilhos de reavaliação:** qualquer endpoint público novo, webhook, ou integração externa (Epic 5 — NFS-e).
+
+### 16.5 Política de Dependências (endereça PARTIALs §8.1)
+
+- **Versões:** exatas no `package.json`/`package-lock.json` (fonte de verdade as-built; a tabela §3 registra a família/major).
+- **Atualização:** mensal ou sob CVE — `npm audit` + `npm outdated`; majors só com changelog lido e testes verdes.
+- **Licenças:** stack 100% OSS permissiva (MIT/Apache-2.0); Supabase/Vercel são serviços — sem obrigação de redistribuição. Sem copyleft forte no grafo de produção.
+- **Fallback de dependência crítica:** Supabase indisponível = indisponibilidade aceita (R6 — lock-in aceito; ferramenta interna tolera janelas curtas). Vercel indisponível = idem. Mitigação de perda de dados é o backup (§16.1), não multi-cloud.
+
+### 16.6 Acessibilidade — Tooling e Débito (endereça FAILs §10.2)
+
+- **Lint (ativo):** `eslint-plugin-jsx-a11y` com preset `recommended` em `apps/web/.eslintrc.json` — roda em todo `npm run lint` (local, pre-commit Husky e CI). Novas violações **bloqueiam**.
+- **Débito rastreado:** 34 ocorrências pré-existentes de `jsx-a11y/label-has-associated-control` (labels de formulário sem `htmlFor`/aninhamento) rebaixadas para `warn`. **@dev corrige nos componentes de formulário e a regra volta para `error`** — candidata a story de housekeeping ou carona na primeira story do Epic 5 que tocar formulários.
+- **Teste automatizado (padrão definido, implementação pendente):** axe-core via `vitest-axe` nos testes de componente (RTL). Entra junto com os testes de componente das próximas stories — hoje não há testes de componente no repo para ancorá-lo.
+- **Alvo:** WCAG AA (PRD UI Goals; guia §9 de `docs/design/frontend-design-guide.md` — focus visível, formulários operáveis por teclado).
+
+### 16.7 Tabela de Rotas (as-built — nice-to-have §4.5)
+
+| Rota | Grupo | Proteção | Propósito |
+|------|-------|----------|-----------|
+| `/login` | `(auth)` | Pública | Login interno (Supabase Auth) |
+| `/` | `(app)` | Middleware + RLS | Home autenticada |
+| `/catalogo/ofertas` · `/catalogo/ofertas/[id]` | `(app)` | Middleware + RLS | Catálogo de ofertas (FR10) |
+| `/catalogo/turmas` · `/catalogo/turmas/[id]` | `(app)` | Middleware + RLS | Turmas/entregas (FR11) |
+| `/cronograma` | `(app)` | Middleware + RLS | Calendário derivado (FR12) |
+| `/vendas` · `/vendas/clientes` | `(app)` | Middleware + RLS | Pipeline de vendas (FR1–FR9) e clientes (FR2) |
+| `/despesas` | `(app)` | Middleware + RLS | Despesas e custos (FR13–FR14) |
+| `/painel` · `/painel/roadmap` | `(app)` | Middleware + RLS | Painel Estratégico (FR17–FR20) |
+| `/api/auth/logout` | `api` | Sessão | Encerramento de sessão |
+| `/health` | — | Pública | Canário de deploy (Story 1.1 AC2) |

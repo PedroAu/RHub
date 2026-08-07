@@ -23,18 +23,25 @@ function xmlValue(xml: string, tag: string): string | undefined {
   return match?.[1]?.trim();
 }
 
-export function extractFacts(text: string, fileName = ''): ExtractedFact[] {
+function xmlBlockValue(xml: string, block: string, tag: string): string | undefined {
+  const blockMatch = xml.match(new RegExp(`<${block}(?:\\s[^>]*)?>([\\s\\S]*?)</${block}>`, 'i'));
+  return blockMatch ? xmlValue(blockMatch[1], tag) : undefined;
+}
+
+export function extractFacts(text: string, fileName = '', categoryCode?: string): ExtractedFact[] {
   const facts: ExtractedFact[] = [];
   const lower = text.toLowerCase();
   const isXml = fileName.toLowerCase().endsWith('.xml') || lower.includes('<nfeproc') || lower.includes('<infnfe');
-  if (isXml) {
+  if (isXml && categoryCode === 'nfe_xml') {
     const mappings: Array<[string, string, 'text' | 'numeric' | 'date', string?]> = [
       ['invoice_number', 'nNF', 'text'], ['issuer', 'xNome', 'text'], ['recipient', 'xNome', 'text'],
       ['gross_amount', 'vProd', 'numeric', 'BRL'], ['tax_amount', 'vICMS', 'numeric', 'BRL'], ['net_amount', 'vNF', 'numeric', 'BRL'],
       ['service_code', 'cProd', 'text'], ['issue_date', 'dhEmi', 'date'],
     ];
     for (const [code, tag, valueKind, unit] of mappings) {
-      const raw = xmlValue(text, tag);
+      const raw = code === 'issuer' ? xmlBlockValue(text, 'emit', tag)
+        : code === 'recipient' ? xmlBlockValue(text, 'dest', tag)
+          : xmlValue(text, tag);
       if (!raw) continue;
       const base: ExtractedFact = { code, valueKind, confidence: 0.85, unit, currency: unit === 'BRL' ? 'BRL' : undefined };
       if (valueKind === 'numeric') base.numericValue = numberValue(raw);
@@ -44,9 +51,24 @@ export function extractFacts(text: string, fileName = ''): ExtractedFact[] {
     }
   }
   const money = text.match(/(?:R\$\s*|valor\s+(?:total|líquido|bruto)\s*[:=]?\s*)([\d.]+,\d{2})/i);
-  if (money && numberValue(money[1]) !== undefined) facts.push({ code: 'amount', valueKind: 'numeric', numericValue: numberValue(money[1]), unit: 'BRL', currency: 'BRL', confidence: 0.65 });
-  const date = text.match(/\b(\d{2})[\/-](\d{2})[\/-](\d{4})\b/);
-  if (date) facts.push({ code: 'issue_date', valueKind: 'date', dateValue: `${date[3]}-${date[2]}-${date[1]}`, confidence: 0.6 });
+  const moneyCode = categoryCode === 'boletos' ? 'amount'
+    : categoryCode === 'propostas_pdf' ? 'proposed_amount'
+      : categoryCode === 'contratos' ? 'contract_amount'
+        : categoryCode === 'nota_empenho' ? 'committed_amount'
+          : categoryCode === 'relatorios_financeiros' ? 'revenue' : null;
+  if (money && moneyCode && numberValue(money[1]) !== undefined) {
+    facts.push({ code: moneyCode, valueKind: 'numeric', numericValue: numberValue(money[1]), unit: 'BRL', currency: 'BRL', confidence: 0.65 });
+  }
+  const date = !isXml ? text.match(/\b(\d{2})[\/-](\d{2})[\/-](\d{4})\b/) : null;
+  const dateCode = categoryCode === 'nfe_xml' ? 'issue_date'
+    : categoryCode === 'boletos' ? 'due_date'
+      : categoryCode === 'propostas_pdf' ? 'proposal_date'
+        : categoryCode === 'contratos' ? 'start_date'
+          : categoryCode === 'inscricoes' ? 'enrollment_date'
+            : categoryCode === 'avaliacoes' ? 'evaluation_date'
+              : categoryCode === 'lista_presenca' ? 'session_date'
+                : categoryCode === 'cursos' ? 'scheduled_date' : null;
+  if (date && dateCode) facts.push({ code: dateCode, valueKind: 'date', dateValue: `${date[3]}-${date[2]}-${date[1]}`, confidence: 0.6 });
   return facts;
 }
 

@@ -5,7 +5,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runIngestion } from '../src/publisher';
 import { searchFacts, searchKnowledge, validateWarehouseFact } from '../src/repository';
-import { executeDocumentPurge, requestPurge } from '../src/purge';
+import { approvePurge, executeDocumentPurge, requestPurge } from '../src/purge';
 
 const integration = process.env.EPIC6_INTEGRATION === '1';
 const describeIntegration = integration ? describe : describe.skip;
@@ -14,8 +14,8 @@ describeIntegration('Epic 6 Supabase local integration', () => {
   it('publishes a document, chunks and facts idempotently through service role', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'rhub-epic6-integration-'));
     const historicalRoot = await mkdtemp(path.join(os.tmpdir(), 'rhub-epic6-integration-history-'));
-    await mkdir(path.join(root, 'Documentos'), { recursive: true });
-    await writeFile(path.join(root, 'Documentos', 'nota.txt'), 'Valor total: R$ 1.234,56 em 07/08/2026.');
+    await mkdir(path.join(root, 'Boletos'), { recursive: true });
+    await writeFile(path.join(root, 'Boletos', 'nota.txt'), 'Valor total: R$ 1.234,56 em 07/08/2026.');
     const url = process.env.SUPABASE_URL ?? 'http://127.0.0.1:55321';
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
     const client = createClient(url, key);
@@ -28,6 +28,10 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     const { count: chunks } = await client.schema('knowledge').from('knowledge_chunk').select('*', { count: 'exact', head: true });
     expect(documents).toBe(1);
     expect(chunks).toBeGreaterThan(0);
+    const { data: model } = await client.schema('knowledge').from('embedding_model').select('id').eq('model_name', 'intfloat/multilingual-e5-small').single();
+    const { data: firstChunk } = await client.schema('knowledge').from('knowledge_chunk').select('id').limit(1).single();
+    const semanticVector = [1, ...Array(383).fill(0)];
+    await client.schema('knowledge').from('chunk_embedding').insert({ chunk_id: firstChunk.id, model_id: model.id, embedding: `[${semanticVector.join(',')}]`, vector_digest: '0'.repeat(64) });
     const second = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, quota });
     expect(second.status).toBe('completed');
     const { count: documentsAfterReplay } = await client.schema('knowledge').from('knowledge_document').select('*', { count: 'exact', head: true });
@@ -48,8 +52,13 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect(signInError).toBeNull();
     const searchResults = await searchKnowledge(authenticated, { query: 'Valor', mode: 'text' });
     expect(searchResults.length).toBeGreaterThan(0);
+    const semanticResults = await searchKnowledge(authenticated, { query: 'termo ausente', mode: 'semantic', embedding: semanticVector });
+    expect(semanticResults.length).toBeGreaterThan(0);
     const factResults = await searchFacts(authenticated, { validation_status: 'pending' });
     expect(factResults.length).toBeGreaterThan(0);
+    expect((await searchFacts(authenticated, { category_code: 'boletos' })).every((fact: { category_code: string }) => fact.category_code === 'boletos')).toBe(true);
+    const { error: storageUploadError } = await authenticated.storage.from('knowledge-originals-private').upload('unauthorized/test.txt', new Blob(['blocked']));
+    expect(storageUploadError).toBeTruthy();
     const { data: anonymousRows, error: anonymousError } = await createClient(url, anonKey).schema('knowledge').from('knowledge_document').select('id');
     expect(anonymousError?.code).toBe('42501');
     expect(anonymousRows).toBeNull();
@@ -57,11 +66,22 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect(fact).toBeTruthy();
     const validated = await validateWarehouseFact(authenticated, fact.id, 'validated', 'revisado no piloto');
     expect(validated.validation_status).toBe('validated');
+    await expect(validateWarehouseFact(authenticated, fact.id, 'rejected', 'segunda revisão inválida')).rejects.toBeTruthy();
     const { data: document } = await admin.schema('knowledge').from('knowledge_document').select('id').limit(1).single();
-    const purgeRequest = await requestPurge(admin, { targetType: 'document', targetId: document.id, reasonCode: 'integration_test' });
+    const { data: documentPayload } = await authenticated.rpc('get_knowledge_document', { p_document_id: document.id, p_version_id: null });
+    expect(documentPayload.source.path).toBe('Boletos/nota.txt');
+    const approverEmail = `epic6-approver-${Date.now()}@example.test`;
+    const { data: approver, error: approverError } = await admin.auth.admin.createUser({ email: approverEmail, password: 'Epic6-local-password-123!', email_confirm: true });
+    expect(approverError).toBeNull();
+    const selfApprovalRequest = await requestPurge(admin, { targetType: 'document', targetId: document.id, reasonCode: 'self_approval_test', requestedBy: createdUser.user!.id });
+    await expect(approvePurge(admin, selfApprovalRequest.id, createdUser.user!.id)).rejects.toThrow('purge_self_approval_forbidden');
+    const purgeRequest = await requestPurge(admin, { targetType: 'document', targetId: document.id, reasonCode: 'integration_test', requestedBy: createdUser.user!.id });
+    await expect(executeDocumentPurge(admin, purgeRequest.id, document.id)).rejects.toThrow('purge_request_not_approved_for_document');
+    expect((await approvePurge(admin, purgeRequest.id, approver.user!.id)).status).toBe('approved');
     const purgeResult = await executeDocumentPurge(admin, purgeRequest.id, document.id);
     expect(purgeResult.request.status).toBe('completed');
     expect(await searchKnowledge(authenticated, { query: 'Valor', mode: 'text' })).toEqual([]);
     await admin.auth.admin.deleteUser(createdUser.user!.id);
+    await admin.auth.admin.deleteUser(approver.user!.id);
   });
 });

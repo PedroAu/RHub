@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { searchKnowledge } from '@rhub/knowledge';
+import { localEmbeddingProviderFromEnv, searchKnowledge } from '@rhub/knowledge';
 import { createClient } from '@/lib/supabase/server';
 
 function asLimit(value: unknown, fallback = 20): number {
@@ -17,10 +17,24 @@ export async function POST(request: Request) {
     const query = typeof body.query === 'string' ? body.query.trim() : '';
     const mode = body.mode === 'semantic' || body.mode === 'text' ? body.mode : 'hybrid';
     const filters = body.filters && typeof body.filters === 'object' ? body.filters as Record<string, string | undefined> : {};
-    const embedding = Array.isArray(body.embedding) && body.embedding.length === 384 && body.embedding.every((item) => typeof item === 'number')
+    let embedding = Array.isArray(body.embedding) && body.embedding.length === 384 && body.embedding.every((item) => typeof item === 'number' && Number.isFinite(item))
       ? body.embedding as number[]
       : undefined;
     if (!query && !embedding) return NextResponse.json({ error: 'query_or_embedding_required' }, { status: 400 });
+
+    if (!embedding && query && mode !== 'text') {
+      const provider = localEmbeddingProviderFromEnv();
+      if (provider?.embedQuery) {
+        try {
+          embedding = await provider.embedQuery(query);
+        } catch (error) {
+          if (mode === 'semantic') return NextResponse.json({ error: 'embedding_unavailable' }, { status: 503 });
+          console.warn('local embedding unavailable; falling back to text search', error instanceof Error ? error.message : 'unknown_error');
+        }
+      } else if (mode === 'semantic') {
+        return NextResponse.json({ error: 'embedding_unavailable' }, { status: 503 });
+      }
+    }
 
     const results = await searchKnowledge(supabase, {
       query, mode, filters, currentOnly: body.currentOnly !== false,

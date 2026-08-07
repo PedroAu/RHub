@@ -27,6 +27,10 @@ const CATEGORY_ALIASES: Record<string, string> = {
   propostas: 'propostas_pdf',
   'relatorios financeiros': 'relatorios_financeiros',
   'relatórios financeiros': 'relatorios_financeiros',
+  'relatorio financeiro': 'relatorios_financeiros',
+  'relatório financeiro': 'relatorios_financeiros',
+  'relatorio financeiros': 'relatorios_financeiros',
+  'relatório financeiros': 'relatorios_financeiros',
   planilhas: 'planilhas',
   recibos: 'recibos',
   'agenda de cursos': 'agenda_cursos',
@@ -44,11 +48,15 @@ function normalizeLabel(value: string): string {
   return value.normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/[\\/]+/g, ' ');
 }
 
+const NORMALIZED_CATEGORY_ALIASES = new Map(
+  Object.entries(CATEGORY_ALIASES).map(([alias, code]) => [normalizeLabel(alias), code]),
+);
+
 export function categoryFromPath(relativePath: string): string | null {
   const segments = relativePath.split(/[\\/]/).filter(Boolean).slice(0, -1);
   for (const segment of segments.reverse()) {
     const key = normalizeLabel(segment);
-    const category = CATEGORY_ALIASES[key];
+    const category = NORMALIZED_CATEGORY_ALIASES.get(key);
     if (category) return category;
   }
   return null;

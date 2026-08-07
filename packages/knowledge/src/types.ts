@@ -73,6 +73,7 @@ export interface EmbeddingProvider {
   readonly modelRevision: string;
   readonly dimension: number;
   embed(texts: string[]): Promise<number[][]>;
+  embedQuery?(text: string): Promise<number[]>;
 }
 
 export interface KnowledgeSearchQuery {

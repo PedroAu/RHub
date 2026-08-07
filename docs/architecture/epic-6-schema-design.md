@@ -1,8 +1,8 @@
 # Epic 6 — Desenho físico de dados: ingestão, knowledge e warehouse
 
-**Status:** proposta técnica para revisão de `@architect`, refinamento de `@sm` e validação de `@po`
+**Status:** as-built; migrations `0008`–`0012` aplicadas localmente; pronto para revisão do piloto
 **Responsável:** `@data-engineer` (Dara)
-**Escopo:** desenho físico/documental; não autoriza migration, seed, SQL, CLI, parser, OCR ou código.
+**Escopo:** contrato físico implementado para o piloto local/Supabase; expansão do corpus e retenção permanecem condicionadas à medição do Free.
 **Fontes:** `docs/prd.md` Epic 6, `docs/architecture/architecture.md` §2.6, §10.2, ADR-13–17 e §12.4, Story 6.1, RUN-LOG do Epic 6.
 
 ## 1. Visão e limites
@@ -406,7 +406,7 @@ O modelo busca 3NF para identidade, execução, documentos e fatos. `jsonb` fica
 
 Constraints obrigatórias: UUID/FK, `NOT NULL` em proveniência/estado/hash, ranges 0–1 para confiança, exatamente um valor tipado por fato, datas coerentes, status enumerado, SHA-256 hexadecimal, caminho relativo seguro e sensibilidade não nula em documento/chunk/fato. FKs internas usam `RESTRICT` por padrão; expurgo é explícito e auditado; `CASCADE` fica limitado a artefatos dependentes de uma versão já invalidada.
 
-A seleção “mais recente” usa `modified_at`, depois `discovered_at`, e em empate a raiz `01_RH-CURSOS_ATUAL` vence `02_RH-CURSOS_HISTORICO`; empate residual fica `candidate` para revisão. O banco guarda todas as versões e a origem do desempate.
+A seleção “mais recente” usa `modified_at`, depois a precedência da raiz `01_RH-CURSOS_ATUAL` sobre `02_RH-CURSOS_HISTORICO`, e por fim `discovered_at`; empate residual na mesma raiz fica `candidate` para revisão. O banco guarda todas as versões e a origem do desempate.
 
 ## 8. Retenção, LGPD e Storage
 
@@ -430,9 +430,11 @@ A seleção “mais recente” usa `modified_at`, depois `discovered_at`, e em e
 9. Validação: mudança de status cria evento append-only; fato rejeitado não aparece em consulta padrão de fatos validados.
 10. Purge: conteúdo autorizado deixa de ser retornado; hash/run/auditoria mínima permanecem; replay não ressuscita versão expurgada sem ação explícita.
 
-## 10. Estratégia de migration futura e rollback
+## 10. Migrations aplicadas e rollback
 
-Fase futura, somente após Story 6.1 refinada e `Ready`:
+As migrations `0008_epic6_ingestion_knowledge_warehouse.sql` até `0012_epic6_hardening.sql` implementam o contrato no Supabase local, incluindo schemas, catálogo, RPCs, RLS, dedupe/replay, quota, pgvector e endurecimento de Storage/validação. Embeddings semânticos usam E5 local de 384 dimensões quando o modelo está provisionado; o provider determinístico permanece somente como fallback de testes.
+
+Operação do piloto:
 
 1. snapshot do schema atual e teste no Supabase local;
 2. migration aditiva para extensões, enums, schemas e tabelas, sem tocar `0000–0006` além de referências somente leitura;
@@ -445,9 +447,8 @@ Rollback é lógico: marcar publicação/chunks/fatos como `invalid` ou `superse
 
 ## 11. Decisões pendentes e handoff
 
-- `@architect`: confirmar se `public.*` é o namespace físico adequado para RPCs, o uso final de `pgvector`, HNSW/IVFFlat e a compatibilidade do modelo local escolhido.
-- `@po`: aceitar catálogo mínimo de fatos, sensibilidade, limite de retenção e proposta de guard de 80% após observar o piloto.
-- `@sm`: decompor a Story 6.1 XL; levar warehouse, vetores e operação para 6.2–6.4 conforme RUN-LOG.
-- `@dev/@qa`: implementar somente após `Ready`, com Supabase local e testes RLS/replay reais.
+- `@architect`: revisar no piloto a capacidade do Free, parâmetros do índice vetorial e expansão do modelo local.
+- `@po`: aceitar catálogo mínimo de fatos, sensibilidade, retenção e guard de 80% após observar o piloto.
+- `@dev/@qa`: executar o piloto com a raiz do HD montada, registrar cobertura/qualidade e decidir expansão.
 
-Nenhuma migration, SQL, seed, CLI, parser/OCR ou código foi criado neste handoff.
+O contrato está implementado em migrations, CLI e módulos locais; este documento permanece a referência de desenho e não autoriza apagar o original no HD.

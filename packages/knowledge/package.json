@@ -5,6 +5,7 @@
   "description": "Epic 6 ingestion control plane, knowledge search and facts access",
   "main": "./src/index.ts",
   "dependencies": {
+    "@huggingface/transformers": "^4.2.0",
     "@supabase/supabase-js": "^2.108.2",
     "zod": "^4.4.3"
   },

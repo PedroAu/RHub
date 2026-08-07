@@ -1,11 +1,11 @@
 # RHub Product Requirements Document (PRD)
 
-> **Status:** **Final Gate — GO reconfirmado** (re-validação @po Pax, 2026-06-26; validação inicial 2026-06-24). PRD baselined para desenvolvimento.
+> **Status:** **Final Gate — GO reconfirmado** para os Epics 1–5 (re-validação @po Pax, 2026-06-26) + **Epic 6 implementado e em revisão operacional** (migrations 0008–0012, CLI, APIs e integração local validados em 2026-08-07). O baseline dos Epics 1–5 não é alterado.
 > **Autor:** @pm (Morgan)
-> **Data:** 2026-06-24 (conteúdo) · 2026-06-26 (gate final @po)
+> **Data:** 2026-06-24 (conteúdo) · 2026-06-26 (gate final @po) · 2026-08-05 (adendo Epic 6)
 > **Fonte canônica:** `docs/brainstorming-session-results.md` (sessão de redefinição do produto, 2026-06-24, facilitada por @analyst Atlas)
 > **Substitui:** `docs/prd-v1-obsoleto.md` (PRD v1.0 — visão B2C/EdTech descartada)
-> **Próximo passo:** validação por-story `*validate-story-draft` (Draft→Ready) → @data-engineer (DDL/migrations) → @dev implementa Epic 1. Arquitetura (`docs/architecture/architecture.md` v2.0) e stories 1.1–1.5 já draftadas.
+> **Próximo passo:** para o baseline existente, seguir o fluxo normal de stories. Para o Epic 6, configurar as duas raízes autorizadas, medir a cota Free e executar o piloto com `scripts/epic6-ingest.mjs`; o acervo integral e uploads de binários continuam fora do compromisso do plano Free.
 
 > **Nota de rastreabilidade (Constitution Art. IV — No Invention):** Cada requisito abaixo rastreia a um achado da sessão de brainstorming canônica. As tags entre colchetes (ex.: `[BS:M1]`, `[BS:Insight-margem]`, `[BS:Decisão-fechada]`) referenciam a seção de origem em `docs/brainstorming-session-results.md`. Itens ainda em aberto na sessão são tratados como **questões para o arquiteto/PO**, não como requisitos inventados.
 
@@ -37,6 +37,8 @@ O RHub v2.0 é uma **plataforma interna de gestão estratégica** (uso interno, 
 | 2026-06-24 | 2.0     | Validação @po: **GO (9/10)**. PRD aprovado para arquitetura (@architect/@data-engineer) e criação de stories (@sm). Seção "PO Validation Report" anexada. Status do documento Draft → Validated. | @po (Pax)     |
 | 2026-06-26 | 2.0     | **Gate final (re-validação @po): GO reconfirmado — 9.5/10.** Verificado contra os artefatos a jusante (arquitetura v2.0, stories 1.1–1.5, pesquisa de modelo de dados): os 5 ajustes recomendados foram **todos absorvidos**; NFR4 endereçado (caveat: fichas in-company/mentoria sintéticas — revalidar antes das migrations do Epic 2). Premissas técnicas do PRD confirmadas pela arquitetura. Status Validated → **Final/Baselined**. Subseção "Final Gate" anexada. | @po (Pax)     |
 | 2026-07-03 | 2.0     | **NFR4 → WAIVED (condicional).** O fundador resolveu o gate NFR4 por **waiver condicional**: núcleo turma-aberta/setor-público (ficha real) LIBERADO para produção e novas migrations; freeze cirúrgico mantido só sobre elementos de schema de in company/mentoria/consultoria (respaldo sintético) até revalidação com fichas reais. Sem alteração de FR/NFR — decisão de gate. Documento: `docs/qa/waivers/NFR4-waiver-condicional.md`. | Fundador + @po (Pax) |
+| 2026-08-05 | 2.1     | **Adendo de produto — Epic 6 proposto e ratificado pelo @pm:** ingestão documental, warehouse de fatos e base de conhecimento pesquisável para as duas raízes do HD, com acesso restrito ao fundador/diretora, processamento local/Supabase, preservação de versões, exclusão de certificados e piloto no plano Free. O adendo não promove a Story 6.1 a Ready; validação @po e handoffs @architect/@data-engineer permanecem obrigatórios. | @pm (Morgan) |
+| 2026-08-07 | 2.2     | **Epic 6 implementado:** migrations 0008–0012, catálogo de fatos, ingestão/replay, FTS/pgvector, RLS, quota, purge, APIs e CLI validados contra Supabase local; stories 6.1–6.4 em `Ready for Review`. | @dev (Dex) |
 
 > **Decisão sobre o v1.0 (documentada):** O PRD v1.0 foi **arquivado** como `docs/prd-v1-obsoleto.md` (com banner de obsolescência), e este v2.0 ocupa o caminho canônico `docs/prd.md` (= `core-config.yaml → prd.prdFile`). Motivo: manter a referência canônica apontando para a visão vigente, preservando o histórico sem sobrescrevê-lo.
 
@@ -153,6 +155,7 @@ Nenhum guia de marca foi definido na sessão. Premissa: aplicar identidade visua
 - **Epic 3 — Despesas & Margem de Contribuição (M3):** Lançar despesas classificadas e calcular margem por turma — habilitando "cortar despesas" e a base do lucro. `[BS:M3]`
 - **Epic 4 — Painel Estratégico (M4):** Consolidar M1+M3 em receita, lucro por curso, lucro por canal e previsão de faturamento — a entrega de valor que justifica o produto. `[BS:M4]`
 - **Epic 5 — Roadmap Fase 2 (M5/M6 + Documentos + Logística + NFS-e):** Agrupar as inovações futuras: ROI por canal, capacidade/contratação, geração automática de documentos, logística/entrega e emissão de NFS-e. `[BS:Future-Innovations; Moonshots]`
+- **Epic 6 — Ingestão Documental, Warehouse de Fatos e Base de Conhecimento (adendo de produto):** Criar uma camada somente pesquisável sobre o acervo administrativo/financeiro do HD, habilitando busca documental, RAG e fatos estratégicos com proveniência, sem mutar o domínio operacional. O piloto é local/Supabase, restrito ao fundador e à diretora, com guarda de cota no plano Free. `[Founder-confirmed-2026-08-05]`
 
 ---
 
@@ -476,6 +479,41 @@ so that o negócio expanda além de turmas e mentorias.
 
 ---
 
+## Epic 6 — Ingestão Documental, Warehouse de Fatos e Base de Conhecimento (Adendo v2.1)
+
+> **Status do adendo:** `Implemented / Ready for Review` (2026-08-07). O baseline dos Epics 1–5 permanece inalterado. O detalhamento operacional e a evidência vivem em [`docs/stories/epics/epic-6-ingestao-documental/RUN-LOG.md`](stories/epics/epic-6-ingestao-documental/RUN-LOG.md).
+
+**Objetivo:** transformar o acervo administrativo/financeiro das duas raízes do HD em uma camada pesquisável do RHub que responda, simultaneamente, a buscas documentais, perguntas por significado (RAG) e consultas de fatos estratégicos/mensuráveis, preservando a proveniência e sem alterar automaticamente as tabelas operacionais. `[Founder-confirmed-2026-08-05]`
+
+**Fronteira do piloto:** processamento somente local ou dentro do Supabase; acesso apenas do fundador e da diretora; a versão mais recente é vigente e as anteriores permanecem auditáveis; certificados, chaves, credenciais e arquivos equivalentes são excluídos/quarentenados; o plano Free serve apenas para medir um piloto, não para prometer a carga integral do acervo. `[Founder-confirmed-2026-08-05]`
+
+### Story map do adendo
+
+| Story | Entregável | Limite de produto | Dependência principal |
+|---|---|---|---|
+| 6.1 — Fundação de ingestão e catálogo documental | CLI/control plane, inventário idempotente e extração com estados explícitos | Não promove fatos ao domínio operacional e não congela decisões vetoriais ainda abertas | Stories 1.2 e 2.6; handoff inicial de @architect |
+| 6.2 — Warehouse de fatos e proveniência | Fatos pesquisáveis com confiança, localização, versão e validação humana | Não substitui vendas, clientes, pagamentos ou despesas oficiais | 6.1; catálogo de fatos de @data-engineer/@po |
+| 6.3 — Knowledge base e busca híbrida | Full-text + similaridade vetorial com filtros e citações de origem | Modelo/dimensão de embedding e contrato de consulta dependem da arquitetura | 6.1; decisões @architect/@data-engineer |
+| 6.4 — Piloto, segurança e operação | RLS, guarda de cota Free, retomada, observabilidade e relatório de qualidade | Sem carga integral de binários e sem APIs externas | 6.1–6.3; Story 3.5 para integração |
+
+### Critérios de sucesso do epic
+
+1. O inventário em modo dry-run classifica os candidatos das duas raízes, bloqueia segredos/certificados e é reexecutável.
+2. SHA-256 elimina duplicatas exatas; a versão mais recente é vigente e versões anteriores são auditáveis.
+3. Texto/dados e falhas de extração são persistidos com estado explícito e localização de origem quando disponível.
+4. Fatos estratégicos mantêm documento, versão, localização, extrator, confiança e validação humana, sem mutação automática do domínio operacional.
+5. Busca textual e semântica retorna origem/página e respeita filtros, sensibilidade e versão vigente.
+6. RLS nega anônimos e limita o domínio aos dois usuários internos; `service_role` não chega ao browser.
+7. O piloto interrompe antes de exceder a cota Free, pode ser retomado e entrega relatório de cobertura, qualidade, erros e consumo.
+
+### Governança do adendo
+
+- @architect/@data-engineer registraram as fronteiras e o desenho físico em `docs/architecture/` e migrations 0008–0012.
+- @sm refinou a Story 6.1 e criou as Stories 6.2–6.4; todas estão `Ready for Review` com file list e Dev Agent Record.
+- @dev implementou o vertical slice completo e validou-o em Supabase local; a próxima decisão de produto é a aprovação do relatório do piloto e eventual expansão do corpus.
+
+---
+
 ## Checklist Results Report
 
 > Pendente: executar `pm-checklist` após validação do @po. Esta seção será populada com os resultados do PM checklist. (Execução automática adiada para a etapa de validação @po conforme handoff.)
@@ -616,3 +654,7 @@ PRD v2.0 **baselined**. Nenhum bloqueador. O desenvolvimento do Epic 1 está lib
 ### Architect Prompt
 
 @architect (+ @data-engineer): use este PRD (`docs/prd.md`, v2.0) como insumo. Formalize o schema a partir do modelo de dados esboçado na sessão (Cliente, Inscrição/Venda, Turma, Canal, Pagamento, Despesa; Responsável ≠ Participantes; máquina de status do empenho), validando contra 1–2 fichas/contratos reais adicionais antes de congelar (NFR4). Confirme a stack provável (Next.js + Supabase) e a arquitetura de serviços. Defina o cálculo de margem de contribuição com testes de integração (Story 3.3) e isole o rateio por receita como camada opcional. Avalie a viabilidade de NFS-e (Story 5.5) apenas em Fase 2.
+
+### Epic 6 Addendum Prompt
+
+@architect + @data-engineer: use o adendo Epic 6 e o RUN-LOG (`docs/stories/epics/epic-6-ingestao-documental/RUN-LOG.md`) como insumo. Formalize as fronteiras de ingestão, warehouse, busca híbrida, RLS e Storage sem alterar as tabelas operacionais. Registre as decisões de DDL, catálogo de fatos, extensão vetorial, modelo/dimensão de embedding, extração local e guarda de cota Free. O @sm deve então refinar a Story 6.1 e criar 6.2–6.4; o @po só promove 6.1 após validar os handoffs e os ACs.

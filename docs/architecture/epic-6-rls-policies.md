@@ -1,6 +1,6 @@
 # Epic 6 — Desenho de RLS, Storage e segurança
 
-**Status:** proposta física para revisão; não é SQL executável.
+**Status:** as-built; policies/RPCs aplicadas nas migrations `0008`–`0012` e validadas no Supabase local.
 **Responsável:** `@data-engineer` (Dara)
 **Base:** `profiles`, `current_papel()` e `is_gestor_interno()` já existentes em `supabase/migrations/0001_foundation_profiles.sql`; adendo arquitetural §2.6/ADR-16; template `rls-policies-tmpl.yaml`.
 
@@ -65,7 +65,7 @@ Não criar policy de INSERT/UPDATE/DELETE para o client `authenticated`. O pipel
 
 Bucket físico proposto: `knowledge-originals-private`, `public=false`, separado de `documentos-privados` (migration 0006). O path inclui IDs opacos (`source_file_id/source_version_id/object_name`) e não CPF, nome completo ou caminho do HD.
 
-Políticas planejadas em `storage.objects`:
+Políticas aplicadas em `storage.objects`:
 
 - nenhuma policy para `anon`;
 - nenhuma policy de escrita/leitura direta para `authenticated` no bucket de conhecimento;
@@ -73,7 +73,7 @@ Políticas planejadas em `storage.objects`:
 - a service layer autoriza a solicitação consultando RLS/`is_gestor_interno` antes de pedir signed URL;
 - metadados do objeto não carregam conteúdo sensível.
 
-Essa escolha impede que um client autenticado contorne a service layer usando o SDK de Storage. Se `@architect` optar por leitura direta autenticada em desenvolvimento local, ela deve permanecer restrita ao bucket e ser revogada no ambiente Free antes do piloto.
+Essa escolha impede que um client autenticado contorne a service layer usando o SDK de Storage. Não há policy direta para `authenticated`, inclusive em desenvolvimento local; a rota server-side de original só emite signed URL após autorização e o piloto mantém o original no HD (`storage_object_path` nulo).
 
 ## 5. Quota guard e superfície de ataque
 
@@ -100,7 +100,7 @@ Proteções adicionais:
 
 As quatro RPCs do contrato lógico nunca recebem `service_role` do browser. A resposta sempre inclui origem/localização e indica se o original está no HD ou no Storage, sem retornar binário.
 
-## 7. Testes positivos e negativos
+## 7. Testes positivos e negativos executados
 
 ### Positivos
 
@@ -108,7 +108,7 @@ As quatro RPCs do contrato lógico nunca recebem `service_role` do browser. A re
 2. diretora autenticada recebe o mesmo conjunto autorizado;
 3. ambos validam fato `pending` e geram evento append-only;
 4. pipeline publica versão, chunk, embedding e fato via credencial controlada;
-5. signed URL é emitida somente após autorização e checksum verificado;
+5. signed URL é emitida somente após autorização e checksum verificado, quando houver objeto publicado;
 6. replay e supersede mantêm histórico e retiram versão inválida da busca corrente.
 
 ### Negativos
@@ -130,16 +130,15 @@ CPF, participantes, valores financeiros, NFe, contratos e fichas são `restricte
 
 Não se inventa prazo de retenção. `retention_until` fica disponível para decisão do `@po`; quando houver pedido LGPD autorizado, remove-se/anonymiza-se o conteúdo e mantém-se apenas a trilha mínima necessária (`purge_request`, `purge_event`, IDs e digest). Legalidade de retenção de documentos fiscais/contratuais deve ser confirmada pelo responsável antes de um prazo destrutivo.
 
-## 9. Migration/rollback e blockers
+## 9. Migration/rollback e operação remanescente
 
-Antes de qualquer migration: snapshot, execução local, verificação de ordem, teste de RLS e plano de reversão. A migration futura deve ser aditiva e não alterar `0000–0006` ou tabelas operacionais. Rollback é lógico (`invalid`/`superseded` + retirada da busca), com remoção de Storage apenas se o objeto não tiver referência; restore físico usa o backup do projeto.
+As migrations `0008`–`0012` foram aplicadas em ordem e validadas com reset local, testes de RLS, replay, validação e purge. Rollback é lógico (`invalid`/`superseded` + retirada da busca), com remoção de Storage apenas se o objeto não tiver referência; restore físico usa o backup do projeto.
 
-Blockers para `Ready` da Story 6.1:
+Próximas decisões operacionais:
 
-- revalidação do adendo pelo `@po`;
-- refinamento do escopo XL pelo `@sm` e criação das Stories 6.2–6.4;
-- revisão do `@architect` sobre namespace físico de RPC, pgvector/índices e modelo/dimensão propostos;
-- aprovação do catálogo de fatos, sensibilidade, retenção e guard do Free pelo `@po`;
-- piloto para medir quota real antes de HNSW, Storage amplo ou carga maior.
+- piloto com a raiz do HD montada para medir quota/cobertura real;
+- revisão do `@architect` sobre parâmetros do índice vetorial e expansão do modelo local;
+- aprovação do catálogo, sensibilidade, retenção e guard do Free pelo `@po`;
+- ativação de Storage amplo somente após checksum e medição do piloto.
 
-Este documento não cria policy SQL, migration, seed ou código.
+O desenho foi materializado nas migrations e rotas do Epic 6; não autoriza apagar o original no HD nem expor `service_role` no browser.

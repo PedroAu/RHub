@@ -93,13 +93,16 @@ export function selectCurrentVersion(candidates: SourceVersionCandidate[]): Sour
   const ordered = [...candidates].sort((a, b) => {
     const modified = b.modifiedAt.getTime() - a.modifiedAt.getTime();
     if (modified !== 0) return modified;
+    if (a.rootKey !== b.rootKey) return a.rootKey === '01_RH-CURSOS_ATUAL' ? -1 : 1;
     const discovered = b.discoveredAt.getTime() - a.discoveredAt.getTime();
     if (discovered !== 0) return discovered;
-    if (a.rootKey !== b.rootKey) return a.rootKey === '01_RH-CURSOS_ATUAL' ? -1 : 1;
     return a.sha256.localeCompare(b.sha256);
   });
-  const tied = ordered.filter((item) => item.modifiedAt.getTime() === ordered[0].modifiedAt.getTime() && item.discoveredAt.getTime() === ordered[0].discoveredAt.getTime());
-  if (tied.length > 1 && tied.every((item) => item.rootKey === ordered[0].rootKey)) return null;
+  const tiedByModified = ordered.filter((item) => item.modifiedAt.getTime() === ordered[0].modifiedAt.getTime());
+  const tiedInSelectedRoot = tiedByModified.filter((item) => item.rootKey === ordered[0].rootKey);
+  // A same-root timestamp tie with different content is ambiguous. A tie
+  // across roots is resolved by the current-root precedence above.
+  if (tiedInSelectedRoot.length > 1) return null;
   return ordered[0];
 }
 
