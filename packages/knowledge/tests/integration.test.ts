@@ -1,0 +1,67 @@
+import { createClient } from '@supabase/supabase-js';
+import { mkdtemp, mkdir, writeFile } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { runIngestion } from '../src/publisher';
+import { searchFacts, searchKnowledge, validateWarehouseFact } from '../src/repository';
+import { executeDocumentPurge, requestPurge } from '../src/purge';
+
+const integration = process.env.EPIC6_INTEGRATION === '1';
+const describeIntegration = integration ? describe : describe.skip;
+
+describeIntegration('Epic 6 Supabase local integration', () => {
+  it('publishes a document, chunks and facts idempotently through service role', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'rhub-epic6-integration-'));
+    const historicalRoot = await mkdtemp(path.join(os.tmpdir(), 'rhub-epic6-integration-history-'));
+    await mkdir(path.join(root, 'Documentos'), { recursive: true });
+    await writeFile(path.join(root, 'Documentos', 'nota.txt'), 'Valor total: R$ 1.234,56 em 07/08/2026.');
+    const url = process.env.SUPABASE_URL ?? 'http://127.0.0.1:55321';
+    const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
+    const client = createClient(url, key);
+    const quota = { dbBytesUsed: 0, storageBytesUsed: 0, dbLimitBytes: 10_000_000, storageLimitBytes: 10_000_000, guardRatio: 0.8 };
+    const first = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, quota });
+    expect(first.status).toBe('completed');
+    expect(first.chunksPublished).toBeGreaterThan(0);
+    expect(first.factsPublished).toBeGreaterThan(0);
+    const { count: documents } = await client.schema('knowledge').from('knowledge_document').select('*', { count: 'exact', head: true });
+    const { count: chunks } = await client.schema('knowledge').from('knowledge_chunk').select('*', { count: 'exact', head: true });
+    expect(documents).toBe(1);
+    expect(chunks).toBeGreaterThan(0);
+    const second = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, quota });
+    expect(second.status).toBe('completed');
+    const { count: documentsAfterReplay } = await client.schema('knowledge').from('knowledge_document').select('*', { count: 'exact', head: true });
+    const { count: chunksAfterReplay } = await client.schema('knowledge').from('knowledge_chunk').select('*', { count: 'exact', head: true });
+    const { count: factsAfterReplay } = await client.schema('warehouse').from('fact_record').select('*', { count: 'exact', head: true });
+    expect(documentsAfterReplay).toBe(documents);
+    expect(chunksAfterReplay).toBe(chunks);
+    expect(factsAfterReplay).toBe(first.factsPublished);
+
+    const admin = client;
+    const email = `epic6-${Date.now()}@example.test`;
+    const { data: createdUser, error: createUserError } = await admin.auth.admin.createUser({ email, password: 'Epic6-local-password-123!', email_confirm: true });
+    expect(createUserError).toBeNull();
+    expect(createdUser.user).toBeTruthy();
+    const anonKey = process.env.SUPABASE_ANON_KEY ?? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0';
+    const authenticated = createClient(url, anonKey);
+    const { error: signInError } = await authenticated.auth.signInWithPassword({ email, password: 'Epic6-local-password-123!' });
+    expect(signInError).toBeNull();
+    const searchResults = await searchKnowledge(authenticated, { query: 'Valor', mode: 'text' });
+    expect(searchResults.length).toBeGreaterThan(0);
+    const factResults = await searchFacts(authenticated, { validation_status: 'pending' });
+    expect(factResults.length).toBeGreaterThan(0);
+    const { data: anonymousRows, error: anonymousError } = await createClient(url, anonKey).schema('knowledge').from('knowledge_document').select('id');
+    expect(anonymousError?.code).toBe('42501');
+    expect(anonymousRows).toBeNull();
+    const { data: fact } = await admin.schema('warehouse').from('fact_record').select('id').limit(1).single();
+    expect(fact).toBeTruthy();
+    const validated = await validateWarehouseFact(authenticated, fact.id, 'validated', 'revisado no piloto');
+    expect(validated.validation_status).toBe('validated');
+    const { data: document } = await admin.schema('knowledge').from('knowledge_document').select('id').limit(1).single();
+    const purgeRequest = await requestPurge(admin, { targetType: 'document', targetId: document.id, reasonCode: 'integration_test' });
+    const purgeResult = await executeDocumentPurge(admin, purgeRequest.id, document.id);
+    expect(purgeResult.request.status).toBe('completed');
+    expect(await searchKnowledge(authenticated, { query: 'Valor', mode: 'text' })).toEqual([]);
+    await admin.auth.admin.deleteUser(createdUser.user!.id);
+  });
+});

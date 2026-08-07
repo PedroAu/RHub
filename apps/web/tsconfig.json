@@ -27,6 +27,7 @@
     "noEmit": true,
     "incremental": true,
     "moduleResolution": "node",
+    "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "jsx": "preserve",
     "plugins": [
