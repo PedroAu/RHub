@@ -26,7 +26,14 @@ function extractArchiveXml(filePath: string): string {
 }
 
 function extractPdf(filePath: string): string {
-  return execFileSync('pdftotext', ['-layout', filePath, '-'], { encoding: 'utf8', maxBuffer: 100 * 1024 * 1024 }).trim();
+  // Poppler can emit parser diagnostics containing document-specific details
+  // (and otherwise pollutes the CLI's machine-readable JSON on stderr). The
+  // stable extraction status/error code is persisted by the caller instead.
+  return execFileSync('pdftotext', ['-layout', filePath, '-'], {
+    encoding: 'utf8',
+    maxBuffer: 100 * 1024 * 1024,
+    stdio: ['ignore', 'pipe', 'pipe'],
+  }).trim();
 }
 
 export async function extractFile(file: ClassifiedFile): Promise<ExtractionResult> {
