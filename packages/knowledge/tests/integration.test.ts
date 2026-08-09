@@ -6,7 +6,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runIngestion } from '../src/publisher';
 import { searchFacts, searchKnowledge, validateWarehouseFact } from '../src/repository';
-import { approvePurge, executeDocumentPurge, requestPurge } from '../src/purge';
+import { approvePurge, executeDocumentPurge, executePurge, requestPurge } from '../src/purge';
 import { buildPilotReport } from '../src/pilot-report';
 
 const integration = process.env.EPIC6_INTEGRATION === '1';
@@ -73,6 +73,18 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect(chunksAfterReplay).toBe(chunks);
     expect(factsAfterReplay).toBe(first.factsPublished);
 
+    // A new digest on the same logical path must stage and promote exactly one
+    // current version, then become a replay on the next run.
+    await writeFile(path.join(root, 'Boletos', 'nota.txt'), 'Valor total: R$ 2.000,00 em 08/08/2026.');
+    const rotated = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, quota });
+    expect(rotated.status).toBe('completed');
+    const rotatedReplay = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, parentRunId: rotated.runId ?? undefined, quota });
+    expect(rotatedReplay.replayed).toBeGreaterThan(0);
+    const { data: currentVersions } = await client.schema('knowledge').from('knowledge_document_version')
+      .select('id,is_current,publication_status').eq('is_current', true);
+    expect(currentVersions).toHaveLength(1);
+    expect(currentVersions[0].publication_status).toBe('published');
+
     const admin = client;
     const email = `epic6-${Date.now()}@example.test`;
     const { data: createdUser, error: createUserError } = await admin.auth.admin.createUser({ email, password: 'Epic6-local-password-123!', email_confirm: true });
@@ -106,12 +118,23 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     const validated = await validateWarehouseFact(authenticated, fact.id, 'validated', 'revisado no piloto');
     expect(validated.validation_status).toBe('validated');
     await expect(validateWarehouseFact(authenticated, fact.id, 'rejected', 'segunda revisão inválida')).rejects.toBeTruthy();
+    const { data: factEvent } = await admin.schema('warehouse').from('fact_validation_event').select('id').eq('fact_id', fact.id).limit(1).single();
+    expect((await admin.schema('warehouse').from('fact_validation_event').update({ note: 'tamper' }).eq('id', factEvent.id)).error).toBeTruthy();
+    expect((await admin.schema('warehouse').from('fact_validation_event').delete().eq('id', factEvent.id)).error).toBeTruthy();
+    const { data: quotaSnapshot } = await admin.schema('private_ingestion').from('quota_snapshot').select('id').eq('run_id', first.runId).limit(1).single();
+    expect((await admin.schema('private_ingestion').from('quota_snapshot').update({ provider_payload: { tamper: true } }).eq('id', quotaSnapshot.id)).error).toBeTruthy();
     const { data: document } = await admin.schema('knowledge').from('knowledge_document').select('id').limit(1).single();
     const { data: documentPayload } = await authenticated.rpc('get_knowledge_document', { p_document_id: document.id, p_version_id: null });
     expect(documentPayload.source.path).toBe('Boletos/nota.txt');
     const approverEmail = `epic6-approver-${Date.now()}@example.test`;
     const { data: approver, error: approverError } = await admin.auth.admin.createUser({ email: approverEmail, password: 'Epic6-local-password-123!', email_confirm: true });
     expect(approverError).toBeNull();
+    const factPurgeRequest = await requestPurge(admin, { targetType: 'fact', targetId: fact.id, reasonCode: 'fact_target_test', requestedBy: createdUser.user!.id });
+    expect((await approvePurge(admin, factPurgeRequest.id, approver.user!.id)).status).toBe('approved');
+    expect((await executePurge(admin, factPurgeRequest.id)).request.status).toBe('completed');
+    const chunkPurgeRequest = await requestPurge(admin, { targetType: 'chunk', targetId: firstChunk.id, reasonCode: 'chunk_target_test', requestedBy: createdUser.user!.id });
+    expect((await approvePurge(admin, chunkPurgeRequest.id, approver.user!.id)).status).toBe('approved');
+    expect((await executePurge(admin, chunkPurgeRequest.id)).request.status).toBe('completed');
     const selfApprovalRequest = await requestPurge(admin, { targetType: 'document', targetId: document.id, reasonCode: 'self_approval_test', requestedBy: createdUser.user!.id });
     await expect(approvePurge(admin, selfApprovalRequest.id, createdUser.user!.id)).rejects.toThrow('purge_self_approval_forbidden');
     const purgeRequest = await requestPurge(admin, { targetType: 'document', targetId: document.id, reasonCode: 'integration_test', requestedBy: createdUser.user!.id });
@@ -119,6 +142,9 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect((await approvePurge(admin, purgeRequest.id, approver.user!.id)).status).toBe('approved');
     const purgeResult = await executeDocumentPurge(admin, purgeRequest.id, document.id);
     expect(purgeResult.request.status).toBe('completed');
+    const { data: purgeEvent } = await admin.schema('private_ingestion').from('purge_event').select('id').eq('request_id', purgeRequest.id).limit(1).single();
+    expect((await admin.schema('private_ingestion').from('purge_event').update({ affected_counts: { tamper: 1 } }).eq('id', purgeEvent.id)).error).toBeTruthy();
+    expect((await admin.schema('private_ingestion').from('purge_event').delete().eq('id', purgeEvent.id)).error).toBeTruthy();
     expect(await searchKnowledge(authenticated, { query: 'Valor', mode: 'text' })).toEqual([]);
     await admin.auth.admin.deleteUser(createdUser.user!.id);
     await admin.auth.admin.deleteUser(approver.user!.id);

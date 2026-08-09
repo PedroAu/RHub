@@ -4,7 +4,7 @@ import { chunkText } from './chunking.ts';
 import { extractFacts, factDedupeKey } from './facts.ts';
 import { extractFile } from './extraction.ts';
 import { buildSanitizedCounters, scanAndClassify, selectCurrentVersion, sha256File } from './ingestion.ts';
-import { decideQuota, type QuotaMeasurement } from './quota.ts';
+import { compensateQuota, decideQuota, revalidateQuota, reserveQuota, type QuotaMeasurement } from './quota.ts';
 import type { ClassifiedFile, EmbeddingProvider, SourceRootKey } from './types.ts';
 
 type Epic6Client = SupabaseClient;
@@ -57,6 +57,16 @@ function assertDb(error: unknown): void {
 }
 
 type PublishResult = { facts: number; chunks: number; bytes: number; extractionStatus: string | null; errorCode?: string | null };
+
+/** Keep a failed staged version available for a later replay, but never make it searchable. */
+async function invalidateStagedVersion(client: Epic6Client, sourceVersionId: string): Promise<void> {
+  const version = await client.schema('knowledge').from('knowledge_document_version')
+    .select('id,is_current,publication_status').eq('source_version_id', sourceVersionId).neq('publication_status', 'published').maybeSingle();
+  assertDb(version.error);
+  if (!version.data || version.data.is_current) return;
+  const response = await client.schema('private_ingestion').rpc('invalidate_document_version', { p_document_version_id: version.data.id });
+  assertDb(response.error);
+}
 
 async function ensureEmbeddingModel(client: Epic6Client, provider: EmbeddingProvider) {
   const active = provider.modelName === 'intfloat/multilingual-e5-small';
@@ -134,27 +144,6 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
     // candidate for a later review instead of promoting an arbitrary file.
     return { facts: 0, chunks: 0, bytes: 0, extractionStatus: 'ambiguous' };
   }
-  const previousCurrent = candidates.find((candidate) => candidate.lifecycleStatus === 'current' && candidate.id !== selected.id);
-  const supersedeResponse = await client.schema('private_ingestion').from('source_file_version').update({ lifecycle_status: 'superseded' })
-    .in('source_file_id', siblingIds).neq('id', selected.id).eq('lifecycle_status', 'current');
-  assertDb(supersedeResponse.error);
-  const selectedUpdate = await client.schema('private_ingestion').from('source_file_version').update({
-    lifecycle_status: 'current',
-    version_rank: candidates.filter((candidate) => candidate.modifiedAt.getTime() > new Date(selected.modifiedAt).getTime()).length,
-    supersedes_version_id: previousCurrent?.id ?? null,
-  }).eq('id', selected.id);
-  assertDb(selectedUpdate.error);
-  const latestResponse = await client.schema('private_ingestion').from('source_file').update({ latest_version_id: selected.id }).eq('id', selected.sourceFileId);
-  assertDb(latestResponse.error);
-  const siblingDocumentResponse = await client.schema('knowledge').from('knowledge_document').select('id').in('source_file_id', siblingIds).neq('source_file_id', selected.sourceFileId);
-  assertDb(siblingDocumentResponse.error);
-  const siblingDocumentIds = (siblingDocumentResponse.data ?? []).map((row) => row.id);
-  if (siblingDocumentIds.length > 0) {
-    const siblingVersionsUpdate = await client.schema('knowledge').from('knowledge_document_version').update({ is_current: false, publication_status: 'superseded' }).in('document_id', siblingDocumentIds).eq('is_current', true);
-    assertDb(siblingVersionsUpdate.error);
-    const siblingDocumentsUpdate = await client.schema('knowledge').from('knowledge_document').update({ current_version_id: null }).in('id', siblingDocumentIds);
-    assertDb(siblingDocumentsUpdate.error);
-  }
   if (selected.id !== sourceVersion.id) return { facts: 0, chunks: 0, bytes: 0, extractionStatus: 'superseded' };
 
   const existingDocumentResponse = await client.schema('knowledge').from('knowledge_document').select('id,deleted_at').eq('source_file_id', sourceFile.id).maybeSingle();
@@ -165,10 +154,10 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
     return { facts: 0, chunks: 0, bytes: 0, extractionStatus: 'purged' };
   }
 
-  const existingPublishedVersion = await client.schema('knowledge').from('knowledge_document_version').select('id,publication_status').eq('source_version_id', sourceVersion.id).eq('publication_status', 'published').maybeSingle();
-  assertDb(existingPublishedVersion.error);
-  if (existingPublishedVersion.data) {
-    if (options.embeddingProvider) await backfillEmbeddings(client, existingPublishedVersion.data.id, options.embeddingProvider);
+  const existingVersion = await client.schema('knowledge').from('knowledge_document_version').select('id,publication_status,is_current').eq('source_version_id', sourceVersion.id).maybeSingle();
+  assertDb(existingVersion.error);
+  if (existingVersion.data?.publication_status === 'published' && existingVersion.data.is_current) {
+    if (options.embeddingProvider) await backfillEmbeddings(client, existingVersion.data.id, options.embeddingProvider);
     return { facts: 0, chunks: 0, bytes: 0, extractionStatus: 'replayed' };
   }
 
@@ -193,15 +182,15 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
     source_file_id: sourceFile.id, title: file.relativePath.split('/').pop() ?? file.relativePath,
     category_code: file.categoryCode, sensitivity: file.sensitivity,
   }, 'source_file_id');
+  // Stage the complete version as invalid/non-current. Promotion is the final
+  // step, after chunks, embeddings and facts are all durable. This preserves
+  // the previous current version when a later operation fails and makes a
+  // subsequent run a repair/replay rather than a partial publication.
   const documentVersion = await insertOrGet(client, 'knowledge', 'knowledge_document_version', {
     document_id: document.id, source_version_id: sourceVersion.id, extraction_attempt_id: attempt.id,
-    normalized_text: extraction.text, content_digest: extraction.outputDigest, publication_status: 'published', is_current: true,
+    normalized_text: extraction.text, content_digest: extraction.outputDigest, publication_status: 'invalid', is_current: false,
     sensitivity: file.sensitivity, published_at: new Date().toISOString(),
   }, 'source_version_id');
-  const supersedeVersionsResponse = await client.schema('knowledge').from('knowledge_document_version').update({ is_current: false, publication_status: 'superseded' }).eq('document_id', document.id).neq('id', documentVersion.id).eq('is_current', true);
-  assertDb(supersedeVersionsResponse.error);
-  const currentDocumentResponse = await client.schema('knowledge').from('knowledge_document').update({ current_version_id: documentVersion.id }).eq('id', document.id);
-  assertDb(currentDocumentResponse.error);
 
   const chunks = chunkText(extraction.text);
   let chunksPublished = 0;
@@ -220,8 +209,13 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
   const facts = extractFacts(extraction.text, file.relativePath, file.categoryCode ?? undefined);
   let factsPublished = 0;
   for (const fact of facts) {
-    const locator = await client.schema('knowledge').from('source_locator').select('id,locator_digest').eq('document_version_id', documentVersion.id).order('created_at', { ascending: true }).limit(1).single();
+    const range = fact.locator;
+    const locatorQuery = client.schema('knowledge').from('source_locator').select('id,locator_digest,char_start,char_end').eq('document_version_id', documentVersion.id);
+    const locator = range
+      ? await locatorQuery.lte('char_start', range.charStart).gte('char_end', range.charEnd).order('char_start', { ascending: true }).limit(1).maybeSingle()
+      : await locatorQuery.order('char_start', { ascending: true }).limit(1).maybeSingle();
     if (locator.error) throw locator.error;
+    if (!locator.data) continue;
     const factType = await client.schema('warehouse').from('fact_type').select('id,allowed_value_kind').eq('code', fact.code).eq('category_code', file.categoryCode).eq('active', true).maybeSingle();
     if (factType.error) throw factType.error;
     if (!factType.data) continue;
@@ -237,6 +231,10 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
     }, 'dedupe_key');
     factsPublished += 1;
   }
+  // The DB-side RPC owns the transition guard and performs the pointer swap
+  // in one transaction (including the unique current-version indexes).
+  const promotion = await client.schema('private_ingestion').rpc('promote_document_version', { p_document_version_id: documentVersion.id });
+  assertDb(promotion.error);
   return { facts: factsPublished, chunks: chunksPublished, bytes: extraction.textBytes, extractionStatus: extraction.status };
 }
 
@@ -263,7 +261,48 @@ export async function runIngestion(client: Epic6Client, options: IngestionOption
   const snapshot = await client.schema('private_ingestion').from('quota_snapshot').insert({ run_id: run.id, db_bytes_used: quotaMeasurement!.dbBytesUsed, storage_bytes_used: quotaMeasurement!.storageBytesUsed, estimated_db_delta: quotaMeasurement!.estimatedDbDelta, estimated_storage_delta: quotaMeasurement!.estimatedStorageDelta, guard_ratio: quotaMeasurement!.guardRatio, decision: 'allow', provider_payload: { measured: true } });
   assertDb(snapshot.error);
   const report: IngestionReport = { ...base, runId: run.id, status: 'completed' };
+  let quotaCommittedDb = 0;
+  let quotaCommittedStorage = 0;
   for (const file of files) {
+    let reservation: ReturnType<typeof reserveQuota> | undefined;
+    let reservationId: string | undefined;
+    if (quotaMeasurement) {
+      try {
+        const reserved = await client.schema('private_ingestion').rpc('reserve_quota', {
+          p_run_id: run.id,
+          p_db_bytes_used: quotaMeasurement.dbBytesUsed + quotaCommittedDb,
+          p_storage_bytes_used: quotaMeasurement.storageBytesUsed + quotaCommittedStorage,
+          p_estimated_db_delta: Math.max(file.sizeBytes, 1), p_estimated_storage_delta: 0,
+          p_db_limit_bytes: quotaMeasurement.dbLimitBytes, p_storage_limit_bytes: quotaMeasurement.storageLimitBytes,
+          p_guard_ratio: quotaMeasurement.guardRatio,
+        });
+        if (reserved.error) throw reserved.error;
+        const row = Array.isArray(reserved.data) ? reserved.data[0] : reserved.data;
+        reservationId = row?.reservation_id;
+        if (row?.decision && row.decision !== 'allow') throw new Error(`quota_${row.decision}`);
+        reservation = reserveQuota({ ...quotaMeasurement, dbBytesUsed: quotaMeasurement.dbBytesUsed + quotaCommittedDb, storageBytesUsed: quotaMeasurement.storageBytesUsed + quotaCommittedStorage }, Math.max(file.sizeBytes, 1), 0);
+        if (reservationId) {
+          const revalidated = await client.schema('private_ingestion').rpc('revalidate_quota', { p_reservation_id: reservationId, p_db_bytes_used: quotaMeasurement.dbBytesUsed + quotaCommittedDb, p_storage_bytes_used: quotaMeasurement.storageBytesUsed + quotaCommittedStorage });
+          if (revalidated.error) throw revalidated.error;
+          const row = Array.isArray(revalidated.data) ? revalidated.data[0] : revalidated.data;
+          if (row?.decision && row.decision !== 'allow') throw new Error(`quota_${row.decision}`);
+        }
+        const liveDecision = revalidateQuota({ ...quotaMeasurement, dbBytesUsed: quotaMeasurement.dbBytesUsed + quotaCommittedDb, storageBytesUsed: quotaMeasurement.storageBytesUsed + quotaCommittedStorage }, reservation);
+        if (liveDecision !== 'allow') throw new Error(`quota_${liveDecision}`);
+      } catch (error) {
+        report.status = error instanceof Error && error.message === 'quota_pause' ? 'paused' : 'quota_blocked';
+        report.errors.push(errorCode(error));
+        if (reservationId) {
+          try {
+            const released = await client.schema('private_ingestion').rpc('release_quota', { p_reservation_id: reservationId });
+            assertDb(released.error);
+          } catch {
+            // Preserve the quota decision; reconciliation can release a stale reservation.
+          }
+        }
+        break;
+      }
+    }
     try {
       const result = await publishOne(client, run.id, file, options);
       report.factsPublished += result.facts;
@@ -276,12 +315,53 @@ export async function runIngestion(client: Epic6Client, options: IngestionOption
       if (result.extractionStatus === 'replayed') report.replayed += 1;
       if (result.extractionStatus === 'failed') report.failed += 1;
       if (result.errorCode) report.errors.push(result.errorCode);
+      if (reservation) {
+        const persisted = result.extractionStatus === 'succeeded' || result.extractionStatus === 'replayed';
+        const actualDbBytes = persisted ? result.bytes : 0;
+        const settled = compensateQuota(reservation, actualDbBytes, 0);
+        // Commit measured deltas (which may exceed the reservation) so the
+        // next batch is always revalidated against the real footprint.
+        quotaCommittedDb += actualDbBytes;
+        quotaCommittedStorage += 0;
+        const quotaSnapshot = await client.schema('private_ingestion').from('quota_snapshot').insert({
+          run_id: run.id,
+          db_bytes_used: quotaMeasurement!.dbBytesUsed + quotaCommittedDb,
+          storage_bytes_used: quotaMeasurement!.storageBytesUsed + quotaCommittedStorage,
+          estimated_db_delta: reservation.dbBytes,
+          estimated_storage_delta: reservation.storageBytes,
+          guard_ratio: quotaMeasurement!.guardRatio,
+          decision: 'allow',
+          provider_payload: { measured: true, batch: true, actual_db_delta: actualDbBytes, released_db_bytes: settled.releasedDbBytes },
+        });
+        assertDb(quotaSnapshot.error);
+        if (reservationId) {
+          const settledQuota = persisted
+            ? await client.schema('private_ingestion').rpc('consume_quota', { p_reservation_id: reservationId, p_db_bytes_used: actualDbBytes, p_storage_bytes_used: 0 })
+            : await client.schema('private_ingestion').rpc('release_quota', { p_reservation_id: reservationId });
+          assertDb(settledQuota.error);
+        }
+      }
     } catch (error) {
       report.failed += 1;
       report.errors.push(errorCode(error));
+      if (reservationId) {
+        const released = await client.schema('private_ingestion').rpc('release_quota', { p_reservation_id: reservationId });
+        assertDb(released.error);
+      }
+      // Best-effort invalidation is intentionally isolated from the original
+      // error: replay can safely reconcile this version later.
+      try {
+        const source = await client.schema('private_ingestion').from('source_file').select('id').eq('root_key', file.rootKey).eq('relative_path', file.relativePath).maybeSingle();
+        if (!source.error && source.data) {
+          const version = await client.schema('private_ingestion').from('source_file_version').select('id').eq('source_file_id', source.data.id).eq('sha256', file.sha256).maybeSingle();
+          if (!version.error && version.data) await invalidateStagedVersion(client, version.data.id);
+        }
+      } catch {
+        // Preserve the original failure; an eventual replay can still repair.
+      }
     }
   }
-  report.status = report.failed > 0 || report.needsOcr > 0 || report.unsupported > 0 || report.ambiguous > 0 ? 'completed_with_errors' : 'completed';
+  if (report.status === 'completed') report.status = report.failed > 0 || report.needsOcr > 0 || report.unsupported > 0 || report.ambiguous > 0 ? 'completed_with_errors' : 'completed';
   const updateRunResponse = await client.schema('private_ingestion').from('ingestion_run').update({ status: report.status, finished_at: new Date().toISOString(), counters: { ...buildSanitizedCounters(files), extracted: report.extracted, failed: report.failed, needs_ocr: report.needsOcr, unsupported: report.unsupported, ambiguous: report.ambiguous, replayed: report.replayed, facts: report.factsPublished, chunks: report.chunksPublished }, bytes_published: report.bytesPublished, error_summary: { codes: report.errors.slice(0, 25) } }).eq('id', run.id);
   assertDb(updateRunResponse.error);
   return report;

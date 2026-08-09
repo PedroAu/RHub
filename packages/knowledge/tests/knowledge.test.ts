@@ -7,8 +7,9 @@ import { chunkText } from '../src/chunking';
 import { extractFile } from '../src/extraction';
 import { extractFacts } from '../src/facts';
 import { normalizeRelativePath, scanRoot, selectCurrentVersion } from '../src/ingestion';
-import { decideQuota } from '../src/quota';
-import type { ScannedFile } from '../src/types';
+import { compensateQuota, decideQuota, revalidateQuota, reserveQuota } from '../src/quota';
+import { decodeSearchCursor, encodeSearchCursor, rankKnowledgeResults } from '../src/repository';
+import type { KnowledgeSearchResult, ScannedFile } from '../src/types';
 
 function file(relativePath: string): ScannedFile {
   return { rootKey: '01_RH-CURSOS_ATUAL', absolutePath: relativePath, relativePath, pathDisplay: relativePath, sizeBytes: 1, modifiedAt: new Date('2026-01-01'), mimeType: 'text/plain', sha256: 'a'.repeat(64) };
@@ -108,5 +109,32 @@ describe('Epic 6 quota guard', () => {
     expect(decideQuota({ dbBytesUsed: 0, storageBytesUsed: 0, dbLimitBytes: 1000, storageLimitBytes: 1000, estimatedDbDelta: 1, estimatedStorageDelta: 0, guardRatio: 0.8 })).toBe('allow');
     expect(decideQuota({ dbBytesUsed: 0, storageBytesUsed: 0, dbLimitBytes: 1000, storageLimitBytes: 1000, estimatedDbDelta: -1, estimatedStorageDelta: 0, guardRatio: 0.8 })).toBe('unknown');
     expect(decideQuota({ dbBytesUsed: Number.NaN, storageBytesUsed: 0, dbLimitBytes: 1000, storageLimitBytes: 1000, estimatedDbDelta: 1, estimatedStorageDelta: 0, guardRatio: 0.8 })).toBe('unknown');
+  });
+
+  it('reserves and compensates quota per batch without losing the guard', () => {
+    const measurement = { dbBytesUsed: 0, storageBytesUsed: 0, dbLimitBytes: 1000, storageLimitBytes: 1000, estimatedDbDelta: 0, estimatedStorageDelta: 0, guardRatio: 0.8 };
+    const reservation = reserveQuota(measurement, 100, 20);
+    expect(revalidateQuota(measurement, reservation)).toBe('allow');
+    const settled = compensateQuota(reservation, 40, 5);
+    expect(settled.releasedDbBytes).toBe(60);
+    expect(settled.releasedStorageBytes).toBe(15);
+    expect(revalidateQuota({ ...measurement, dbBytesUsed: 790 }, { ...reservation, releasedDbBytes: 0 })).toBe('pause');
+  });
+});
+
+describe('Epic 6 search ranking and provenance', () => {
+  const row = (chunk_id: string, text_score: number, published_at: string): KnowledgeSearchResult => ({ document_id: 'd', document_version_id: 'v', chunk_id, title: 't', snippet: 's', text_score, semantic_score: null, category_code: 'boletos', sensitivity: 'restricted', source_path: 'a.txt', page_start: null, page_end: null, original_state: 'on_hd', published_at });
+
+  it('uses text score before timestamp and round-trips a composite cursor', () => {
+    const rows = [row('b', 0.2, '2026-01-02T00:00:00Z'), row('a', 0.9, '2026-01-01T00:00:00Z')];
+    expect(rankKnowledgeResults(rows, 'text').map((item) => item.chunk_id)).toEqual(['a', 'b']);
+    const token = encodeSearchCursor({ publishedAt: rows[0].published_at, chunkId: 'b', textScore: 0.2, semanticScore: 0 });
+    expect(decodeSearchCursor(token)?.chunkId).toBe('b');
+  });
+
+  it('attaches extracted facts to their own source ranges', () => {
+    const facts = extractFacts('Valor total: R$ 10,00 e depois Valor total: R$ 20,00 em 07/08/2026.', 'boleto.txt', 'boletos');
+    expect(facts.filter((fact) => fact.code === 'amount').map((fact) => fact.locator?.charStart)).toEqual([13]);
+    expect(facts.find((fact) => fact.code === 'due_date')?.locator?.charStart).toBeGreaterThan(0);
   });
 });

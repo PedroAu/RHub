@@ -10,6 +10,8 @@ export interface ExtractedFact {
   currency?: string;
   confidence: number;
   entityLabel?: string;
+  /** Character range in the normalized extraction output, when known. */
+  locator?: { charStart: number; charEnd: number };
 }
 
 function digest(value: string): string { return createHash('sha256').update(value).digest('hex'); }
@@ -47,7 +49,13 @@ export function extractFacts(text: string, fileName = '', categoryCode?: string)
       if (valueKind === 'numeric') base.numericValue = numberValue(raw);
       else if (valueKind === 'date') base.dateValue = raw.slice(0, 10);
       else base.textValue = raw;
-      if (base.numericValue !== undefined || base.dateValue || base.textValue) facts.push(base);
+      if (base.numericValue !== undefined || base.dateValue || base.textValue) {
+        const block = code === 'issuer' ? text.match(/<emit(?:\s[^>]*)?>[\s\S]*?<\/emit>/i)
+          : code === 'recipient' ? text.match(/<dest(?:\s[^>]*)?>[\s\S]*?<\/dest>/i) : null;
+        const occurrence = raw ? (block ? block.index! + block[0].indexOf(raw) : text.indexOf(raw)) : -1;
+        if (occurrence >= 0) base.locator = { charStart: occurrence, charEnd: occurrence + raw.length };
+        facts.push(base);
+      }
     }
   }
   const money = text.match(/(?:R\$\s*|valor\s+(?:total|líquido|bruto)\s*[:=]?\s*)([\d.]+,\d{2})/i);
@@ -57,7 +65,9 @@ export function extractFacts(text: string, fileName = '', categoryCode?: string)
         : categoryCode === 'nota_empenho' ? 'committed_amount'
           : categoryCode === 'relatorios_financeiros' ? 'revenue' : null;
   if (money && moneyCode && numberValue(money[1]) !== undefined) {
-    facts.push({ code: moneyCode, valueKind: 'numeric', numericValue: numberValue(money[1]), unit: 'BRL', currency: 'BRL', confidence: 0.65 });
+    const occurrence = money.index ?? -1;
+    facts.push({ code: moneyCode, valueKind: 'numeric', numericValue: numberValue(money[1]), unit: 'BRL', currency: 'BRL', confidence: 0.65,
+      locator: occurrence >= 0 ? { charStart: occurrence, charEnd: occurrence + money[0].length } : undefined });
   }
   const date = !isXml ? text.match(/\b(\d{2})[\/-](\d{2})[\/-](\d{4})\b/) : null;
   const dateCode = categoryCode === 'nfe_xml' ? 'issue_date'
@@ -68,7 +78,11 @@ export function extractFacts(text: string, fileName = '', categoryCode?: string)
             : categoryCode === 'avaliacoes' ? 'evaluation_date'
               : categoryCode === 'lista_presenca' ? 'session_date'
                 : categoryCode === 'cursos' ? 'scheduled_date' : null;
-  if (date && dateCode) facts.push({ code: dateCode, valueKind: 'date', dateValue: `${date[3]}-${date[2]}-${date[1]}`, confidence: 0.6 });
+  if (date && dateCode) {
+    const occurrence = date.index ?? -1;
+    facts.push({ code: dateCode, valueKind: 'date', dateValue: `${date[3]}-${date[2]}-${date[1]}`, confidence: 0.6,
+      locator: occurrence >= 0 ? { charStart: occurrence, charEnd: occurrence + date[0].length } : undefined });
+  }
   return facts;
 }
 

@@ -23,51 +23,70 @@ export async function approvePurge(client: Client, requestId: string, approvedBy
   return data;
 }
 
-function assertResponse(response: { error: unknown }): void {
-  if (response.error) throw response.error;
-}
-
 export async function executeDocumentPurge(client: Client, requestId: string, documentId: string) {
   const { data: purgeRequest, error: requestError } = await client.schema('private_ingestion').from('purge_request')
     .select('id,target_type,target_id,status,requested_by,approved_by').eq('id', requestId).single();
   if (requestError) throw requestError;
-  if (purgeRequest.target_type !== 'document' || purgeRequest.target_id !== documentId || purgeRequest.status !== 'approved' || (purgeRequest.requested_by && purgeRequest.requested_by === purgeRequest.approved_by)) {
+  if (purgeRequest.target_type !== 'document' || purgeRequest.target_id !== documentId || !['approved', 'executing', 'completed'].includes(purgeRequest.status) || (purgeRequest.requested_by && purgeRequest.requested_by === purgeRequest.approved_by)) {
     throw new Error('purge_request_not_approved_for_document');
   }
-  const { data: document, error: documentError } = await client.schema('knowledge').from('knowledge_document').select('id,current_version_id').eq('id', documentId).single();
-  if (documentError) throw documentError;
-  const executingResponse = await client.schema('private_ingestion').from('purge_request').update({ status: 'executing' }).eq('id', requestId).eq('status', 'approved').select('id').single();
-  if (executingResponse.error) throw executingResponse.error;
-  const { data: versions, error: versionsError } = await client.schema('knowledge').from('knowledge_document_version').select('id,source_version_id').eq('document_id', documentId);
-  if (versionsError) throw versionsError;
-  const versionIds = (versions ?? []).map((version) => version.id);
-  let chunkCount = 0;
-  let factCount = 0;
-  if (versionIds.length > 0) {
-    const chunkRows = await client.schema('knowledge').from('knowledge_chunk').select('id').in('document_version_id', versionIds);
-    if (chunkRows.error) throw chunkRows.error;
-    chunkCount = chunkRows.data?.length ?? 0;
-    const chunkIds = (chunkRows.data ?? []).map((row) => row.id);
-    if (chunkIds.length > 0) {
-      const embeddingsResponse = await client.schema('knowledge').from('chunk_embedding').delete().in('chunk_id', chunkIds);
-      assertResponse(embeddingsResponse);
-    }
-    const chunksResponse = await client.schema('knowledge').from('knowledge_chunk').update({ status: 'purged', text: '[conteúdo expurgado]' }).in('document_version_id', versionIds);
-    assertResponse(chunksResponse);
-    const versionsResponse = await client.schema('knowledge').from('knowledge_document_version').update({ normalized_text: null, publication_status: 'invalid', is_current: false }).in('id', versionIds);
-    assertResponse(versionsResponse);
-    const factRows = await client.schema('warehouse').from('fact_record').select('id').in('document_version_id', versionIds);
-    if (factRows.error) throw factRows.error;
-    factCount = factRows.data?.length ?? 0;
-    const factsResponse = await client.schema('warehouse').from('fact_record').update({ validation_status: 'rejected', sensitivity: 'quarantined', value_kind: 'text', text_value: '[conteúdo expurgado]', numeric_value: null, date_value: null, boolean_value: null, json_value: null }).in('document_version_id', versionIds);
-    assertResponse(factsResponse);
+  if (purgeRequest.status === 'completed') return { request: purgeRequest, document: null };
+  let payload: { storage_object_paths?: unknown } = {};
+  if (purgeRequest.status === 'approved') {
+    const prepared = await client.schema('private_ingestion').rpc('prepare_purge_target', { p_request_id: requestId });
+    if (prepared.error) throw prepared.error;
+    payload = (prepared.data ?? {}) as { storage_object_paths?: unknown };
+  } else {
+    const versions = await client.schema('knowledge').from('knowledge_document_version').select('source_version_id').eq('document_id', documentId);
+    if (versions.error) throw versions.error;
+    const sourceIds = (versions.data ?? []).map((row) => row.source_version_id);
+    const sources = sourceIds.length ? await client.schema('private_ingestion').from('source_file_version').select('storage_object_path').in('id', sourceIds) : { data: [], error: null };
+    if (sources.error) throw sources.error;
+    payload.storage_object_paths = (sources.data ?? []).map((row) => row.storage_object_path).filter(Boolean);
   }
-  const documentResponse = await client.schema('knowledge').from('knowledge_document').update({ deleted_at: new Date().toISOString(), current_version_id: null }).eq('id', documentId);
-  assertResponse(documentResponse);
-  const runDigest = digest({ requestId, documentId, versionIds });
-  const eventResponse = await client.schema('private_ingestion').from('purge_event').insert({ request_id: requestId, target_type: 'document', target_id: documentId, action: 'deleted_content', affected_counts: { versions: versionIds.length, chunks: chunkCount, facts: factCount }, run_digest: runDigest });
-  assertResponse(eventResponse);
-  const { data: completed, error: completeError } = await client.schema('private_ingestion').from('purge_request').update({ status: 'completed', completed_at: new Date().toISOString(), result_digest: runDigest }).eq('id', requestId).select().single();
-  if (completeError) throw completeError;
-  return { request: completed, document };
+  const paths = Array.isArray(payload.storage_object_paths) ? payload.storage_object_paths.filter((value): value is string => typeof value === 'string' && value.length > 0) : [];
+  if (paths.length > 0) {
+    const removed = await client.storage.from('knowledge-originals-private').remove(paths);
+    if (removed.error) throw removed.error;
+  }
+  const runDigest = digest({ requestId, documentId, paths });
+  const finalized = await client.schema('private_ingestion').rpc('finalize_purge_target', {
+    p_request_id: requestId, p_result_digest: runDigest, p_storage_removed: true, p_storage_object_count: paths.length,
+  });
+  if (finalized.error) throw finalized.error;
+  return { request: finalized.data, document: null };
+}
+
+/** Execute any approved purge target. Re-running a completed request is safe. */
+export async function executePurge(client: Client, requestId: string) {
+  const { data: request, error } = await client.schema('private_ingestion').from('purge_request')
+    .select('id,target_type,target_id,status,requested_by,approved_by').eq('id', requestId).single();
+  if (error) throw error;
+  if (request.requested_by && request.requested_by === request.approved_by) throw new Error('purge_self_approval_forbidden');
+  if (request.status === 'completed') return { request, affectedCounts: {} };
+  if (!['approved', 'executing'].includes(request.status)) throw new Error('purge_request_not_approved');
+  if (request.target_type === 'document') return executeDocumentPurge(client, requestId, request.target_id);
+  let payload: { storage_object_paths?: unknown; affected_counts?: Record<string, number> } = {};
+  if (request.status === 'approved') {
+    const prepared = await client.schema('private_ingestion').rpc('prepare_purge_target', { p_request_id: requestId });
+    if (prepared.error) throw prepared.error;
+    payload = (prepared.data ?? {}) as { storage_object_paths?: unknown; affected_counts?: Record<string, number> };
+  } else {
+    const source = request.target_type === 'storage_object'
+      ? await client.schema('private_ingestion').from('source_file_version').select('storage_object_path').eq('id', request.target_id)
+      : { data: [], error: null };
+    if (source.error) throw source.error;
+    payload.storage_object_paths = (source.data ?? []).map((row) => row.storage_object_path).filter(Boolean);
+  }
+  const paths = Array.isArray(payload.storage_object_paths) ? payload.storage_object_paths.filter((value): value is string => typeof value === 'string' && value.length > 0) : [];
+  if (paths.length > 0) {
+    const removed = await client.storage.from('knowledge-originals-private').remove(paths);
+    if (removed.error) throw removed.error;
+  }
+  const runDigest = digest({ requestId, targetType: request.target_type, targetId: request.target_id, paths });
+  const finalized = await client.schema('private_ingestion').rpc('finalize_purge_target', {
+    p_request_id: requestId, p_result_digest: runDigest, p_storage_removed: true, p_storage_object_count: paths.length,
+  });
+  if (finalized.error) throw finalized.error;
+  return { request: finalized.data, affectedCounts: payload.affected_counts ?? {} };
 }
