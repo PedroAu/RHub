@@ -1,7 +1,7 @@
 # Epic 5 — Roadmap Fase 2 (M5/M6 + Documentos + Logística + NFS-e) | RUN-LOG
 
-**Epic Context:** 6 stories que preservam decisões de roadmap de Fase 2 — ROI por canal, Capacidade/Contratação, Geração automática de documentos, Logística/Entrega, Emissão de NFS-e, Produtos novos (Materiais e Assinaturas). Nenhuma delas entrega código de feature no MVP (Article IV — No Invention).
-**Status:** `Roadmap` nas 6 features, com `roadmap_deliverable_status: Done` — gate de prontidão/documentação **PASS 10/10** em 2026-08-10. As features continuam fora do MVP até suas precondições e decisões serem satisfeitas.
+**Epic Context:** 6 stories de Fase 2 — ROI por canal, Capacidade/Contratação, Geração automática de documentos, Logística/Entrega, Emissão de NFS-e, Produtos novos (Materiais e Assinaturas). O padrão decisão-primeiro preserva o Artigo IV; cada feature só entra em desenvolvimento após ratificação explícita.
+**Status:** entregáveis de prontidão **PASS 10/10**. A Story 5.2 teve a decisão ratificada, foi implementada e está `Done` com gate próprio **PASS 10/10** em 2026-08-10; 5.1 está com métrica aprovada e as demais features continuam em `Roadmap` até suas precondições.
 **Created:** 2026-07-07 — migrado de `docs/stories/epics/epic-2-5-execution-plan.md` (seção "Epic 5 — Restructuring Decision", decisão @pm 2026-07-06), a pedido do handoff `@po → @pm` (`.aiox/handoffs/handoff-po-to-pm-epic5-archival-20260706.yaml`).
 
 ## Convenção de status: `Roadmap` (novo, 2026-07-07)
@@ -93,3 +93,28 @@ Detalhes completos de scope, AC, sizing e dependências vivem nos próprios stor
 `docs/qa/gates/EPIC5-ROADMAP-QA-GATE-2026-08-10.yml` — **PASS 10/10** para os
 entregáveis de roadmap. A nota não declara as features de Fase 2 implementadas;
 ela confirma que cada precondição está documentada e que o Artigo IV foi respeitado.
+
+## Wave 4: Capacidade/Contratação — implementação autorizada (2026-08-10)
+
+### Decision
+
+- Áreas: Comercial, Marketing, Operacional e Financeira.
+- Unidade: horas equivalentes; meta produtiva de 80%; atenção acima de 80% até
+  90%; sobrecarga acima de 90%.
+- Sinal de contratação somente após três meses consecutivos de sobrecarga com
+  lacuna positiva; decisão permanece humana.
+
+### Delivered
+
+- Migration 0016 aditiva com colaboradores, vigência, indisponibilidades, tipos,
+  snapshots de esforço, carga, constraints, índices e RLS `FORCE`.
+- Package de domínio e CLI para cadastros/listas/relatório sem dependência da UI.
+- Rota protegida `/capacidade` com resumo e detalhamento das quatro áreas.
+- Guia operacional, validação de datas reais e runner de integração Supabase.
+
+### Quality Gate
+
+- `docs/qa/gates/5.2-capacidade-contratacao.yml` — **PASS 10/10**.
+- 30 testes específicos PASS; regressão web/knowledge 110 PASS; integração real
+  3/3 PASS; lint, typecheck, build e db lint PASS.
+- Story 5.2: `InReview → Done`.

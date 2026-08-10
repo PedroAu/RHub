@@ -1,0 +1,87 @@
+schema: 1
+story: '5.2'
+story_title: 'Capacidade/Contratação'
+gate: PASS
+status_reason: 'AC1–AC7 estão implementados e rastreados por testes unitários, web e integração real com Supabase; não restam issues CRITICAL, HIGH ou MEDIUM no escopo da story.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-08-10T13:01:00-03:00'
+quality_score: 100
+top_issues: []
+waiver:
+  active: false
+
+evidence:
+  tests_reviewed: 30
+  regression_tests_passed: 110
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7]
+    ac_gaps: []
+  commands:
+    - command: 'npx vitest run packages/capacidade/tests/capacidade.service.test.ts'
+      result: 'PASS — 13/13'
+    - command: 'npx vitest run src/lib/capacidade-periodo.test.ts src/components/capacidade/resumo-capacidade.test.tsx (apps/web)'
+      result: 'PASS — 6/6'
+    - command: 'npm run test:integration:capacity'
+      result: 'PASS — 3/3 contra Supabase local'
+    - command: 'npx vitest run tests/epic5-roadmap-docs.test.ts'
+      result: 'PASS — 8/8'
+    - command: 'npm test'
+      result: 'PASS — web 98, knowledge 12; 18 testes web condicionais skipped'
+    - command: 'npm run lint && npm run typecheck && npm run build'
+      result: 'PASS — zero erros; rota /capacidade presente no build'
+    - command: 'supabase db lint --local --level warning'
+      result: 'PASS — zero findings'
+    - command: 'npm audit --omit=dev && npm audit'
+      result: 'PASS — 0 vulnerabilidades em produção e desenvolvimento'
+    - command: 'LocalE5EmbeddingProvider smoke com modelo ONNX provisionado'
+      result: 'PASS — vetor 384d finito após hardening das dependências transitivas'
+
+requirements_trace:
+  AC1:
+    implementation: 'Enum PostgreSQL/Zod das quatro áreas, RLS FORCE, política is_gestor_interno e grants sem anon.'
+    tests: ['capacidade.service.test.ts — taxonomia', 'capacidade.test.ts — anon negado e gestor autenticado']
+  AC2:
+    implementation: 'Capacidade por dias úteis, vigência e indisponibilidades limitadas à jornada média diária.'
+    tests: ['capacidade.test.ts — capacidade real menos ausência', 'capacidade.test.ts — excesso diário rejeitado']
+  AC3:
+    implementation: 'Carga quantidade × snapshot imutável do esforço; horas reais opcionais.'
+    tests: ['capacidade.test.ts — snapshot preservado após alteração do tipo']
+  AC4:
+    implementation: 'RPC e helper calculam meta 80%, ocupação, lacuna e equivalente; zero resulta indisponível.'
+    tests: ['capacidade.service.test.ts — fórmulas e zero', 'resumo-capacidade.test.tsx — apresentação de zero']
+  AC5:
+    implementation: 'Limites exatos 80/90 e três meses civis consecutivos acima de 90% com lacuna.'
+    tests: ['capacidade.service.test.ts — fronteiras', 'capacidade.test.ts — sequência positiva e interrupção']
+  AC6:
+    implementation: 'CLI autenticada para cadastros, listas e relatório; runner de integração reproduzível.'
+    tests: ['capacidade.service.test.ts — parser/dispatch', 'npm run epic5:capacidade -- --help']
+  AC7:
+    implementation: 'Rota protegida /capacidade e componentes de resumo/detalhamento sem mutações.'
+    tests: ['resumo-capacidade.test.tsx', 'capacidade-periodo.test.ts', 'build Next.js', 'browser — redirect anônimo e console limpo']
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Zod valida entradas e datas reais; SQL usa tipos/constraints e funções sem interpolação; quatro tabelas têm RLS FORCE; anon sem grants; nenhum segredo hardcoded. Overrides compatíveis atualizaram ONNX, Sharp e adm-zip; npm audit completo e de produção retornam zero vulnerabilidades.'
+  performance:
+    status: PASS
+    notes: 'Consultas limitadas a 366 dias, índices cobrem área/ativo, colaborador/data e tipo/data; histórico avalia somente três meses.'
+  reliability:
+    status: PASS
+    notes: 'Snapshots preservam histórico, vigência evita capacidade retroativa, migration é aditiva/idempotente e integração limpa seus fixtures.'
+  maintainability:
+    status: PASS
+    notes: 'Domínio isolado em package, CLI e UI consomem o mesmo service; decisão e guia operacional atualizados.'
+
+review_notes:
+  refactoring_performed:
+    - 'Validação de data passou a rejeitar dias inexistentes na CLI/domain e a UI retorna ao período mensal seguro para query inválida.'
+    - 'Numerics do PostgREST agora são normalizados com guarda de finitude em todos os contratos de linha e relatório.'
+    - 'CLI rejeita opções desconhecidas; integração RLS semeia dado real e cenários usam períodos isolados/deltas.'
+    - 'Teste documental passou a resolver a raiz pelo próprio arquivo, independente do cwd.'
+  coderabbit: 'Review uncommitted concluído; todos os findings aplicáveis foram corrigidos e os apontamentos restantes eram estado antigo já resolvido ou arquivos scratch excluídos do commit e agora ignorados.'
+  migration: '0016 aplicada e reaplicada com ON_ERROR_STOP=1, confirmando execução local e idempotência; db lint sem findings.'
+
+recommendations:
+  immediate: []
+  future: []

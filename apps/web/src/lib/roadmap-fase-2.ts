@@ -38,16 +38,16 @@ export const ROADMAP_FASE_2: RoadmapItem[] = [
     status: 'fase_2',
     objetivo: 'Decidir onde contratar a partir de carga por area versus capacidade.',
     descricao:
-      'Marcador de roadmap com definicao em aberto sobre como medir carga operacional por area.',
+      'Implementacao autorizada com horas equivalentes para Comercial, Marketing, Operacional e Financeira.',
     desbloqueio:
-      'Fechar a metrica de carga por area com PO/negocio antes de iniciar qualquer modelagem.',
+      'Decisao aprovada em 2026-08-10; acompanhar a implementacao e o gate de qualidade.',
     dependencias: [
       '1.4 Cadastro de turmas',
       '2.2 Registro de venda com participantes',
     ],
     riscos: [
-      'Nao existe taxonomia de area definida no PRD',
-      'Risco de inventar modelo de RH fora do escopo',
+      'Esforcos-padrao precisam ser calibrados com horas reais',
+      'Sinal de contratacao nao substitui decisao gerencial',
     ],
     referencia: 'Story 5.2; BS:M6',
   },

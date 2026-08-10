@@ -29,6 +29,9 @@ export default function AppLayout({
                 <Link href="/despesas" className="hover:text-gray-900">
                   Despesas
                 </Link>
+                <Link href="/capacidade" className="hover:text-gray-900">
+                  Capacidade
+                </Link>
                 <Link href="/painel/roadmap" className="hover:text-gray-900">
                   Roadmap
                 </Link>

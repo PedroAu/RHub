@@ -17,8 +17,10 @@
     "test:web": "npm test --workspace @rhub/web",
     "test:knowledge": "npx vitest run packages/knowledge/tests/knowledge.test.ts",
     "test:integration:knowledge": "EPIC6_INTEGRATION=1 npx vitest run packages/knowledge/tests/integration.test.ts",
+    "test:integration:capacity": "node scripts/run-capacity-integration.mjs",
     "epic6:ingest": "node --experimental-strip-types scripts/epic6-ingest.mjs",
     "epic6:pilot-report": "node --experimental-strip-types scripts/epic6-pilot-report.mjs",
+    "epic5:capacidade": "node --experimental-strip-types scripts/epic5-capacidade.mjs",
     "format": "prettier --write '**/*.{ts,tsx,js,jsx,json,md}'",
     "prepare": "husky"
   },
@@ -38,5 +40,17 @@
     "@supabase/supabase-js": "^2.108.2",
     "date-fns": "^4.4.0",
     "zod": "^4.4.3"
+  },
+  "overrides": {
+    "@huggingface/transformers": {
+      "onnxruntime-node": "1.27.0",
+      "sharp": "0.35.3"
+    },
+    "next": {
+      "sharp": "0.35.3"
+    },
+    "adm-zip": "0.6.0",
+    "nanoid": "3.3.18",
+    "postcss": "8.5.26"
   }
 }

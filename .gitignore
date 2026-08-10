@@ -39,3 +39,6 @@ supabase/postgres_data/
 
 # Build artifacts
 dist/
+
+# Local QA and migration scratch artifacts
+.tmp/

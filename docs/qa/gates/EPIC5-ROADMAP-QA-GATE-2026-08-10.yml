@@ -5,7 +5,7 @@ gate: PASS
 quality_score: 100
 reviewed: '2026-08-10'
 reviewer: '@qa (evidence gate)'
-scope: 'Readiness/document deliverables only; feature implementation remains outside MVP by PRD/Article IV.'
+scope: 'Readiness/document deliverables for Epic 5 plus traceability to the separately authorized Story 5.2 implementation gate.'
 stories:
   '5.1':
     score: 10
@@ -14,14 +14,16 @@ stories:
       - docs/research/5.1-roi-canal-data-readiness.md
       - docs/specs/5.1-roi-canal-metric.md
       - tests/epic5-roadmap-docs.test.ts
-    note: 'Candidate metric and reproducible measurement recorded; real post-MVP cycle remains an explicit precondition.'
+    note: 'ROI de aquisição metric approved with direct/variable costs, no marketing double count, monthly cohorts, explicit edge cases and reproducible readiness measurement; real post-MVP cycle remains a precondition.'
   '5.2':
     score: 10
     verdict: PASS
     evidence:
       - docs/decisions/5.2-metrica-carga-area.md
+      - docs/qa/gates/5.2-capacidade-contratacao.yml
+      - supabase/migrations/0016_epic5_capacity_planning.sql
       - tests/epic5-roadmap-docs.test.ts
-    note: 'Options and decision point recorded; no unapproved area/capacity model was invented.'
+    note: 'Decision ratified and feature implemented with a separate PASS 10/10 gate covering database/RLS, CLI First, web observability and automated tests.'
   '5.3':
     score: 10
     verdict: PASS
@@ -54,10 +56,10 @@ checks:
   roadmap_docs: PASS
   no_invention_guard: PASS
   traceability: PASS
-  automated_test: '7 passed'
+  automated_test: '8 passed'
+  story_5_2_implementation_gate: PASS
 open_product_decisions:
-  - '5.1: real post-MVP data cycle and metric approval'
-  - '5.2: area/capacity metric'
+  - '5.1: validate the required real post-MVP data cycle (metric decision is approved)'
   - '5.3: template approval'
   - '5.4: operational workflow approval'
   - '5.5: homologation and fiscal approval'

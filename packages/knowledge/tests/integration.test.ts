@@ -16,11 +16,14 @@ describeIntegration('Epic 6 Supabase local integration', () => {
   it('publishes a document, chunks and facts idempotently through service role', async () => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'rhub-epic6-integration-'));
     const historicalRoot = await mkdtemp(path.join(os.tmpdir(), 'rhub-epic6-integration-history-'));
+    const runToken = `${Date.now()}`;
+    const relativePath = `Boletos/nota-${runToken}.txt`;
+    const sourceContent = `Valor total: R$ 1.234,56 em 07/08/2026. Referencia ${runToken}.`;
     await mkdir(path.join(root, 'Boletos'), { recursive: true });
     await mkdir(path.join(historicalRoot, 'Boletos'), { recursive: true });
-    await writeFile(path.join(root, 'Boletos', 'nota.txt'), 'Valor total: R$ 1.234,56 em 07/08/2026.');
-    const historicalPath = path.join(historicalRoot, 'Boletos', 'nota.txt');
-    await writeFile(historicalPath, 'Valor total: R$ 1.234,56 em 07/08/2026.');
+    await writeFile(path.join(root, relativePath), sourceContent);
+    const historicalPath = path.join(historicalRoot, relativePath);
+    await writeFile(historicalPath, sourceContent);
     await utimes(historicalPath, new Date('2020-01-01'), new Date('2020-01-01'));
     const url = process.env.SUPABASE_URL ?? 'http://127.0.0.1:55321';
     const key = process.env.SUPABASE_SERVICE_ROLE_KEY ?? 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU';
@@ -36,12 +39,25 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect(first.status).toBe('completed');
     expect(first.chunksPublished).toBeGreaterThan(0);
     expect(first.factsPublished).toBeGreaterThan(0);
-    const { count: documents } = await client.schema('knowledge').from('knowledge_document').select('*', { count: 'exact', head: true });
-    const { count: chunks } = await client.schema('knowledge').from('knowledge_chunk').select('*', { count: 'exact', head: true });
+    const { data: sourceFile } = await client.schema('private_ingestion').from('source_file')
+      .select('id').eq('root_key', '01_RH-CURSOS_ATUAL').eq('relative_path', relativePath).single();
+    const { data: document } = await client.schema('knowledge').from('knowledge_document')
+      .select('id').eq('source_file_id', sourceFile.id).single();
+    const { data: initialVersion } = await client.schema('knowledge').from('knowledge_document_version')
+      .select('id').eq('document_id', document.id).eq('is_current', true).single();
+    const { count: documents } = await client.schema('knowledge').from('knowledge_document')
+      .select('*', { count: 'exact', head: true }).eq('id', document.id);
+    const { count: chunks } = await client.schema('knowledge').from('knowledge_chunk')
+      .select('*', { count: 'exact', head: true }).eq('document_version_id', initialVersion.id);
     expect(documents).toBe(1);
     expect(chunks).toBeGreaterThan(0);
-    const { data: model } = await client.schema('knowledge').from('embedding_model').select('id').eq('model_name', 'intfloat/multilingual-e5-small').single();
-    const { data: firstChunk } = await client.schema('knowledge').from('knowledge_chunk').select('id').limit(1).single();
+    const { data: model } = await client.schema('knowledge').from('embedding_model')
+      .select('id')
+      .eq('model_name', 'intfloat/multilingual-e5-small')
+      .eq('model_revision', 'pilot-384')
+      .single();
+    const { data: firstChunk } = await client.schema('knowledge').from('knowledge_chunk')
+      .select('id').eq('document_version_id', initialVersion.id).limit(1).single();
     const semanticVector = [1, ...Array(383).fill(0)];
     await client.schema('knowledge').from('chunk_embedding').insert({ chunk_id: firstChunk.id, model_id: model.id, embedding: `[${semanticVector.join(',')}]`, vector_digest: '0'.repeat(64) });
     const second = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, parentRunId: first.runId ?? undefined, quota });
@@ -57,7 +73,12 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect(third.replayed).toBeGreaterThan(0);
     const { count: activeModels } = await client.schema('knowledge').from('embedding_model').select('*', { count: 'exact', head: true }).eq('active', true).eq('model_name', 'intfloat/multilingual-e5-small');
     expect(activeModels).toBe(1);
-    const { data: generatedEmbedding } = await client.schema('knowledge').from('chunk_embedding').select('vector_digest,embedding_model!inner(model_revision)').eq('embedding_model.model_revision', 'pilot-v2').limit(1).single();
+    const { data: generatedEmbedding } = await client.schema('knowledge').from('chunk_embedding')
+      .select('vector_digest,embedding_model!inner(model_revision)')
+      .eq('chunk_id', firstChunk.id)
+      .eq('embedding_model.model_revision', 'pilot-v2')
+      .limit(1)
+      .single();
     const expectedDigest = createHash('sha256').update(Buffer.from(new Float32Array(semanticVector).buffer)).digest('hex');
     expect(generatedEmbedding.vector_digest).toBe(expectedDigest);
     const pilotReport = await buildPilotReport(client, first.runId!, ['valor total por boleto', 'empenhos por período']);
@@ -66,22 +87,25 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect(pilotReport.coverage.boletos.eligible).toBe(2);
     expect(pilotReport.verificationQuestions).toHaveLength(2);
     expect(JSON.stringify(pilotReport)).not.toContain(root);
-    const { count: documentsAfterReplay } = await client.schema('knowledge').from('knowledge_document').select('*', { count: 'exact', head: true });
-    const { count: chunksAfterReplay } = await client.schema('knowledge').from('knowledge_chunk').select('*', { count: 'exact', head: true });
-    const { count: factsAfterReplay } = await client.schema('warehouse').from('fact_record').select('*', { count: 'exact', head: true });
+    const { count: documentsAfterReplay } = await client.schema('knowledge').from('knowledge_document')
+      .select('*', { count: 'exact', head: true }).eq('id', document.id);
+    const { count: chunksAfterReplay } = await client.schema('knowledge').from('knowledge_chunk')
+      .select('*', { count: 'exact', head: true }).eq('document_version_id', initialVersion.id);
+    const { count: factsAfterReplay } = await client.schema('warehouse').from('fact_record')
+      .select('*', { count: 'exact', head: true }).eq('document_version_id', initialVersion.id);
     expect(documentsAfterReplay).toBe(documents);
     expect(chunksAfterReplay).toBe(chunks);
     expect(factsAfterReplay).toBe(first.factsPublished);
 
     // A new digest on the same logical path must stage and promote exactly one
     // current version, then become a replay on the next run.
-    await writeFile(path.join(root, 'Boletos', 'nota.txt'), 'Valor total: R$ 2.000,00 em 08/08/2026.');
+    await writeFile(path.join(root, relativePath), `Valor total: R$ 2.000,00 em 08/08/2026. Referencia ${runToken}.`);
     const rotated = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, quota });
     expect(rotated.status).toBe('completed');
     const rotatedReplay = await runIngestion(client, { mode: 'publish', roots: { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': historicalRoot }, parentRunId: rotated.runId ?? undefined, quota });
     expect(rotatedReplay.replayed).toBeGreaterThan(0);
     const { data: currentVersions } = await client.schema('knowledge').from('knowledge_document_version')
-      .select('id,is_current,publication_status').eq('is_current', true);
+      .select('id,is_current,publication_status').eq('document_id', document.id).eq('is_current', true);
     expect(currentVersions).toHaveLength(1);
     expect(currentVersions[0].publication_status).toBe('published');
 
@@ -113,7 +137,10 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     const { data: anonymousRows, error: anonymousError } = await createClient(url, anonKey).schema('knowledge').from('knowledge_document').select('id');
     expect(anonymousError?.code).toBe('42501');
     expect(anonymousRows).toBeNull();
-    const { data: fact } = await admin.schema('warehouse').from('fact_record').select('id').limit(1).single();
+    const { data: rotatedCurrentVersion } = await admin.schema('knowledge').from('knowledge_document_version')
+      .select('id').eq('document_id', document.id).eq('is_current', true).single();
+    const { data: fact } = await admin.schema('warehouse').from('fact_record')
+      .select('id').eq('document_version_id', rotatedCurrentVersion.id).limit(1).single();
     expect(fact).toBeTruthy();
     const validated = await validateWarehouseFact(authenticated, fact.id, 'validated', 'revisado no piloto');
     expect(validated.validation_status).toBe('validated');
@@ -123,9 +150,8 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect((await admin.schema('warehouse').from('fact_validation_event').delete().eq('id', factEvent.id)).error).toBeTruthy();
     const { data: quotaSnapshot } = await admin.schema('private_ingestion').from('quota_snapshot').select('id').eq('run_id', first.runId).limit(1).single();
     expect((await admin.schema('private_ingestion').from('quota_snapshot').update({ provider_payload: { tamper: true } }).eq('id', quotaSnapshot.id)).error).toBeTruthy();
-    const { data: document } = await admin.schema('knowledge').from('knowledge_document').select('id').limit(1).single();
     const { data: documentPayload } = await authenticated.rpc('get_knowledge_document', { p_document_id: document.id, p_version_id: null });
-    expect(documentPayload.source.path).toBe('Boletos/nota.txt');
+    expect(documentPayload.source.path).toBe(relativePath);
     const { data: sourceVersionsBeforePurge } = await admin.schema('knowledge').from('knowledge_document_version')
       .select('source_version_id').eq('document_id', document.id);
     expect(sourceVersionsBeforePurge.length).toBeGreaterThan(0);
@@ -153,7 +179,7 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     const { data: purgeEvent } = await admin.schema('private_ingestion').from('purge_event').select('id').eq('request_id', purgeRequest.id).limit(1).single();
     expect((await admin.schema('private_ingestion').from('purge_event').update({ affected_counts: { tamper: 1 } }).eq('id', purgeEvent.id)).error).toBeTruthy();
     expect((await admin.schema('private_ingestion').from('purge_event').delete().eq('id', purgeEvent.id)).error).toBeTruthy();
-    expect(await searchKnowledge(authenticated, { query: 'Valor', mode: 'text' })).toEqual([]);
+    expect(await searchKnowledge(authenticated, { query: runToken, mode: 'text' })).toEqual([]);
     await admin.auth.admin.deleteUser(createdUser.user!.id);
     await admin.auth.admin.deleteUser(approver.user!.id);
   }, 30_000);

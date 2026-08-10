@@ -42,3 +42,18 @@ O gate final foi executado sobre a working tree atual e as migrations limpas. N�
 `top_issues: []` para o gate. Os avisos de acessibilidade do lint são anteriores ao Epic 6 e não alteram o veredito. A medição de capacidade Free em produção e a decisão de expansão do corpus continuam decisões de produto/ambiente, não bloqueios de qualidade do código do piloto.
 
 As seções `QA Results` das quatro stories foram atualizadas com este veredito; status, ACs, tasks, Dev Agent Record, Change Log e File List permaneceram inalterados.
+
+## Revalidação de segurança e repetibilidade — 2026-08-10
+
+- Dependências transitivas do runtime local foram endurecidas para
+  `onnxruntime-node@1.27.0`, `sharp@0.35.3` e `adm-zip@0.6.0`.
+- `npm audit --omit=dev` e `npm audit` passaram com **0 vulnerabilidades**.
+- Smoke real do `LocalE5EmbeddingProvider` contra o modelo ONNX provisionado:
+  **PASS**, vetor finito com 384 dimensões.
+- A integração passou a usar arquivo/token únicos e consultas restritas ao
+  documento da própria execução, removendo a dependência de banco vazio.
+- `npm run test:integration:knowledge` foi executado duas vezes consecutivas no
+  mesmo banco local: **PASS 1/1 nas duas execuções**.
+
+O veredito permanece **PASS — 10/10**, agora sem o concern de estado residual
+registrado na primeira execução histórica do gate.
