@@ -1,7 +1,7 @@
 # Epic 5 — Roadmap Fase 2 (M5/M6 + Documentos + Logística + NFS-e) | RUN-LOG
 
 **Epic Context:** 6 stories que preservam decisões de roadmap de Fase 2 — ROI por canal, Capacidade/Contratação, Geração automática de documentos, Logística/Entrega, Emissão de NFS-e, Produtos novos (Materiais e Assinaturas). Nenhuma delas entrega código de feature no MVP (Article IV — No Invention).
-**Status:** `Roadmap` nas 6 stories — validadas **GO** pelo @po em 2026-07-06 como documentos de decisão/pesquisa (não como features de Fase 2 propriamente ditas). Reclassificadas de `Draft` para `Roadmap` em 2026-07-07 (ver "Convenção de status" abaixo).
+**Status:** `Roadmap` nas 6 features, com `roadmap_deliverable_status: Done` — gate de prontidão/documentação **PASS 10/10** em 2026-08-10. As features continuam fora do MVP até suas precondições e decisões serem satisfeitas.
 **Created:** 2026-07-07 — migrado de `docs/stories/epics/epic-2-5-execution-plan.md` (seção "Epic 5 — Restructuring Decision", decisão @pm 2026-07-06), a pedido do handoff `@po → @pm` (`.aiox/handoffs/handoff-po-to-pm-epic5-archival-20260706.yaml`).
 
 ## Convenção de status: `Roadmap` (novo, 2026-07-07)
@@ -75,3 +75,21 @@ Detalhes completos de scope, AC, sizing e dependências vivem nos próprios stor
 ---
 
 **Referência cruzada:** `docs/stories/epics/epic-2-5-execution-plan.md` (Story Matrix, seção "Epic 5 — Restructuring Decision") mantém o registro histórico da decisão original; este RUN-LOG é o home vivo da epic a partir de 2026-07-07.
+
+## Wave 3: Entregáveis de prontidão (2026-08-10)
+
+### Delivered
+
+- 5.1: relatório de prontidão de canal e especificação candidata de ROI.
+- 5.2: documento de opções para métrica de carga por área, com decisão explicitamente adiada.
+- 5.3: especificação candidata de templates e guardrails de geração.
+- 5.4: recorte operacional candidato, sem tabelas especulativas.
+- 5.5: spike do portal oficial DF com recomendação NO-GO imediato/GO condicionado a homologação.
+- 5.6: documento de decisão de recorrência/entrega, adiado sem inventar regras.
+- Teste de rastreabilidade: `tests/epic5-roadmap-docs.test.ts` — 7 casos PASS.
+
+### Gate
+
+`docs/qa/gates/EPIC5-ROADMAP-QA-GATE-2026-08-10.yml` — **PASS 10/10** para os
+entregáveis de roadmap. A nota não declara as features de Fase 2 implementadas;
+ela confirma que cada precondição está documentada e que o Artigo IV foi respeitado.

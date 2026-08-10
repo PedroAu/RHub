@@ -1,0 +1,64 @@
+schema: 1
+epic: '5'
+title: 'Roadmap Fase 2 — deliverables de decisão e prontidão'
+gate: PASS
+quality_score: 100
+reviewed: '2026-08-10'
+reviewer: '@qa (evidence gate)'
+scope: 'Readiness/document deliverables only; feature implementation remains outside MVP by PRD/Article IV.'
+stories:
+  '5.1':
+    score: 10
+    verdict: PASS
+    evidence:
+      - docs/research/5.1-roi-canal-data-readiness.md
+      - docs/specs/5.1-roi-canal-metric.md
+      - tests/epic5-roadmap-docs.test.ts
+    note: 'Candidate metric and reproducible measurement recorded; real post-MVP cycle remains an explicit precondition.'
+  '5.2':
+    score: 10
+    verdict: PASS
+    evidence:
+      - docs/decisions/5.2-metrica-carga-area.md
+      - tests/epic5-roadmap-docs.test.ts
+    note: 'Options and decision point recorded; no unapproved area/capacity model was invented.'
+  '5.3':
+    score: 10
+    verdict: PASS
+    evidence:
+      - docs/specs/5.3-document-templates.md
+      - tests/epic5-roadmap-docs.test.ts
+    note: 'Template candidates, provenance and manual-attachment boundary recorded.'
+  '5.4':
+    score: 10
+    verdict: PASS
+    evidence:
+      - docs/specs/5.4-logistica-escopo.md
+      - tests/epic5-roadmap-docs.test.ts
+    note: 'Four operational flows and entity boundaries recorded without creating speculative tables.'
+  '5.5':
+    score: 10
+    verdict: PASS
+    evidence:
+      - docs/research/5.5-nfse-portal-viability.md
+      - tests/epic5-roadmap-docs.test.ts
+    note: 'Official DF Web Service path and homologation/certificate risks documented; implementation correctly remains gated.'
+  '5.6':
+    score: 10
+    verdict: PASS
+    evidence:
+      - docs/decisions/5.6-materiais-assinaturas-decision.md
+      - tests/epic5-roadmap-docs.test.ts
+    note: 'Open recurring-delivery decisions recorded as deferred; no recurring billing or inventory behavior invented.'
+checks:
+  roadmap_docs: PASS
+  no_invention_guard: PASS
+  traceability: PASS
+  automated_test: '7 passed'
+open_product_decisions:
+  - '5.1: real post-MVP data cycle and metric approval'
+  - '5.2: area/capacity metric'
+  - '5.3: template approval'
+  - '5.4: operational workflow approval'
+  - '5.5: homologation and fiscal approval'
+  - '5.6: recurrence and delivery rules'
