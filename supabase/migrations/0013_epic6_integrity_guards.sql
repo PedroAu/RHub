@@ -479,7 +479,9 @@ AS $$
 DECLARE
   v_request private_ingestion.purge_request%ROWTYPE;
   v_version_ids uuid[] := ARRAY[]::uuid[];
+  v_source_version_ids uuid[] := ARRAY[]::uuid[];
   v_version_id uuid;
+  v_source_version_id uuid;
   v_fact_ids uuid[] := ARRAY[]::uuid[];
   v_chunk_ids uuid[] := ARRAY[]::uuid[];
   v_storage_paths jsonb := '[]'::jsonb;
@@ -522,9 +524,13 @@ BEGIN
       v_document_id := v_request.target_id;
       SELECT COALESCE(array_agg(id), ARRAY[]::uuid[]) INTO v_version_ids
         FROM knowledge.knowledge_document_version WHERE document_id = v_document_id;
+      SELECT COALESCE(array_agg(source_version_id), ARRAY[]::uuid[]) INTO v_source_version_ids
+        FROM knowledge.knowledge_document_version WHERE document_id = v_document_id;
     WHEN 'version' THEN
-      SELECT document_id INTO v_document_id FROM knowledge.knowledge_document_version WHERE id = v_request.target_id;
+      SELECT document_id, source_version_id INTO v_document_id, v_source_version_id
+        FROM knowledge.knowledge_document_version WHERE id = v_request.target_id;
       v_version_ids := ARRAY[v_request.target_id];
+      v_source_version_ids := CASE WHEN v_source_version_id IS NULL THEN ARRAY[]::uuid[] ELSE ARRAY[v_source_version_id] END;
     WHEN 'fact' THEN
       SELECT document_version_id INTO v_version_id FROM warehouse.fact_record WHERE id = v_request.target_id;
       v_version_ids := CASE WHEN v_version_id IS NULL THEN ARRAY[]::uuid[] ELSE ARRAY[v_version_id] END;
@@ -542,13 +548,14 @@ BEGIN
     WHEN 'storage_object' THEN
       SELECT id INTO v_version_id FROM private_ingestion.source_file_version WHERE id = v_request.target_id;
       v_version_ids := CASE WHEN v_version_id IS NULL THEN ARRAY[]::uuid[] ELSE ARRAY[v_version_id] END;
+      v_source_version_ids := v_version_ids;
       SELECT document_id INTO v_document_id FROM knowledge.knowledge_document_version WHERE source_version_id = v_request.target_id;
   END CASE;
 
   SELECT COALESCE(jsonb_agg(storage_object_path) FILTER (WHERE storage_object_path IS NOT NULL), '[]'::jsonb)
     INTO v_storage_paths
     FROM private_ingestion.source_file_version
-   WHERE id = ANY(v_version_ids)
+   WHERE id = ANY(v_source_version_ids)
      AND v_request.target_type IN ('document', 'version', 'storage_object');
   SELECT count(*) INTO v_count_versions
     FROM knowledge.knowledge_document_version
@@ -587,7 +594,7 @@ BEGIN
      AND v_request.target_type IN ('document', 'version');
   UPDATE private_ingestion.source_file_version
      SET storage_state = 'purged'
-   WHERE id = ANY(v_version_ids)
+   WHERE id = ANY(v_source_version_ids)
      AND v_request.target_type IN ('document', 'version', 'storage_object');
   IF v_document_id IS NOT NULL AND v_request.target_type = 'document' THEN
     UPDATE knowledge.knowledge_document SET deleted_at = COALESCE(deleted_at, now()), current_version_id = NULL WHERE id = v_document_id;

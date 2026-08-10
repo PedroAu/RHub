@@ -126,6 +126,9 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     const { data: document } = await admin.schema('knowledge').from('knowledge_document').select('id').limit(1).single();
     const { data: documentPayload } = await authenticated.rpc('get_knowledge_document', { p_document_id: document.id, p_version_id: null });
     expect(documentPayload.source.path).toBe('Boletos/nota.txt');
+    const { data: sourceVersionsBeforePurge } = await admin.schema('knowledge').from('knowledge_document_version')
+      .select('source_version_id').eq('document_id', document.id);
+    expect(sourceVersionsBeforePurge.length).toBeGreaterThan(0);
     const approverEmail = `epic6-approver-${Date.now()}@example.test`;
     const { data: approver, error: approverError } = await admin.auth.admin.createUser({ email: approverEmail, password: 'Epic6-local-password-123!', email_confirm: true });
     expect(approverError).toBeNull();
@@ -142,6 +145,11 @@ describeIntegration('Epic 6 Supabase local integration', () => {
     expect((await approvePurge(admin, purgeRequest.id, approver.user!.id)).status).toBe('approved');
     const purgeResult = await executeDocumentPurge(admin, purgeRequest.id, document.id);
     expect(purgeResult.request.status).toBe('completed');
+    const sourceVersionIds = sourceVersionsBeforePurge.map((version) => version.source_version_id);
+    const { data: purgedSourceVersions } = await admin.schema('private_ingestion').from('source_file_version')
+      .select('id,storage_state').in('id', sourceVersionIds);
+    expect(purgedSourceVersions).toHaveLength(sourceVersionIds.length);
+    expect(purgedSourceVersions.every((version) => version.storage_state === 'purged')).toBe(true);
     const { data: purgeEvent } = await admin.schema('private_ingestion').from('purge_event').select('id').eq('request_id', purgeRequest.id).limit(1).single();
     expect((await admin.schema('private_ingestion').from('purge_event').update({ affected_counts: { tamper: 1 } }).eq('id', purgeEvent.id)).error).toBeTruthy();
     expect((await admin.schema('private_ingestion').from('purge_event').delete().eq('id', purgeEvent.id)).error).toBeTruthy();
