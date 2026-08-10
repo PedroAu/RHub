@@ -38,6 +38,7 @@ O RHub v2.0 é uma **plataforma interna de gestão estratégica** (uso interno, 
 | 2026-06-26 | 2.0     | **Gate final (re-validação @po): GO reconfirmado — 9.5/10.** Verificado contra os artefatos a jusante (arquitetura v2.0, stories 1.1–1.5, pesquisa de modelo de dados): os 5 ajustes recomendados foram **todos absorvidos**; NFR4 endereçado (caveat: fichas in-company/mentoria sintéticas — revalidar antes das migrations do Epic 2). Premissas técnicas do PRD confirmadas pela arquitetura. Status Validated → **Final/Baselined**. Subseção "Final Gate" anexada. | @po (Pax)     |
 | 2026-07-03 | 2.0     | **NFR4 → WAIVED (condicional).** O fundador resolveu o gate NFR4 por **waiver condicional**: núcleo turma-aberta/setor-público (ficha real) LIBERADO para produção e novas migrations; freeze cirúrgico mantido só sobre elementos de schema de in company/mentoria/consultoria (respaldo sintético) até revalidação com fichas reais. Sem alteração de FR/NFR — decisão de gate. Documento: `docs/qa/waivers/NFR4-waiver-condicional.md`. | Fundador + @po (Pax) |
 | 2026-08-05 | 2.1     | **Adendo de produto — Epic 6 proposto e ratificado pelo @pm:** ingestão documental, warehouse de fatos e base de conhecimento pesquisável para as duas raízes do HD, com acesso restrito ao fundador/diretora, processamento local/Supabase, preservação de versões, exclusão de certificados e piloto no plano Free. O adendo não promove a Story 6.1 a Ready; validação @po e handoffs @architect/@data-engineer permanecem obrigatórios. | @pm (Morgan) |
+| 2026-08-10 | 2.3     | **Epic 6 concluído:** migrations 0008–0015, guards de integridade, publicação/replay, quota, purge, FTS/pgvector, RLS, APIs e CLI validados contra reset limpo; gate QA PASS 10/10 e stories 6.1–6.4 prontas para aceite final. | @dev (Dex) |
 | 2026-08-07 | 2.2     | **Epic 6 implementado:** migrations 0008–0012, catálogo de fatos, ingestão/replay, FTS/pgvector, RLS, quota, purge, APIs e CLI validados contra Supabase local; stories 6.1–6.4 em `Ready for Review`. | @dev (Dex) |
 
 > **Decisão sobre o v1.0 (documentada):** O PRD v1.0 foi **arquivado** como `docs/prd-v1-obsoleto.md` (com banner de obsolescência), e este v2.0 ocupa o caminho canônico `docs/prd.md` (= `core-config.yaml → prd.prdFile`). Motivo: manter a referência canônica apontando para a visão vigente, preservando o histórico sem sobrescrevê-lo.
@@ -481,7 +482,7 @@ so that o negócio expanda além de turmas e mentorias.
 
 ## Epic 6 — Ingestão Documental, Warehouse de Fatos e Base de Conhecimento (Adendo v2.1)
 
-> **Status do adendo:** `Implemented / Ready for Review` (2026-08-07). O baseline dos Epics 1–5 permanece inalterado. O detalhamento operacional e a evidência vivem em [`docs/stories/epics/epic-6-ingestao-documental/RUN-LOG.md`](stories/epics/epic-6-ingestao-documental/RUN-LOG.md).
+> **Status do adendo:** `Implemented / QA PASS 10/10` (2026-08-10). O baseline dos Epics 1–5 permanece inalterado; Epic 5 continua roadmap de fase 2. O detalhamento operacional e a evidência vivem em [`docs/stories/epics/epic-6-ingestao-documental/RUN-LOG.md`](stories/epics/epic-6-ingestao-documental/RUN-LOG.md) e no gate final.
 
 **Objetivo:** transformar o acervo administrativo/financeiro das duas raízes do HD em uma camada pesquisável do RHub que responda, simultaneamente, a buscas documentais, perguntas por significado (RAG) e consultas de fatos estratégicos/mensuráveis, preservando a proveniência e sem alterar automaticamente as tabelas operacionais. `[Founder-confirmed-2026-08-05]`
 
@@ -509,7 +510,7 @@ so that o negócio expanda além de turmas e mentorias.
 ### Governança do adendo
 
 - @architect/@data-engineer registraram as fronteiras e o desenho físico em `docs/architecture/` e migrations 0008–0012.
-- @sm refinou a Story 6.1 e criou as Stories 6.2–6.4; todas estão `Ready for Review` com file list e Dev Agent Record.
+- @sm refinou a Story 6.1 e criou as Stories 6.2–6.4; todas têm file list, Dev Agent Record e gate QA final PASS 10/10.
 - @dev implementou o vertical slice completo e validou-o em Supabase local; a próxima decisão de produto é a aprovação do relatório do piloto e eventual expansão do corpus.
 
 ---

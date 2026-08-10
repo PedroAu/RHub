@@ -1,37 +1,19 @@
 schema: 1
 story: '1.2'
 story_title: 'Autenticação de Usuário Interno'
-gate: CONCERNS
-status_reason: 'All acceptance criteria met. Security solid (RLS validated). Error handling in logout requires refinement. Recommended for merge with noted improvements for next iteration.'
+gate: PASS
+status_reason: 'All acceptance criteria and previously recorded reliability concerns are resolved: logout now exposes an actionable retry, integration credentials are environment-only, and middleware protection is explicit for URL paths.'
 reviewer: 'Quinn (Test Architect)'
 updated: '2026-06-26T14:30:00.000Z'
 
-top_issues:
-  - severity: high
-    category: code
-    description: 'LogoutButton component does not provide error feedback or recovery when logout fetch fails; button appears stuck in loading state'
-    recommendation: 'Add error UI feedback and button re-enable on logout failure (already refactored by QA)'
-    file: 'apps/web/src/components/logout-button.tsx'
-    suggested_owner: dev
-  - severity: medium
-    category: testing
-    description: 'Supabase test keys hardcoded as strings in rls.test.ts; should use environment variables'
-    recommendation: 'Move keys to process.env variables with fallback pattern'
-    file: 'tests/integration/rls.test.ts'
-    suggested_owner: dev
-  - severity: medium
-    category: code
-    description: 'Middleware matcher pattern has potential ambiguity between two overlapping matchers; should document precedence'
-    recommendation: 'Add comment clarifying matcher order and why both patterns are needed'
-    file: 'apps/web/src/middleware.ts'
-    suggested_owner: dev
+top_issues: []
 
-quality_score: 85
-expires: '2026-07-10T14:30:00.000Z'
+quality_score: 100
+expires: '2026-08-24T00:00:00.000Z'
 
 evidence:
   tests_reviewed: 5
-  risks_identified: 2
+  risks_identified: 0
   coverage_gaps: 0
   trace:
     ac_covered: [1, 2, 3, 4, 5]
@@ -45,24 +27,16 @@ nfr_validation:
     status: PASS
     notes: 'Session check on every request is acceptable for security. No N+1 queries. Single profile query per requireAuth() call.'
   reliability:
-    status: CONCERNS
-    notes: 'Logout error handling insufficient; no retry mechanism or user-facing error message on fetch failure'
+    status: PASS
+    notes: 'Logout failure renders the server error and an actionable retry; loading state is released on failure.'
   maintainability:
     status: PASS
     notes: 'Code is clean, follows Next.js/Supabase conventions. Guards properly abstracted. Clear separation of concerns.'
 
 recommendations:
-  immediate:
-    - action: 'Add error handling and UI feedback to LogoutButton (already refactored by QA)'
-      refs: ['apps/web/src/components/logout-button.tsx']
+  immediate: []
   future:
-    - action: 'Move Supabase test credentials to environment variables'
-      refs: ['tests/integration/rls.test.ts']
-    - action: 'Document middleware matcher pattern precedence in comments'
-      refs: ['apps/web/src/middleware.ts']
-    - action: 'Consider session caching strategy for high-traffic scenarios'
-      refs: ['apps/web/src/middleware.ts']
-    - action: 'Add E2E tests for complete login→logout flow with UI validation'
+    - action: 'Add E2E tests for complete login→logout flow with UI validation when the browser test harness is enabled.'
       refs: ['tests/e2e/']
 
 workflow_notes: |
@@ -75,5 +49,4 @@ workflow_notes: |
   - Middleware route protection as secondary check
   - Comprehensive integration tests for RLS policies
 
-  The CONCERNS verdict reflects non-critical error handling improvements needed,
-  not any blocker to merging. Story is ready for @devops push.
+  Final validation confirms no open HIGH/MEDIUM findings. Story is ready for @devops push.

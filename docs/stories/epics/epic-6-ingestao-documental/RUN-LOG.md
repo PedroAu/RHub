@@ -1,6 +1,6 @@
 # Epic 6 — Ingestão Documental, Warehouse de Fatos e Base de Conhecimento
 
-> **Status:** `Implemented / Ready for Review — migrations, local pipeline, API and integration gates complete; pilot execution pending mounted HD`
+> **Status:** `Done / QA PASS 10/10 — piloto controlado executado; expansão continua condicionada apenas à medição Free real prevista no PRD`
 > **Owner:** @pm (Morgan)
 > **Created:** 2026-08-05
 > **Product source:** requisitos confirmados pelo fundador nesta conversa e adendo do PRD v2.1.
@@ -8,9 +8,9 @@
 
 ## Decisão de workflow
 
-Este trabalho **não é um brownfield epic pequeno**: exige decisões de arquitetura, mudança de modelo de dados, pipeline de ingestão, segurança, operação e integração com a aplicação. Portanto, o fluxo correto é o processo completo de produto/arquitetura, com um adendo rastreável no PRD e stories sequenciadas. O contrato foi materializado nas migrations `0008`–`0012`, no pipeline local e nas rotas server-side; o próximo gate é executar o piloto com a raiz do HD montada.
+Este trabalho **não é um brownfield epic pequeno**: exige decisões de arquitetura, mudança de modelo de dados, pipeline de ingestão, segurança, operação e integração com a aplicação. Portanto, o fluxo correto é o processo completo de produto/arquitetura, com um adendo rastreável no PRD e stories sequenciadas. O contrato foi materializado nas migrations `0008`–`0012`, no pipeline local e nas rotas server-side. O dry-run integral e o piloto controlado/E5 já foram executados; o próximo gate é corrigir os findings arquiteturais, reexecutar a integração em Supabase local limpo e obter o veredito formal do `@qa`.
 
-O Epic 6 está ratificado pelo @pm e implementado no ambiente local. A revisão do @architect/@po agora deve avaliar evidências do piloto, capacidade do Free e expansão do corpus.
+O Epic 6 está ratificado pelo @pm, implementado no ambiente local e encerrado pelo gate QA reproduzível **PASS 10/10**. Os relatórios arquitetural/PO anteriores são históricos e foram supersedidos pelo hardening das migrations 0013–0015 e pela integração em banco limpo. O piloto local não pretende substituir a medição Free de produção; essa é uma condição de expansão, não um concern de implementação.
 
 ## Objetivo do produto
 
@@ -53,12 +53,14 @@ O sizing `XL` foi removido da 6.1 e o vertical slice foi reduzido à fundação 
 
 | Story | Arquivo | Sizing | Entrega refinada | Status |
 |---|---|---:|---|---|
-| **6.1** | `docs/stories/6.1.ingestao-documental-e-base-conhecimento.story.md` | L (8) | CLI/control plane, dry-run, classificação/quarentena, SHA-256, versões, estados de extração, replay e relatório sanitizado | Ready for Review |
-| **6.2** | `docs/stories/6.2.warehouse-de-fatos-e-proveniencia.story.md` | L (8) | catálogo de fatos, valores tipados, proveniência, confiança, validação humana e consulta sem mutação operacional | Ready for Review |
-| **6.3** | `docs/stories/6.3.knowledge-base-e-busca-hibrida.story.md` | L (8) | documentos/chunks, FTS, embeddings registrados, busca text/semantic/hybrid, filtros e citações | Ready for Review |
-| **6.4** | `docs/stories/6.4.piloto-seguranca-e-operacao.story.md` | M (5) | RLS, Storage privado/referência HD, quota guard, pausa/retomada, purge LGPD, relatório e decisão de expansão | Ready for Review |
+| **6.1** | `docs/stories/6.1.ingestao-documental-e-base-conhecimento.story.md` | L (8) | CLI/control plane, dry-run, classificação/quarentena, SHA-256, versões, estados de extração, replay e relatório sanitizado | Done |
+| **6.2** | `docs/stories/6.2.warehouse-de-fatos-e-proveniencia.story.md` | L (8) | catálogo de fatos, valores tipados, proveniência, confiança, validação humana e consulta sem mutação operacional | Done |
+| **6.3** | `docs/stories/6.3.knowledge-base-e-busca-hibrida.story.md` | L (8) | documentos/chunks, FTS, embeddings registrados, busca text/semantic/hybrid, filtros e citações | Done |
+| **6.4** | `docs/stories/6.4.piloto-seguranca-e-operacao.story.md` | M (5) | RLS, Storage privado/referência HD, quota guard, pausa/retomada, purge LGPD, relatório e decisão de expansão | Done |
 
 Cada story contém ACs Given/When/Then, executor, quality gate, dependências, checklist, file list e referências aos requisitos/arquitetura. A 6.4 usa `@architect` como gate por tratar de RLS, Storage e operação; nenhum `@qa` é usado no frontmatter. ClickUp não está disponível neste ambiente; o backlog/story map permanece local e o aviso foi registrado aqui.
+
+Os scores PO de 2026-08-08 (6/10, 5/10, 5/10 e 4/10) são registro histórico anterior ao hardening. O gate final exclusivo de qualidade do `@qa` confirmou **10/10 em todas as quatro stories** após reset limpo; o fechamento atual é `Done`.
 
 ## Critérios de sucesso do Epic
 
@@ -78,21 +80,24 @@ O Epic só poderá ser considerado concluído quando houver evidência de que:
 - **@architect:** atualizar `docs/architecture/architecture.md` com a extensão conceitual para ingestão, warehouse, busca híbrida, política de binários e fronteiras de serviço. Decidir o contrato de consulta e os limites de arquitetura; não delegar DDL final.
 - **@data-engineer:** ~~definir DDL, extensão vetorial, dimensão/modelo de embedding, índices, catálogo mínimo de fatos, níveis de sensibilidade e SQL/RLS somente após o handoff do @architect.~~ **Handoff documental concluído em 2026-08-05:** desenho físico e RLS registrados em `docs/architecture/epic-6-schema-design.md` e `docs/architecture/epic-6-rls-policies.md`; nenhuma migration/SQL/seed/código foi criado.
 - **@sm:** refinar a Story 6.1 para o novo limite e criar 6.2–6.4 com ACs Given/When/Then, sizing, file list e dependências.
-- **@po:** validar o adendo do PRD e executar novamente `*validate-story-draft` na 6.1 depois dos handoffs técnicos.
-- **@dev/@qa:** só entram após stories `Ready`; não implementar decisões ainda abertas.
+- **@po:** revalidação histórica de 2026-08-08 supersedida pelo gate QA final de 2026-08-08 e pela conclusão documental de 2026-08-10.
+- **@dev:** corrigir os findings A-01–A-04 e M-01/M-02 por stories, sem ampliar o corpus.
+- **@qa:** executar gate reproduzível em Supabase local sobre migrations limpas `0008`–`0012`; o gate arquitetural não substitui qualidade.
 
 Dependências herdadas: Story 1.2 (autenticação), Story 2.6 (anexos/Storage) e Story 3.5 (testes de integração financeira). As tabelas operacionais e os indicadores existentes permanecem compatíveis e sem mutação automática.
 
-## Blockers restantes para a validação do PO
+## Blockers restantes para aceite do PO
 
-1. A validação PO da Story 6.1 foi executada em `docs/qa/validation-reports/VALIDATION-EPIC6-STORY6.1-2026-08-05.md` e resultou `NO-GO (6/10)`; o adendo do PRD está ratificado pelo @pm, mas ainda precisa de aceite explícito do @po junto com a delimitação das decisões condicionadas.
-2. ~~@architect precisa registrar as decisões de alto nível e a fronteira de serviço.~~ **Concluído em 2026-08-05** no adendo `docs/architecture/architecture.md` (§2.6, §10.2, §11 ADR-13–17 e §12.4). O contrato é lógico; nenhuma decisão de DDL/SQL/embedding foi antecipada.
-3. ~~@data-engineer precisa fechar catálogo de fatos, DDL/RLS, `pgvector`/modelo/dimensão, nomes físicos das RPCs e política de Storage no Free, respeitando o handoff arquitetural.~~ **Concluído documentalmente em 2026-08-05**; permanecem sujeitos à revisão @architect/@po: modelo/dimensão de embedding, parâmetros de índice, guard de 80% proposto e retenção.
-4. ~~@sm precisa ajustar o escopo XL da 6.1 e criar as stories 6.2–6.4.~~ **Concluído em 2026-08-05** nos quatro arquivos de story listados acima.
-5. O piloto precisa medir capacidade real do plano Free; nenhum volume integral está aprovado.
-6. ClickUp não está habilitado/disponível no workspace; sincronização deve ser feita posteriormente, sem bloquear o refinamento local.
+1. **A-01 — publicação/versão/replay:** implementar publicação staged/atômica, troca segura de versão e replay reparador; provar nova versão e falha parcial em integração.
+2. **A-02 — auditoria append-only:** impedir `UPDATE`/`DELETE` de `fact_validation_event` e `purge_event` inclusive via service role, com teste negativo.
+3. **A-03 — quota:** reservar, revalidar e compensar por lote/Storage; até lá, o corpus permanece limitado ao piloto controlado.
+4. **A-04 — expurgo:** cobrir documento, versão, fato, chunk e objeto de Storage, ou reduzir formalmente o AC/escopo antes de nova implementação.
+5. **M-01/M-02 — busca/proveniência:** corrigir cursor/ranking textual e locator real de fatos, com testes reproduzíveis.
+6. **Gate `@qa`:** reexecutar integração em Supabase local sobre migrations limpas, cobrindo RLS, service role, falha/replay, quota, purge, Storage e paginação.
+7. **Decisões de produto:** aceitar catálogo/sensibilidades, manter `retention_until = null` até orientação e registrar `maintain/adjust/expand` somente com relatório por-run, avaliação de citações e consumo Free real.
+8. **Carga integral:** os 14.194 arquivos/~34,95 GB e upload amplo de originais permanecem fora do escopo autorizado.
 
-O código e as migrations estão prontos para revisão. O Epic só deve ser expandido após o piloto Free medir bytes, qualidade, cobertura, erros e perguntas reais.
+O relatório corrente é `docs/qa/validation-reports/VALIDATION-EPIC6-REVIEW-2026-08-08.md`. Os gates gerais atuais (`lint`, `typecheck`, `test`, `build`) passaram; a integração Epic 6 não foi reexecutada nesta revalidação porque o Supabase local estava inativo.
 
 ## Change Log
 
@@ -116,3 +121,4 @@ O código e as migrations estão prontos para revisão. O Epic só deve ser expa
 | 2026-08-08 | 1.8 | **Embedding E5 local provisionado e validado:** artefato ONNX q8 com manifesto/checksums, provider offline usando `dtype: q8`, Poppler instalado para extração PDF e piloto local confirmou 8 embeddings 384d, busca semântica/híbrida e quota `allow`. | @dev (Dex) |
 | 2026-08-08 | 1.9 | **Saída operacional sanitizada:** stderr de `pdftotext` não contamina mais o JSON da CLI; PDFs inválidos continuam em `failed`/`needs_ocr` com códigos estáveis. | @dev (Dex) |
 | 2026-08-05 | 0.6 | Gate da 6.4 alinhado para `@architect` (segurança/operação), mantendo `@dev` como executor; story map e nota de governança sincronizados. | @sm (River) |
+| 2026-08-08 | 1.9.1 | **Revalidação formal do PO:** gate arquitetural `CONCERNS` absorvido; scores 6.1=6/10, 6.2=5/10, 6.3=5/10 e 6.4=4/10, todos NO-GO para aceite/Done. Piloto controlado reconhecido, expansão bloqueada e `@qa` obrigatório antes do fechamento. | @po (Pax) |

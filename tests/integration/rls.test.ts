@@ -11,17 +11,24 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createClient } from '@supabase/supabase-js';
 
 const RUN_SUPABASE_INTEGRATION = process.env.RUN_SUPABASE_INTEGRATION === '1';
-const describeIf = RUN_SUPABASE_INTEGRATION ? describe : describe.skip;
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'http://localhost:54321';
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0eXl5eXl5eXl5eXl5eXl5IiwiYXV0aCI6InVzZXIiLCJpYXQiOjE2OTAwMDAwMDAsImV4cCI6MTcyMjEzODAwMH0.tpKcSGQikhxMLV3Uk8_yLfYEgV_tYt-lH0mRl3DpxNg';
-const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE || 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0eXl5eXl5eXl5eXl5eXl5IiwiYXV0aCI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTY5MDAwMDAwMCwiZXhwIjoxNzIyMTM4MDAwfQ.Tz0Eyvm1jVlSYPkYc7Ij7QJGh4zWb_Y_YJd0YH2sFxE';
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE || process.env.SUPABASE_SERVICE_ROLE_KEY;
+const integrationConfigured = Boolean(
+  RUN_SUPABASE_INTEGRATION && SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_SERVICE_ROLE,
+);
+const describeIf = integrationConfigured ? describe : describe.skip;
+
+if (RUN_SUPABASE_INTEGRATION && !integrationConfigured) {
+  console.warn('RLS integration skipped: SUPABASE_URL and both Supabase keys are required.');
+}
 
 describeIf('RLS Policy Tests - AC4', () => {
   let anonClient: any;
   let serviceClient: any;
   let testUserId: string;
-  let testUserPassword = 'TestPassword123!';
+  const testUserPassword = process.env.RLS_TEST_USER_PASSWORD || 'TestPassword123!';
 
   beforeAll(async () => {
     // Create anon and service role clients

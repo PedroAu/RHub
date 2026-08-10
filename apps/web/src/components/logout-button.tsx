@@ -36,6 +36,12 @@ export function LogoutButton() {
         <div className="absolute bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded text-xs mt-1 whitespace-nowrap">
           {error}
           <button
+            onClick={handleLogout}
+            className="ml-2 font-semibold underline hover:text-red-900"
+          >
+            Tentar novamente
+          </button>
+          <button
             onClick={() => setError(null)}
             className="ml-2 font-bold hover:text-red-900"
           >

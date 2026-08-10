@@ -28,8 +28,14 @@ export async function middleware(request: NextRequest) {
   // Refresh session
   const { data: { session } } = await supabase.auth.getSession();
 
-  // Protect /(app)/* routes — redirect to login if no session
-  if (request.nextUrl.pathname.startsWith('/(app)') && !session) {
+  // Next.js route groups are not part of the URL pathname. The matcher below
+  // covers every non-public route, so enforce the session check by pathname.
+  const publicPath =
+    request.nextUrl.pathname === '/login' ||
+    request.nextUrl.pathname === '/health' ||
+    request.nextUrl.pathname.startsWith('/api/health');
+
+  if (!session && !publicPath) {
     return NextResponse.redirect(new URL('/login', request.url));
   }
 
@@ -38,9 +44,7 @@ export async function middleware(request: NextRequest) {
 
 export const config = {
   matcher: [
-    // Protect all /(app)/* routes
-    '/(app)/:path*',
-    // Also protect other routes except public ones
+    // Route groups are URL-transparent; protect all non-public application paths.
     '/((?!_next/static|_next/image|health|favicon.ico|login|api/health).*)',
   ],
 };

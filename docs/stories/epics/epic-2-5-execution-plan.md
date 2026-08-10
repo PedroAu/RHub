@@ -93,6 +93,7 @@ Fechamento de processo, sem código novo. 3 agentes, sequência obrigatória:
 - `4.4` Previsão de faturamento — Ready → regularizar
 
 ### Epic 5 — Fase 2 (NFR4 WAIVED condicional: freeze cirúrgico só sobre schema de in company/mentoria)
+> Home dedicado: `docs/stories/epics/epic-5-roadmap-fase-2/RUN-LOG.md` (2026-07-07).
 - `5.1` ROI por canal — Roadmap Fase 2
 - `5.2` Capacidade/Contratação — Roadmap Fase 2
 - `5.3` Geração automática de documentos — Roadmap Fase 2
@@ -111,6 +112,27 @@ Fechamento de processo, sem código novo. 3 agentes, sequência obrigatória:
 - **Builds/testes em background** para não bloquear o agente coordenador.
 - **Gate files como fonte de estado:** o próximo agente lê o YAML do gate, não a story inteira.
 - **PRD sharded:** apontar cada agente para a seção do seu epic, não para `docs/prd.md` integral.
+
+## Epic 5 — Restructuring Decision (@pm, 2026-07-06)
+
+> **📌 Arquivado (2026-07-07):** Epic 5 ganhou home dedicado em `docs/stories/epics/epic-5-roadmap-fase-2/RUN-LOG.md`. A seção abaixo permanece como registro histórico da decisão original; atualizações futuras da Epic 5 (waves, status, novas precondições) vão no RUN-LOG dedicado, não aqui.
+
+**Gatilho:** @po rodou `*validate-story-draft` nas 6 stories do Epic 5 e reprovou todas com NO-GO (4/10) — motivo: marcadores de Fase 2 do PRD (sizing TBD, ACs declarativos "marcado como Fase 2") não atendem ao checklist de Ready-gate padrão, com recomendação de escalar a @pm.
+
+**Decisão:** não mover Epic 5 para fora do pipeline SDC. Em vez disso, cada story foi reescrita (@sm, v0.2) para que o **entregável validável seja a resolução da precondição de negócio/técnica**, não a feature de Fase 2 em si — que permanece OUT do MVP e não sizeable até a precondição ser cumprida:
+
+| Story | Entregável validável agora | Precondição p/ feature real |
+|---|---|---|
+| 5.1 ROI por canal | Relatório de prontidão de dados (`docs/research/5.1-*.md`) | Volume de dados de canal pós-MVP |
+| 5.2 Capacidade/Contratação | Documento de decisão da métrica de carga por área | Decisão do fundador/@po |
+| 5.3 Geração de documentos | Especificação de templates aprovada | Fluxo base de anexos (2.6) em produção |
+| 5.4 Logística/Entrega | Especificação de recorte operacional aprovada | Levantamento de requisitos operacionais |
+| 5.5 Emissão de NFS-e | Spike de viabilidade do portal ISS Fazenda DF — recomendado executor `@analyst` (`*research`), não `@dev` | Resultado GO do spike |
+| 5.6 Materiais/Assinaturas | Documento de decisão de recorrência/entrega | Decisão do fundador (permanece Backlog puro, não Roadmap) |
+
+**Status da re-validação (2026-07-06):** 5.1 já re-validada GO (8/10) pelo @po; 5.2–5.6 encaminhadas para re-validação. Refactor do @sm (v0.2) ratificado sem ressalvas em todas as 6 stories (Change Log v0.3/v0.4, autor @pm).
+
+**Ratificado por:** @pm (Morgan)
 
 ## Immediate Next Step
 

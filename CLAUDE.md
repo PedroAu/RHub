@@ -4,19 +4,19 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this repository is
 
-This is a **fresh greenfield install of the Synkra AIOX framework** (`@aiox-squads/core` v5.2.9), installed 2026-06-23. AIOX is a meta-framework that orchestrates AI agents through a story-driven development methodology.
+This started as a **greenfield install of the Synkra AIOX framework** (`@aiox-squads/core` v5.2.9), installed 2026-06-23. AIOX is a meta-framework that orchestrates AI agents through a story-driven development methodology.
 
-The entire framework ships inside `.aiox-core/`. **No project application code exists yet** — the repo currently contains only framework files plus per-IDE configuration. When you start building, project work goes into the L4 paths (`docs/stories/`, `packages/`, `squads/`, `tests/`), which you create as needed.
+The framework ships inside `.aiox-core/`. The project has since progressed past the greenfield stage: a root `package.json` (`rhub@0.0.1`, npm workspaces) now exists, and real application code lives under `apps/web` (Next.js) and `packages/*`. Project work (per the L4 paths in the boundary model) goes into `docs/stories/`, `packages/`, `apps/`, `tests/`, which already exist and are actively used.
 
 ## IMPORTANT: documented-vs-actual discrepancy
 
-`AGENTS.md`, `.claude/CLAUDE.md`, and the framework docs reference commands and directories that **do not exist in this install yet**. Do not assume they work — verify first:
+`AGENTS.md`, `.claude/CLAUDE.md`, and the framework docs may still reference commands and directories from the original template that have since diverged. Verify before assuming:
 
-- There is **no root `package.json`**. So `npm run lint`, `npm run typecheck`, `npm test`, `npm run dev`, `npm run sync:ide`, `npm run validate:structure`, etc. **are not runnable** from the repo root. They are templated expectations that apply once a project `package.json` is scaffolded.
-- The directories `bin/`, `packages/`, `tests/`, `docs/` referenced in the "Project Map" **do not exist yet**. The real CLI is at `.aiox-core/cli/index.js`, not `bin/`.
-- The only `package.json` is `.aiox-core/package.json` (`@aiox-squads/core-internal`, `private`) — it declares framework runtime deps; its `test` script is a no-op stub.
+- There **is** a root `package.json` (`rhub@0.0.1`) with npm workspaces (`apps/*`, `packages/*`). It defines `dev`, `build`, `lint`, `typecheck`, `test` (all proxied via `--workspace @rhub/web`), plus `format` and `prepare` (husky). These **are runnable** from the repo root.
+- `packages/`, `tests/`, `docs/` exist and hold real project artifacts. `apps/web` holds the Next.js app. `bin/` and `squads/` referenced in older docs still do **not** exist — the AIOX CLI entrypoint remains `.aiox-core/cli/index.js`, invoked directly with Node (no global `aiox` binary installed).
+- `.aiox-core/package.json` (`@aiox-squads/core-internal`, `private`) still declares only framework runtime deps and is separate from the root `package.json`.
 
-When a task says "run the tests/lint," confirm the relevant `package.json` and script actually exist before claiming success or failure.
+When a task says "run the tests/lint," the root `npm run lint` / `npm run typecheck` / `npm test` now work — but they proxy to the `@rhub/web` workspace, so confirm scope (root vs. `apps/web`) before reporting pass/fail.
 
 ## CLI
 
@@ -81,4 +81,4 @@ Copy `.env.example` → `.env` and fill credentials. Notable keys: `DEEPSEEK_API
 
 ## Git
 
-This working directory is **not a git repository** yet. `git push`/PR/release operations are reserved for `@devops` once a repo and remote exist (Constitution Article II).
+This is a git repository with `origin` set to `https://github.com/PedroAu/RHub.git` (branch `main`). `git push`/PR/release operations remain reserved exclusively for `@devops` (Constitution Article II) regardless of repo age.

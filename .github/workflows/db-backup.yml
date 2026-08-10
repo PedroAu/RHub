@@ -24,8 +24,9 @@
 #   3. Disparar manualmente (workflow_dispatch) e validar o primeiro artifact.
 #
 # RESTORE (testar semestralmente — §16.1):
-#   gpg --decrypt --batch --passphrase "$BACKUP_PASSPHRASE" backup.sql.gz.gpg | gunzip \
-#     | psql "$SUPABASE_DB_URL_DESTINO"
+#   printf '%s' "$BACKUP_PASSPHRASE" | gpg --decrypt --batch --pinentry-mode loopback \
+#     --passphrase-fd 0 rhub-backup-<timestamp>.dump.gpg > rhub-backup.dump
+#   pg_restore --clean --if-exists --dbname "$SUPABASE_DB_URL_DESTINO" rhub-backup.dump
 
 name: Database Backup
 
@@ -56,9 +57,8 @@ jobs:
             echo "::error::Secret SUPABASE_DB_URL não configurado — ver instruções no header deste workflow (@devops)."
             exit 1
           fi
-          supabase db dump --db-url "$SUPABASE_DB_URL" -f backup.sql
-          # Dados (INSERTs) em arquivo separado — o dump padrão é schema-only
-          supabase db dump --db-url "$SUPABASE_DB_URL" --data-only -f backup-data.sql
+          # Um único snapshot custom-format mantém schema e dados consistentes.
+          pg_dump --dbname="$SUPABASE_DB_URL" --format=custom --file=backup.dump
 
       - name: Compress and encrypt (GPG symmetric — LGPD)
         env:
@@ -69,13 +69,15 @@ jobs:
             exit 1
           fi
           STAMP=$(date -u +%Y%m%d-%H%M%S)
-          tar czf "rhub-backup-${STAMP}.tar.gz" backup.sql backup-data.sql
-          gpg --symmetric --cipher-algo AES256 --batch \
-              --passphrase "$BACKUP_PASSPHRASE" \
-              --output "rhub-backup-${STAMP}.tar.gz.gpg" \
-              "rhub-backup-${STAMP}.tar.gz"
-          rm -f backup.sql backup-data.sql "rhub-backup-${STAMP}.tar.gz"
-          echo "BACKUP_FILE=rhub-backup-${STAMP}.tar.gz.gpg" >> "$GITHUB_ENV"
+          BACKUP_FILE="rhub-backup-${STAMP}.dump.gpg"
+          cleanup() {
+            rm -f backup.dump
+          }
+          trap cleanup EXIT
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --symmetric --cipher-algo AES256 --batch \
+              --yes --pinentry-mode loopback --passphrase-fd 0 \
+              --output "$BACKUP_FILE" backup.dump
+          echo "BACKUP_FILE=$BACKUP_FILE" >> "$GITHUB_ENV"
 
       - name: Upload encrypted backup artifact
         uses: actions/upload-artifact@v4

@@ -1,6 +1,8 @@
 // Shared types and utilities
 // Generated from Supabase schema via: supabase gen types typescript > database.types.ts
 
+export * from "./api-error";
+
 export interface ClienteEndereco {
   cep?: string;
   logradouro?: string;

@@ -142,8 +142,9 @@ export default async function PainelPage({
 
         <form action="/painel" className="flex flex-wrap items-end gap-4">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Período</label>
+            <label htmlFor="painel-periodo" className="mb-1 block text-sm font-medium text-slate-700">Período</label>
             <select
+              id="painel-periodo"
               name="periodo"
               defaultValue={periodo}
               className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
@@ -155,10 +156,11 @@ export default async function PainelPage({
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="painel-dias-min" className="mb-1 block text-sm font-medium text-slate-700">
               Janela mínima
             </label>
             <input
+              id="painel-dias-min"
               name="diasMin"
               type="number"
               min="1"
@@ -168,10 +170,11 @@ export default async function PainelPage({
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="painel-dias-max" className="mb-1 block text-sm font-medium text-slate-700">
               Janela máxima
             </label>
             <input
+              id="painel-dias-max"
               name="diasMax"
               type="number"
               min="1"
@@ -182,6 +185,7 @@ export default async function PainelPage({
 
           <label className="flex items-center gap-2 pb-2 text-sm text-slate-700">
             <input
+              id="painel-rateio"
               name="rateio"
               type="checkbox"
               value="1"

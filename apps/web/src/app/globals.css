@@ -2,6 +2,74 @@
 @tailwind components;
 @tailwind utilities;
 
+/* ────────────────────────────────────────────────────────────
+   Design tokens — RHub (v1.0)
+   Valores em HSL (H S% L%, space-separated) para suportar a sintaxe
+   `hsl(var(--token) / <alpha-value>)` do Tailwind config.
+   Fonte: código real do app (slate/blue/emerald/rose/amber).
+   Ver: src/tokens/tokens.yaml
+   ──────────────────────────────────────────────────────────── */
+@layer base {
+  :root {
+    --background: 210 40% 98%; /* slate-50  */
+    --foreground: 222 47% 11%; /* slate-900 */
+
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+
+    --muted: 210 40% 96%; /* slate-100 */
+    --muted-foreground: 215 16% 47%; /* slate-500 */
+
+    --border: 214 32% 91%; /* slate-200 */
+    --input: 213 27% 84%; /* slate-300 */
+    --ring: 217 91% 60%; /* blue-500 (foco real: ring-blue-500) */
+
+    --primary: 221 83% 53%; /* blue-600 */
+    --primary-foreground: 0 0% 100%;
+
+    --success: 161 94% 30%; /* emerald-600 */
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%; /* amber-500 */
+    --warning-foreground: 222 47% 11%; /* texto escuro sobre amber */
+
+    --danger: 347 77% 50%; /* rose-600 */
+    --danger-foreground: 0 0% 100%;
+
+    --radius: 0.75rem; /* rounded-xl — raio dominante de cards */
+  }
+
+  /* Dark mode scaffold — ativado por .dark ou [data-theme="dark"].
+     Ainda não há toggle no app; base pronta para quando houver. */
+  .dark,
+  [data-theme='dark'] {
+    --background: 222 47% 11%;
+    --foreground: 210 40% 98%;
+
+    --card: 222 47% 14%;
+    --card-foreground: 210 40% 98%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 215 20% 65%;
+
+    --border: 217 33% 20%;
+    --input: 217 33% 20%;
+    --ring: 217 91% 60%;
+
+    --primary: 217 91% 60%; /* blue-500, mais claro no escuro */
+    --primary-foreground: 222 47% 11%;
+
+    --success: 161 94% 40%;
+    --success-foreground: 222 47% 11%;
+
+    --warning: 38 92% 55%;
+    --warning-foreground: 222 47% 11%;
+
+    --danger: 347 77% 55%;
+    --danger-foreground: 0 0% 100%;
+  }
+}
+
 html,
 body {
   margin: 0;
@@ -11,8 +79,8 @@ body {
 
 body {
   font-family: sans-serif;
-  background: #f5f7fb;
-  color: #111827;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
 }
 
 * {

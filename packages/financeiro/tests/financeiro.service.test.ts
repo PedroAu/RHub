@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CriarCustoDiretoSchema,
   CriarDespesaNaoDiretaSchema,
+  calcularLucroLiquidoRateado,
   EditarDespesaNaoDiretaSchema,
   LucroLiquidoCursoRateadoSchema,
   LucroPorCanalSchema,
@@ -95,6 +96,77 @@ describe('financeiro.service schemas', () => {
     });
 
     expect(parsed.lucro_liquido).toBe(1050);
+  });
+
+  it('rateia overhead fixo proporcionalmente à receita paga', () => {
+    const result = calcularLucroLiquidoRateado(
+      [
+        {
+          oferta_id: '123e4567-e89b-12d3-a456-426614174010',
+          curso: 'Liderança',
+          tipo: 'curso_aberto',
+          receita_paga: 2000,
+          custos_diretos: 800,
+          margem_contribuicao: 1200,
+        },
+        {
+          oferta_id: '123e4567-e89b-12d3-a456-426614174013',
+          curso: 'Excel',
+          tipo: 'curso_aberto',
+          receita_paga: 1000,
+          custos_diretos: 400,
+          margem_contribuicao: 600,
+        },
+      ],
+      [
+        {
+          id: '123e4567-e89b-12d3-a456-426614174014',
+          tipo: 'overhead_fixo',
+          categoria: 'equipe',
+          descricao: 'Equipe',
+          valor: 300,
+          competencia: '2026-07-01',
+          canal_id: null,
+          created_at: '2026-07-01T00:00:00Z',
+          updated_at: '2026-07-01T00:00:00Z',
+        },
+      ],
+    );
+
+    expect(result.map((curso) => curso.overhead_rateado)).toEqual([200, 100]);
+    expect(result.map((curso) => curso.lucro_liquido)).toEqual([1000, 500]);
+    expect(result.every((curso) => curso.criterio_rateio === 'receita_paga')).toBe(true);
+  });
+
+  it('não divide por zero quando não há receita paga', () => {
+    const result = calcularLucroLiquidoRateado(
+      [
+        {
+          oferta_id: '123e4567-e89b-12d3-a456-426614174010',
+          curso: 'Liderança',
+          tipo: 'curso_aberto',
+          receita_paga: 0,
+          custos_diretos: 0,
+          margem_contribuicao: 0,
+        },
+      ],
+      [
+        {
+          id: '123e4567-e89b-12d3-a456-426614174014',
+          tipo: 'overhead_fixo',
+          categoria: 'equipe',
+          descricao: 'Equipe',
+          valor: 300,
+          competencia: '2026-07-01',
+          canal_id: null,
+          created_at: '2026-07-01T00:00:00Z',
+          updated_at: '2026-07-01T00:00:00Z',
+        },
+      ],
+    );
+
+    expect(result[0].overhead_rateado).toBe(0);
+    expect(result[0].lucro_liquido).toBe(0);
   });
 
   it('valida o shape de lucro por canal', () => {

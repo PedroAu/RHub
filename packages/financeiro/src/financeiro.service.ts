@@ -124,6 +124,37 @@ type FinanceiroServiceOptions = {
   client?: SupabaseClient;
 };
 
+/**
+ * Allocates fixed overhead by paid revenue without changing the contribution
+ * margin source. Keeping this pure makes the optional FR16 layer testable
+ * without a database and protects the zero-revenue case from NaN/Infinity.
+ */
+export function calcularLucroLiquidoRateado(
+  cursos: LucroPorCurso[],
+  despesas: DespesaNaoDireta[],
+): LucroLiquidoCursoRateado[] {
+  const overheadTotal = despesas
+    .filter((despesa) => despesa.tipo === 'overhead_fixo')
+    .reduce((total, despesa) => total + despesa.valor, 0);
+
+  const receitaTotal = cursos.reduce((total, curso) => total + curso.receita_paga, 0);
+
+  return z.array(LucroLiquidoCursoRateadoSchema).parse(
+    cursos.map((curso) => {
+      const overheadRateado =
+        receitaTotal > 0 ? Number(((curso.receita_paga / receitaTotal) * overheadTotal).toFixed(2)) : 0;
+      const lucroLiquido = Number((curso.margem_contribuicao - overheadRateado).toFixed(2));
+
+      return {
+        ...curso,
+        overhead_rateado: overheadRateado,
+        lucro_liquido: lucroLiquido,
+        criterio_rateio: 'receita_paga',
+      };
+    }),
+  );
+}
+
 async function getSupabaseClient(client?: SupabaseClient) {
   if (client) {
     return client;
@@ -341,26 +372,7 @@ export async function listarLucroLiquidoPorCursoComRateio(
     listarDespesasNaoDiretas(options),
   ]);
 
-  const overheadTotal = despesas
-    .filter((despesa) => despesa.tipo === 'overhead_fixo')
-    .reduce((total, despesa) => total + despesa.valor, 0);
-
-  const receitaTotal = cursos.reduce((total, curso) => total + curso.receita_paga, 0);
-
-  return z.array(LucroLiquidoCursoRateadoSchema).parse(
-    cursos.map((curso) => {
-      const overheadRateado =
-        receitaTotal > 0 ? Number(((curso.receita_paga / receitaTotal) * overheadTotal).toFixed(2)) : 0;
-      const lucroLiquido = Number((curso.margem_contribuicao - overheadRateado).toFixed(2));
-
-      return {
-        ...curso,
-        overhead_rateado: overheadRateado,
-        lucro_liquido: lucroLiquido,
-        criterio_rateio: 'receita_paga',
-      };
-    })
-  );
+  return calcularLucroLiquidoRateado(cursos, despesas);
 }
 
 export async function listarLucroPorCanal(

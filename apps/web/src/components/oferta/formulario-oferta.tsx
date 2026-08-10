@@ -78,10 +78,11 @@ export function FormularioOferta({ oferta }: { oferta?: Oferta }) {
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="oferta-nome" className="block text-sm font-medium text-gray-700 mb-1">
           Nome da Oferta *
         </label>
         <input
+          id="oferta-nome"
           type="text"
           value={nome}
           onChange={(e) => setNome(e.target.value)}
@@ -92,10 +93,11 @@ export function FormularioOferta({ oferta }: { oferta?: Oferta }) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="oferta-tipo" className="block text-sm font-medium text-gray-700 mb-1">
           Tipo de Oferta *
         </label>
         <select
+          id="oferta-tipo"
           value={tipo}
           onChange={(e) => setTipo(e.target.value)}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -110,10 +112,11 @@ export function FormularioOferta({ oferta }: { oferta?: Oferta }) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="oferta-modelo-preco" className="block text-sm font-medium text-gray-700 mb-1">
           Modelo de Preço *
         </label>
         <select
+          id="oferta-modelo-preco"
           value={modeloPreco}
           onChange={(e) => setModeloPreco(e.target.value)}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -127,10 +130,11 @@ export function FormularioOferta({ oferta }: { oferta?: Oferta }) {
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="oferta-descricao" className="block text-sm font-medium text-gray-700 mb-1">
           Descrição
         </label>
         <textarea
+          id="oferta-descricao"
           value={descricao}
           onChange={(e) => setDescricao(e.target.value)}
           rows={3}

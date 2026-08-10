@@ -178,8 +178,9 @@ export function FormularioVenda({
     <form onSubmit={handleSubmit} className="space-y-6">
       <div className="grid gap-4 md:grid-cols-2">
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Cliente *</label>
+          <label htmlFor="venda-cliente" className="mb-1 block text-sm font-medium text-slate-700">Cliente *</label>
           <select
+            id="venda-cliente"
             value={form.cliente_id}
             onChange={(event) => updateField('cliente_id', event.target.value)}
             required
@@ -195,8 +196,9 @@ export function FormularioVenda({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Canal</label>
+          <label htmlFor="venda-canal" className="mb-1 block text-sm font-medium text-slate-700">Canal</label>
           <select
+            id="venda-canal"
             value={form.canal_id}
             onChange={(event) => updateField('canal_id', event.target.value)}
             required
@@ -212,8 +214,9 @@ export function FormularioVenda({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Responsável</label>
+          <label htmlFor="venda-responsavel" className="mb-1 block text-sm font-medium text-slate-700">Responsável</label>
           <input
+            id="venda-responsavel"
             type="text"
             value={form.responsavel_nome}
             onChange={(event) => updateField('responsavel_nome', event.target.value)}
@@ -224,8 +227,9 @@ export function FormularioVenda({
         </div>
 
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Email do responsável</label>
+          <label htmlFor="venda-responsavel-email" className="mb-1 block text-sm font-medium text-slate-700">Email do responsável</label>
           <input
+            id="venda-responsavel-email"
             type="email"
             value={form.responsavel_email}
             onChange={(event) => updateField('responsavel_email', event.target.value)}
@@ -235,8 +239,9 @@ export function FormularioVenda({
         </div>
 
         <div className="md:col-span-2">
-          <label className="mb-1 block text-sm font-medium text-slate-700">Cargo/Setor do responsável</label>
+          <label htmlFor="venda-responsavel-cargo" className="mb-1 block text-sm font-medium text-slate-700">Cargo/Setor do responsável</label>
           <input
+            id="venda-responsavel-cargo"
             type="text"
             value={form.responsavel_cargo}
             onChange={(event) => updateField('responsavel_cargo', event.target.value)}
@@ -246,8 +251,9 @@ export function FormularioVenda({
         </div>
 
         <div className="md:col-span-2">
-          <label className="mb-1 block text-sm font-medium text-slate-700">Observações</label>
+          <label htmlFor="venda-observacoes" className="mb-1 block text-sm font-medium text-slate-700">Observações</label>
           <textarea
+            id="venda-observacoes"
             value={form.observacoes}
             onChange={(event) => updateField('observacoes', event.target.value)}
             rows={3}

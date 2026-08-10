@@ -1,0 +1,139 @@
+# RHub Design Tokens — v1.0 (setup-complete)
+#
+# ORIGEM: extraídos do código real de apps/web/src (mini-audit @ux 2026-07-07),
+# reconciliados com outputs/ux-research/rhub/design-tokens.yaml (aspiracional, de wireframes).
+#
+# ⚠️ RECONCILIAÇÃO: onde o código diverge dos tokens de wireframe, o CÓDIGO vence.
+#   - neutral:  wireframe dizia `gray`      → código usa `slate` (dominante)  ✅ slate
+#   - success:  wireframe dizia `green`     → código usa `emerald`            ✅ emerald
+#   - danger:   wireframe dizia `red`       → código usa `rose`               ✅ rose
+#   - warning:  wireframe dizia `amber`     → código usa `amber`              ✅ amber
+#   - primary:  wireframe dizia `blue`      → código usa `blue` (ring-blue-500) ✅ blue
+#
+# DÉBITO CONHECIDO: existe uso residual de `gray-*` (~53 ocorrências text-gray-900 etc.)
+#   misturado com `slate-*` (dominante). Consolidar gray → slate é candidato a *consolidate.
+#
+# Framework: Tailwind CSS v3.4 (config-based, sem @theme v4).
+# Consumo: componentes atômicos em `components/ui` via classes semânticas
+#   (bg-primary, text-danger, border-border, ring-ring...).
+
+meta:
+  version: "1.0"
+  generated_at: "2026-07-07"
+  source: "code-audit + ux-research reconciliation"
+  tailwind_version: "3.4"
+
+# ─────────────────────────────────────────────────────────────
+# CORES — paleta base (valores Tailwind reais) + papel semântico
+# ─────────────────────────────────────────────────────────────
+colors:
+  # Neutral = slate (paleta dominante no app)
+  neutral:
+    role: slate
+    "0": "#ffffff"
+    "50": "#f8fafc"    # slate-50   — bg de seções (bg-slate-50)
+    "100": "#f1f5f9"   # slate-100  — borda sutil (border-slate-100)
+    "200": "#e2e8f0"   # slate-200  — borda padrão (border-slate-200)
+    "300": "#cbd5e1"   # slate-300  — borda de input (border-slate-300)
+    "400": "#94a3b8"   # slate-400
+    "500": "#64748b"   # slate-500  — texto muted (text-slate-500)
+    "600": "#475569"   # slate-600  — texto secundário
+    "700": "#334155"   # slate-700  — texto forte (text-slate-700)
+    "800": "#1e293b"   # slate-800  — superfície escura
+    "900": "#0f172a"   # slate-900  — texto principal (text-slate-900, dominante)
+
+  # Primary = blue (ação, foco). ring-blue-500 é o foco real do app.
+  primary:
+    role: blue
+    "400": "#60a5fa"
+    "500": "#3b82f6"   # foco / ring (ring-blue-500)
+    "600": "#2563eb"   # ação padrão de botão
+    "700": "#1d4ed8"   # active/pressed
+
+  # Success = emerald
+  success:
+    role: emerald
+    "50": "#ecfdf5"    # bg-emerald-50
+    "200": "#a7f3d0"   # border-emerald-200
+    "500": "#10b981"   # border-emerald-500
+    "600": "#059669"
+    "700": "#047857"   # text-emerald-700
+
+  # Warning = amber
+  warning:
+    role: amber
+    "100": "#fef3c7"   # bg-amber-100
+    "500": "#f59e0b"
+    "800": "#92400e"   # text-amber-800
+
+  # Danger = rose
+  danger:
+    role: rose
+    "50": "#fff1f2"    # bg-rose-50
+    "200": "#fecdd3"   # border-rose-200
+    "600": "#e11d48"
+    "700": "#be123c"   # text-rose-700
+
+# ─────────────────────────────────────────────────────────────
+# TIPOGRAFIA (font-size real: text-sm dominante em tabelas/forms)
+# ─────────────────────────────────────────────────────────────
+typography:
+  font-family:
+    sans: "sans-serif"                     # herdado de globals.css body
+  font-size:
+    xs: "0.75rem"    # 12px — labels, badges (text-xs)
+    sm: "0.875rem"   # 14px — corpo dominante (text-sm)
+    base: "1rem"     # 16px
+    lg: "1.125rem"   # 18px
+    xl: "1.25rem"    # 20px — subtítulos (text-xl)
+    2xl: "1.5rem"    # 24px
+    3xl: "1.875rem"  # 30px — títulos de página (text-3xl)
+  font-weight:
+    normal: 400
+    medium: 500
+    semibold: 600
+    bold: 700
+
+# ─────────────────────────────────────────────────────────────
+# SPACING (padrões reais: px-4 py-2/py-3 controles, p-6 cards, gap-4)
+# ─────────────────────────────────────────────────────────────
+spacing:
+  control-x: "1rem"      # px-4 — padding horizontal de controles
+  control-y: "0.5rem"    # py-2 — padding vertical de botão
+  control-y-lg: "0.75rem" # py-3 — padding vertical de input/linha
+  card: "1.5rem"         # p-6  — padding de card
+  gap: "1rem"            # gap-4 — gap padrão de grid/flex
+
+# ─────────────────────────────────────────────────────────────
+# RADIUS (dominante: rounded-xl em cards; rounded-md em controles)
+# ─────────────────────────────────────────────────────────────
+radius:
+  sm: "0.375rem"   # 6px  — rounded-md (botões, inputs)
+  DEFAULT: "0.75rem" # 12px — rounded-xl (cards, dominante)
+  lg: "1rem"       # 16px — rounded-2xl (cards destacados)
+  full: "9999px"   # pills, badges
+
+# ─────────────────────────────────────────────────────────────
+# SHADOW (dominante: shadow-sm)
+# ─────────────────────────────────────────────────────────────
+shadow:
+  sm: "0 1px 2px 0 rgba(0, 0, 0, 0.05)"   # shadow-sm — cards
+  md: "0 4px 6px -1px rgba(0, 0, 0, 0.1)"
+
+# ─────────────────────────────────────────────────────────────
+# MAPEAMENTO SEMÂNTICO → CSS variables (ver globals.css)
+# Componentes em components/ui consomem por nome semântico.
+# ─────────────────────────────────────────────────────────────
+semantic:
+  background: neutral.50    # fundo de página (#f5f7fb ~ slate-50)
+  foreground: neutral.900   # texto principal
+  muted: neutral.100
+  muted-foreground: neutral.500
+  border: neutral.200
+  input: neutral.300
+  ring: primary.500         # ring-blue-500
+  primary: primary.600
+  primary-foreground: neutral.0
+  success: success.600
+  warning: warning.500
+  danger: danger.600

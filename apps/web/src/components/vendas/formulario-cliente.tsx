@@ -149,8 +149,9 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
       <div className="grid gap-6 lg:grid-cols-[1.4fr_0.8fr]">
         <div className="grid gap-4 md:grid-cols-2">
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Tipo de pessoa</label>
+            <label htmlFor="cliente-tipo-pessoa" className="mb-1 block text-sm font-medium text-slate-700">Tipo de pessoa</label>
             <select
+              id="cliente-tipo-pessoa"
               value={form.tipoPessoa}
               onChange={(event) => updateField('tipoPessoa', event.target.value as TipoPessoa)}
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 outline-none ring-0 transition focus:border-emerald-500"
@@ -164,10 +165,11 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="cliente-documento" className="mb-1 block text-sm font-medium text-slate-700">
               {form.tipoPessoa === 'PJ' ? 'CNPJ' : 'CPF'}
             </label>
             <input
+              id="cliente-documento"
               type="text"
               value={form.documento}
               onChange={(event) => updateField('documento', event.target.value)}
@@ -178,10 +180,11 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           </div>
 
           <div className="md:col-span-2">
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="cliente-razao-nome" className="mb-1 block text-sm font-medium text-slate-700">
               {form.tipoPessoa === 'PJ' ? 'Razão social' : 'Nome completo'}
             </label>
             <input
+              id="cliente-razao-nome"
               type="text"
               value={form.razaoSocialOuNome}
               onChange={(event) => updateField('razaoSocialOuNome', event.target.value)}
@@ -192,10 +195,11 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">
+            <label htmlFor="cliente-inscricao-estadual" className="mb-1 block text-sm font-medium text-slate-700">
               Inscrição estadual
             </label>
             <input
+              id="cliente-inscricao-estadual"
               type="text"
               value={form.inscricaoEstadual}
               onChange={(event) => updateField('inscricaoEstadual', event.target.value)}
@@ -205,8 +209,9 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Natureza</label>
+            <label htmlFor="cliente-natureza" className="mb-1 block text-sm font-medium text-slate-700">Natureza</label>
             <select
+              id="cliente-natureza"
               value={form.natureza}
               onChange={(event) => updateField('natureza', event.target.value as NaturezaCliente)}
               className="w-full rounded-xl border border-slate-300 px-3 py-2 text-slate-900 outline-none transition focus:border-emerald-500"
@@ -220,8 +225,9 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Email</label>
+            <label htmlFor="cliente-email" className="mb-1 block text-sm font-medium text-slate-700">Email</label>
             <input
+              id="cliente-email"
               type="email"
               value={form.email}
               onChange={(event) => updateField('email', event.target.value)}
@@ -231,8 +237,9 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           </div>
 
           <div>
-            <label className="mb-1 block text-sm font-medium text-slate-700">Telefone</label>
+            <label htmlFor="cliente-telefone" className="mb-1 block text-sm font-medium text-slate-700">Telefone</label>
             <input
+              id="cliente-telefone"
               type="text"
               value={form.telefone}
               onChange={(event) => updateField('telefone', event.target.value)}
@@ -253,8 +260,9 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
 
       <div className="grid gap-4 md:grid-cols-4">
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">CEP</label>
+          <label htmlFor="cliente-cep" className="mb-1 block text-sm font-medium text-slate-700">CEP</label>
           <input
+            id="cliente-cep"
             type="text"
             value={form.cep}
             onChange={(event) => updateField('cep', event.target.value)}
@@ -263,8 +271,9 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           />
         </div>
         <div className="md:col-span-2">
-          <label className="mb-1 block text-sm font-medium text-slate-700">Logradouro</label>
+          <label htmlFor="cliente-logradouro" className="mb-1 block text-sm font-medium text-slate-700">Logradouro</label>
           <input
+            id="cliente-logradouro"
             type="text"
             value={form.logradouro}
             onChange={(event) => updateField('logradouro', event.target.value)}
@@ -272,8 +281,9 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Número</label>
+          <label htmlFor="cliente-numero" className="mb-1 block text-sm font-medium text-slate-700">Número</label>
           <input
+            id="cliente-numero"
             type="text"
             value={form.numero}
             onChange={(event) => updateField('numero', event.target.value)}
@@ -281,8 +291,9 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           />
         </div>
         <div className="md:col-span-2">
-          <label className="mb-1 block text-sm font-medium text-slate-700">Complemento</label>
+          <label htmlFor="cliente-complemento" className="mb-1 block text-sm font-medium text-slate-700">Complemento</label>
           <input
+            id="cliente-complemento"
             type="text"
             value={form.complemento}
             onChange={(event) => updateField('complemento', event.target.value)}
@@ -290,8 +301,9 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Bairro</label>
+          <label htmlFor="cliente-bairro" className="mb-1 block text-sm font-medium text-slate-700">Bairro</label>
           <input
+            id="cliente-bairro"
             type="text"
             value={form.bairro}
             onChange={(event) => updateField('bairro', event.target.value)}
@@ -299,8 +311,9 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">Cidade</label>
+          <label htmlFor="cliente-cidade" className="mb-1 block text-sm font-medium text-slate-700">Cidade</label>
           <input
+            id="cliente-cidade"
             type="text"
             value={form.cidade}
             onChange={(event) => updateField('cidade', event.target.value)}
@@ -308,8 +321,9 @@ export function FormularioCliente({ cliente }: { cliente?: Cliente }) {
           />
         </div>
         <div>
-          <label className="mb-1 block text-sm font-medium text-slate-700">UF</label>
+          <label htmlFor="cliente-estado" className="mb-1 block text-sm font-medium text-slate-700">UF</label>
           <input
+            id="cliente-estado"
             type="text"
             value={form.estado}
             onChange={(event) => updateField('estado', event.target.value.toUpperCase())}

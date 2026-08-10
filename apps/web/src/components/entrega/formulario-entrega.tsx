@@ -84,10 +84,11 @@ export function FormularioEntrega({
   return (
     <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="entrega-oferta" className="block text-sm font-medium text-gray-700 mb-1">
           Curso (Oferta) *
         </label>
         <select
+          id="entrega-oferta"
           value={ofertaId}
           onChange={(e) => setOfertaId(e.target.value)}
           required
@@ -104,10 +105,11 @@ export function FormularioEntrega({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="entrega-modalidade" className="block text-sm font-medium text-gray-700 mb-1">
           Modalidade *
         </label>
         <select
+          id="entrega-modalidade"
           value={modalidade}
           onChange={(e) => setModalidade(e.target.value)}
           className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
@@ -121,10 +123,11 @@ export function FormularioEntrega({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="entrega-data-inicio" className="block text-sm font-medium text-gray-700 mb-1">
           Data de Início {isMentoria ? '(opcional para mentorias)' : '*'}
         </label>
         <input
+          id="entrega-data-inicio"
           type="date"
           value={dataInicio}
           onChange={(e) => setDataInicio(e.target.value)}
@@ -134,10 +137,11 @@ export function FormularioEntrega({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="entrega-data-fim" className="block text-sm font-medium text-gray-700 mb-1">
           Data de Fim {isMentoria ? '(opcional para mentorias)' : ''}
         </label>
         <input
+          id="entrega-data-fim"
           type="date"
           value={dataFim}
           onChange={(e) => setDataFim(e.target.value)}
@@ -146,10 +150,11 @@ export function FormularioEntrega({
       </div>
 
       <div>
-        <label className="block text-sm font-medium text-gray-700 mb-1">
+        <label htmlFor="entrega-local" className="block text-sm font-medium text-gray-700 mb-1">
           Local
         </label>
         <input
+          id="entrega-local"
           type="text"
           value={local}
           onChange={(e) => setLocal(e.target.value)}

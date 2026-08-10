@@ -43,8 +43,9 @@ export default async function CronogramaPage({
         <h2 className="text-xl font-semibold text-gray-900 mb-4">Filtros</h2>
         <form action="/cronograma" className="flex flex-wrap items-end gap-4">
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Ano</label>
+            <label htmlFor="cronograma-ano" className="block text-sm font-medium text-gray-700 mb-1">Ano</label>
             <select
+              id="cronograma-ano"
               name="ano"
               defaultValue={String(filtros.ano)}
               className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900"
@@ -58,8 +59,9 @@ export default async function CronogramaPage({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Mês</label>
+            <label htmlFor="cronograma-mes" className="block text-sm font-medium text-gray-700 mb-1">Mês</label>
             <select
+              id="cronograma-mes"
               name="mes"
               defaultValue={filtros.mes ? String(filtros.mes) : ''}
               className="px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900"
@@ -74,8 +76,9 @@ export default async function CronogramaPage({
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-gray-700 mb-1">Curso</label>
+            <label htmlFor="cronograma-oferta" className="block text-sm font-medium text-gray-700 mb-1">Curso</label>
             <select
+              id="cronograma-oferta"
               name="ofertaId"
               defaultValue={filtros.ofertaId ?? ''}
               className="min-w-56 px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900"

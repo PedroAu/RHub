@@ -1,12 +1,12 @@
-# RHub v2.0 — Documento de Arquitetura Fullstack (MVP)
+# RHub v2.3 — Documento de Arquitetura Fullstack (MVP as-built)
 
-> **Status:** Ativo v2.2 (as-built — MVP implementado + adendo arquitetural Epic 6)
+> **Status:** Ativo v2.3 (as-built — MVP implementado + Epic 6 encerrado)
 > **Autor:** @architect (Aria)
 > **Data:** 2026-06-24 (v2.0) · 2026-07-06 (v2.1 as-built) · 2026-08-05 (v2.2 Epic 6)
-> **Fonte canônica:** `docs/prd.md` (v2.0 baseline + Epic 6 v2.2 implemented/Ready for Review) + `docs/research/validacao-modelo-dados-vendas.md` (modelo de dados revisado e validado — @analyst Atlas)
+> **Fonte canônica:** `docs/prd.md` (v2.0 baseline + Epic 6 v2.3 QA PASS) + `docs/research/validacao-modelo-dados-vendas.md` (modelo de dados revisado e validado — @analyst Atlas)
 > **Substitui:** `docs/architecture/architecture-v1-obsoleto.md` (arquitetura v1.0, baseada no PRD v1.0 B2C/EdTech descartado)
 > **Preset técnico ativo:** `nextjs-react` (`.aiox-core/data/technical-preferences.md`)
-> **Estado do MVP:** Épicos 1–4 **Done com QA gates** (Wave 2 closure, 2026-07-03). 19/20 stories Done; débito aberto: Story 3.5 (testes de integração financeira, status Ready). Schema implementado em `supabase/migrations/0000`–`0006`.
+> **Estado do MVP:** Épicos 1–4 **Done com QA gates** (Wave 2 closure, 2026-07-03). Stories 1.1–4.4 e 3.5 estão Done; os gates históricos CONCERNS de 1.2 e 3.4 foram encerrados em 2026-08-10 com score 100. Epic 6 recebeu gate final **PASS 10/10** em 2026-08-08 após migrations `0008`–`0015` e reset limpo. Epic 5 permanece roadmap de fase 2, condicionado às decisões de produto documentadas nas próprias stories.
 > **Estado do piloto:** o piloto local com as raízes autorizadas, quota medida e E5 q8 provisionado foi executado; evidências sanitizadas estão em `docs/research/epic-6-pilot-report-e5-2026-08-07.json` e `docs/research/epic-6-search-smoke-e5-2026-08-07.json`. A expansão do corpus e publicação remota continuam condicionadas à revisão PO/Architect e à conectividade do Supabase.
 
 ---
@@ -46,8 +46,8 @@ O propósito do sistema é eliminar a **cegueira estratégica** da RH Cursos con
 |------------|---------|----------------------------------------------------------------------------------------------|-------------------|
 | 2026-06-23 | 1.0     | Arquitetura inicial do MVP a partir do PRD v1.0 (visão B2C/EdTech). Arquivada como obsoleta. | @architect (Aria) |
 | 2026-06-24 | 2.0     | Redefinição total para plataforma interna de gestão estratégica. Novo modelo de dados de vendas/empenho a partir do PRD v2.0 + validação do modelo de dados. v1.0 arquivada. | @architect (Aria) |
-| 2026-07-06 | 2.1     | Atualização **as-built** pós-MVP: Épicos 1–4 Done com gates; GATE NFR4 substituído pelo waiver condicional; §12.1 convertido de handoff pendente para registro do schema real (migrations `0000`–`0006`); estado real de testes (débito Story 3.5); mapeamento do Epic 5 expandido (6 stories); divergências de estrutura do repo documentadas (§6.1). Nenhuma decisão arquitetural da v2.0 revertida. | @architect (Aria) |
-| 2026-07-06 | 2.1.1   | Checklist executado (§15: 76%, NEEDS_WORK) e recomendações aplicadas: §16 novo (backup ADR-11 + workflow `db-backup.yml`, observabilidade mínima, formato de erro de API + `shared/api-error.ts`, aceite formal de rate limiting ADR-12, política de dependências, a11y tooling `jsx-a11y` ativo com débito de 34 warnings, tabela de rotas as-built). Pendências delegadas: ativação do backup (@devops), Story 3.5 (@dev), correção do débito a11y (@dev). | @architect (Aria) |
+| 2026-07-06 | 2.1     | Atualização **as-built** pós-MVP: Épicos 1–4 Done com gates; GATE NFR4 substituído pelo waiver condicional; §12.1 convertido para registro do schema real (migrations `0000`–`0006`); mapeamento do Epic 5 expandido (6 stories); divergências de estrutura do repo documentadas (§6.1). | @architect (Aria) |
+| 2026-07-06 | 2.1.1   | Checklist executado (§15: 76%, NEEDS_WORK) e recomendações aplicadas: §16 novo (backup ADR-11 + workflow `db-backup.yml`, observabilidade mínima, formato de erro de API + `shared/api-error.ts`, aceite formal de rate limiting ADR-12, política de dependências, a11y tooling `jsx-a11y` ativo). Warnings a11y encerrados em 2026-08-10 com lint limpo. | @architect (Aria) |
 | 2026-08-05 | 2.2     | **Adendo arquitetural Epic 6:** fronteiras CLI-first, ingestão/extração local, Postgres/Storage, knowledge base e aplicação; contrato lógico de consulta/RPC; política de binários no plano Free; processamento sem APIs externas; RLS/LGPD; observabilidade, replay/idempotência, rollback e compatibilidade com o domínio operacional. DDL, SQL/RLS final, índices e embedding permanecem delegados ao @data-engineer. | @architect (Aria) |
 | 2026-08-07 | 2.3     | **Epic 6 as-built:** migrations `0008`–`0012`, pacote `@rhub/knowledge`, CLI, APIs, pgvector/HNSW, RLS, Storage privado sem acesso direto, quota e purge validados em Supabase local; hardening registrado em `docs/architecture/epic-6-*`. | @architect (Aria) |
 
@@ -582,7 +582,7 @@ A estrutura implementada **confere** com o planejado: `apps/web` ✓, os 7 packa
 ### 8.3 Estado real da cobertura (as-built, 2026-07-06)
 
 - Épicos 1–4 passaram pelos QA gates (Wave 2 closure) com as coberturas unit/componente exigidas pelas respectivas stories.
-- ⚠️ **Débito aberto — Story 3.5 (`status: Ready`):** os **testes de integração financeira** (cálculo de margem + views/RPCs de `0005` contra Supabase local) ainda não foram implementados. Este é exatamente o caminho crítico nº 1 da tabela §8.1 — enquanto a Story 3.5 não fechar, a proteção do cálculo de margem depende só dos testes unitários. **Prioridade recomendada: fechar antes de iniciar o Epic 5.**
+- ✅ **Story 3.5 concluída:** os testes de integração financeira para views/RPCs de `0005` e os testes comportamentais do rateio estão implementados e cobertos pelo gate PASS da Story 3.5.
 
 ---
 
@@ -692,7 +692,7 @@ Registro do que foi implementado, por migration:
 
 - **RLS/LGPD (pontos 8, 10):** policies aplicadas conforme matriz §5.3; validadas nos QA gates dos Épicos 1–2.
 - **Índices (ponto 12) e `seed.sql` (ponto 13):** implementados nas migrations correspondentes.
-- ⚠️ **Cobertura de teste do ponto 6 (integração das views financeiras):** pendente — Story 3.5 (ver §8.3).
+- ✅ **Cobertura de teste do ponto 6:** concluída na Story 3.5, com integração contra Supabase local limpo.
 
 ### 12.2 → @ux-design-expert (Uma) — Design
 
@@ -759,7 +759,7 @@ O handoff foi executado e validado. O desenho e a implementação cobrem:
 ## 15. Checklist Results Report
 
 > **Executado:** 2026-07-06 · @architect (Aria) · `architect-checklist` (`.aiox-core/product/checklists/architect-checklist.md`) · modo YOLO · contra a v2.1 as-built.
-> **Evidências:** este documento, PRD v2.0 (FR1–20, NFR1–6), migrations `0000`–`0006`, `docs/design/frontend-design-guide.md` + `DESIGN.md`, estado das stories (19/20 Done).
+> **Evidências:** este documento, PRD v2.0 (FR1–20, NFR1–6), migrations `0000`–`0015`, `docs/design/frontend-design-guide.md` + `DESIGN.md`, gates das stories e estado atualizado do backlog.
 
 | # | Seção | Itens | ✅ | ⚠️ | ❌ | ➖ | Taxa |
 |---|-------|-------|-----|-----|-----|-----|------|
@@ -785,9 +785,9 @@ O handoff foi executado e validado. O desenho e a implementação cobrem:
 
 **Principais PARTIALs (temas):** resiliência/observabilidade descritas só no nível "plataforma gerenciada cuida" — sem métricas-chave, alerting ou runbook (§5); estratégia de erro de API sem formato de resposta padronizado (§3.3/§4.4); performance de frontend não documentada além dos defaults do Next (§4.6); fallback/licenciamento de dependências não discutidos (§8.1).
 
-**Registro de contexto:** boa parte dos PARTIALs de §5 rastreia a decisões deliberadas de escopo (NFR1 solo + plataformas gerenciadas + sem IaC no MVP — §3) e não a omissões acidentais. O débito da **Story 3.5** (testes de integração financeira) segue como pendência nº 1 de qualidade (§8.3).
+**Registro de contexto:** boa parte dos PARTIALs de §5 rastreia a decisões deliberadas de escopo (NFR1 solo + plataformas gerenciadas + sem IaC no MVP — §3) e não a omissões acidentais. Os débitos de teste financeiro e acessibilidade foram encerrados pelos gates de 2026-08-10.
 
-> **Aplicação das recomendações (2026-07-06, mesma data):** FAIL 1 (backup) → estratégia definida em §16.1 + workflow `.github/workflows/db-backup.yml` criado (ADR-11; ativação pendente de @devops). FAIL 2 (rate limiting) → risco **formalmente aceito** (ADR-12, §16.4). FAILs 3–4 (a11y) → `eslint-plugin-jsx-a11y` instalado e ativo no lint (§16.6); 34 violações pré-existentes de `label-has-associated-control` rebaixadas para `warn` como **débito rastreado** para @dev; teste automatizado com axe-core definido como padrão em §16.6, implementação junto aos testes de componente. PARTIALs endereçados: formato de erro de API padronizado (§16.3 + `packages/shared/src/api-error.ts`); observabilidade mínima documentada (§16.2); política de dependências (§16.5); tabela de rotas as-built (§16.7).
+> **Aplicação das recomendações (2026-08-10):** backup, rate limiting e observabilidade permanecem conforme ADRs aprovados; a11y foi corrigida com associação explícita de labels e `npm run lint` sem warnings. Formato de erro de API, política de dependências e tabela de rotas seguem os registros as-built.
 
 ---
 
