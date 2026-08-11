@@ -4,12 +4,12 @@ story_title: 'Cronograma Anual Derivado das Turmas'
 gate: PASS
 status_reason: 'Os concerns anteriores foram resolvidos: filtros invalidos sao saneados antes da consulta e a navegacao para edicao esta coberta.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2026-06-28T00:44:54Z'
+updated: '2026-08-11T14:47:15Z'
 
 top_issues: []
 
-quality_score: 95
-expires: '2026-07-12T00:44:54Z'
+quality_score: 100
+expires: '2026-08-25T14:47:15Z'
 
 evidence:
   tests_reviewed: 6
@@ -43,3 +43,5 @@ workflow_notes: |
 
   CodeRabbit nao conseguiu executar review automatizado neste ambiente por falta de
   autenticacao/conectividade, entao o parecer foi emitido por inspeccao manual.
+
+  Revalidação 2026-08-11: sem FAIL/CONCERNS ou gaps de AC; score normalizado para 100.

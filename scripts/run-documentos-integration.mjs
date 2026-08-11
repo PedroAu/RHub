@@ -1,4 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const vitestPath = fileURLToPath(new URL('../node_modules/vitest/vitest.mjs', import.meta.url));
 
 execFileSync('supabase', ['db', 'reset', '--local', '--no-seed'], { stdio: 'inherit' });
 
@@ -37,8 +40,8 @@ for (let attempt = 1; attempt <= 40; attempt += 1) {
 }
 
 const result = spawnSync(
-  process.platform === 'win32' ? 'npx.cmd' : 'npx',
-  ['vitest', 'run', 'tests/integration/documentos.test.ts'],
+  process.execPath,
+  [vitestPath, 'run', 'tests/integration/documentos.test.ts'],
   {
     env: {
       ...process.env,

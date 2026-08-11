@@ -2,31 +2,27 @@ schema: 1
 story: '2.1'
 story_title: 'Cadastro de Clientes (empresa/órgão)'
 gate: PASS
-status_reason: 'CRUD de cliente com dados fiscais, classificação público/privado, busca por nome/CNPJ normalizado e salvaguarda de exclusão estão implementados e cobertos por testes de unidade executados. Integração RLS existe mas roda apenas sob RUN_SUPABASE_INTEGRATION.'
+status_reason: 'CRUD e salvaguardas estão cobertos; o concern de RLS foi fechado por integração real, sem JWT fallback, executada no runner e no job Supabase dedicado.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2026-07-03T18:00:00Z'
+updated: '2026-08-11T14:47:15Z'
 
-top_issues:
-  - id: 'TEST-201'
-    severity: low
-    finding: 'Os testes de integração RLS (tests/integration/cliente.test.ts, rls.test.ts) exigem RUN_SUPABASE_INTEGRATION e Supabase local; ficam skipped na suíte padrão, então a enforcement real de RLS/acesso anônimo não é exercida em CI.'
-    suggested_action: 'Habilitar a suíte de integração Supabase em um job dedicado para validar RLS e a unicidade cliente_documento_unico contra Postgres real.'
+top_issues: []
 
-quality_score: 88
-expires: '2026-07-17T18:00:00Z'
+quality_score: 100
+expires: '2026-08-25T14:47:15Z'
 
 evidence:
   tests_reviewed: 5
-  risks_identified: 1
-  coverage_gaps: 1
+  risks_identified: 0
+  coverage_gaps: 0
   trace:
     ac_covered: [1, 2, 3]
     ac_gaps: []
 
 nfr_validation:
   security:
-    status: CONCERNS
-    notes: 'Service layer server-side com Zod e normalização de documento; RLS declarada como defesa. Porém a verificação automatizada de RLS/acesso anônimo está gated e não roda em CI.'
+    status: PASS
+    notes: 'RLS e grants validados contra Postgres real: anônimo negado, gestor autenticado autorizado e alteração de papel bloqueada por coluna.'
   performance:
     status: PASS
     notes: 'Busca server-side via ilike/like com escape de PostgREST; ordenação por razão social. Sem N+1 aparente no fluxo de listagem.'
@@ -39,11 +35,7 @@ nfr_validation:
 
 recommendations:
   immediate: []
-  future:
-    - action: 'Rodar a suíte de integração Supabase para provar RLS e unicidade do documento contra o banco real.'
-      refs:
-        - 'tests/integration/cliente.test.ts'
-        - 'tests/integration/rls.test.ts'
+  future: []
 
 workflow_notes: |
   Gate retroativo (Wave 2 / Closure C1) — a story foi implementada e marcada Done sem gate QA.
@@ -55,3 +47,6 @@ workflow_notes: |
   do gate 1.3). Parecer concluído por inspeção manual + checks locais aprovados.
 
   @qa NÃO alterou o campo Status (regularização de status é responsabilidade do @sm na fase C2).
+
+  Revalidação 2026-08-11: `npm run test:integration:core` passou 22/22 após reset limpo;
+  TEST-201 encerrado por `.github/workflows/ci.yml` e `scripts/run-core-integration.mjs`.

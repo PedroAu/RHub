@@ -4,7 +4,7 @@ story_title: 'Testes de Integração das Views e RPC Financeiras'
 gate: PASS
 status_reason: 'Os 5 ACs estão cobertos por testes executados contra Postgres real: 5 specs de integração (financeiro-views.test.ts) + 5 unit tests de aggregateReceita. Traceabilidade AC↔SQL verificada linha a linha contra a migration 0005. Suíte completa 62/62 em duas execuções consecutivas após refactorings de estabilidade aplicados pelo QA.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2026-07-06T20:30:00Z'
+updated: '2026-08-11T14:47:15Z'
 
 top_issues: []
 waiver: { active: false }
@@ -13,8 +13,8 @@ quality_score: 100
 expires: '2026-07-20T20:30:00Z'
 
 evidence:
-  tests_reviewed: 10
-  risks_identified: 3
+  tests_reviewed: 11
+  risks_identified: 0
   trace:
     ac_covered: [1, 2, 3, 4, 5]
     ac_gaps: []
@@ -36,10 +36,6 @@ nfr_validation:
 recommendations:
   immediate: []
   future:
-    - action: 'Débito de schema (descoberto pela story): trg_transicao_status_no_update bloqueia DELETE incondicionalmente, inclusive via ON DELETE CASCADE de venda — nenhuma venda é deletável via API, e transitivamente cliente/oferta ficam presos. Avaliar na próxima revisão de schema se o trigger deve permitir DELETE em cascata (ex.: pg_trigger_depth() ou session_replication_role) ou se a imutabilidade é intencional; se intencional, documentar como constraint de produto.'
-      suggested_owner: 'data-engineer'
-      refs:
-        - 'supabase/migrations/0003_sales_core.sql'
     - action: 'Reavaliar as views/RPC sob fichas reais quando o débito NFR4 for resolvido (migration 0005 sob freeze; waiver condicional formalizado).'
       refs:
         - 'supabase/migrations/0005_finance_views_rpcs.sql'
@@ -76,3 +72,7 @@ workflow_notes: |
     - 2x minor (metadata de handoff Epic 5; versionamento architecture.md): outras frentes.
   Checks: lint limpo (warnings a11y pré-existentes fora do escopo), typecheck limpo.
   Gate aplicado em 2026-07-06: Status da story InReview → Done (PASS).
+
+  Revalidação 2026-08-11: cleanup migrou para `purge_venda`/`purge_cliente`, preservando
+  a auditoria append-only sem resíduos; FK de entrega inválida ganhou teste real. Runner
+  core passou 22/22 após reset limpo e o db lint não encontrou erros.

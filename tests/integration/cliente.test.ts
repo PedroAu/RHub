@@ -1,6 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
 import { beforeAll, afterAll, describe, expect, it } from 'vitest';
-import type { Database } from '@rhub/shared';
 import {
   buscarCliente,
   criarCliente,
@@ -12,26 +11,32 @@ import {
 const RUN_SUPABASE_INTEGRATION = process.env.RUN_SUPABASE_INTEGRATION === '1';
 const describeIf = RUN_SUPABASE_INTEGRATION ? describe : describe.skip;
 
-const SUPABASE_URL = process.env.SUPABASE_URL || 'http://localhost:54321';
-const SUPABASE_ANON_KEY =
-  process.env.SUPABASE_ANON_KEY ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0eXl5eXl5eXl5eXl5eXl5IiwiYXV0aCI6InVzZXIiLCJpYXQiOjE2OTAwMDAwMDAsImV4cCI6MTcyMjEzODAwMH0.tpKcSGQikhxMLV3Uk8_yLfYEgV_tYt-lH0mRl3DpxNg';
+const SUPABASE_URL = process.env.SUPABASE_URL;
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY;
 const SUPABASE_SERVICE_ROLE =
-  process.env.SUPABASE_SERVICE_ROLE ||
-  'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0eXl5eXl5eXl5eXl5eXl5IiwiYXV0aCI6InNlcnZpY2Vfcm9sZSIsImlhdCI6MTY5MDAwMDAwMCwiZXhwIjoxNzIyMTM4MDAwfQ.Tz0Eyvm1jVlSYPkYc7Ij7QJGh4zWb_Y_YJd0YH2sFxE';
+  process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE;
+
+if (
+  RUN_SUPABASE_INTEGRATION &&
+  (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE)
+) {
+  throw new Error(
+    'cliente integration requires SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY.'
+  );
+}
 
 describeIf('cliente integration', () => {
-  let anonClient: ReturnType<typeof createClient<Database>>;
-  let serviceClient: ReturnType<typeof createClient<Database>>;
-  let gestorClient: ReturnType<typeof createClient<Database>>;
+  let anonClient: ReturnType<typeof createClient>;
+  let serviceClient: ReturnType<typeof createClient>;
+  let gestorClient: ReturnType<typeof createClient>;
   let testUserId: string | undefined;
   const testUserPassword = 'TestPassword123!';
   const createdIds = new Set<string>();
 
   beforeAll(async () => {
-    anonClient = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY);
-    serviceClient = createClient<Database>(SUPABASE_URL, SUPABASE_SERVICE_ROLE);
-    gestorClient = createClient<Database>(SUPABASE_URL, SUPABASE_ANON_KEY);
+    anonClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!);
+    serviceClient = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE!);
+    gestorClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!);
 
     const email = `cliente-story-2-1-${Date.now()}@example.com`;
     const { data, error } = await serviceClient.auth.admin.createUser({
@@ -57,9 +62,11 @@ describeIf('cliente integration', () => {
   });
 
   afterAll(async () => {
-    if (createdIds.size > 0) {
-      await serviceClient.from('venda').delete().in('cliente_id', Array.from(createdIds));
-      await serviceClient.from('cliente').delete().in('id', Array.from(createdIds));
+    for (const clienteId of createdIds) {
+      const { error } = await serviceClient.rpc('purge_cliente', {
+        p_cliente_id: clienteId,
+      });
+      if (error) throw error;
     }
 
     if (testUserId) {
@@ -118,9 +125,7 @@ describeIf('cliente integration', () => {
     const created = await criarCliente(
       {
         tipo_pessoa: 'PJ',
-        // Documento único por execução: a venda criada abaixo nunca pode ser deletada
-        // (trigger append-only de transicao_status bloqueia o cascade — ver Story 3.5),
-        // então o cleanup deste cliente falha e um documento fixo colide na execução seguinte.
+        // Documento único por execução evita colisão em execuções concorrentes.
         documento: String(Date.now() * 1000 + Math.floor(Math.random() * 1000)).slice(-14).padStart(14, '0'),
         razao_social_ou_nome: 'Cliente com Venda',
         natureza: 'publico',

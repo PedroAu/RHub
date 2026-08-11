@@ -2,14 +2,14 @@ schema: 1
 story: '2.2'
 story_title: 'Registro de Venda/Inscrição com Participantes'
 gate: PASS
-status_reason: 'A venda vincula Cliente/Turma(entrega)/Canal, separa Responsável de N Participantes e exige item + participante no contrato. Persistência com múltiplos participantes é provada por teste de comportamento executado.'
+status_reason: 'Contrato e persistência atendem todos os ACs; criação e edição agora são atômicas por RPC transacional, com rollback e caminho válido provados contra Postgres real.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2026-07-03T18:00:00Z'
+updated: '2026-08-11T14:47:15Z'
 
 top_issues: []
 
-quality_score: 90
-expires: '2026-07-17T18:00:00Z'
+quality_score: 100
+expires: '2026-08-25T14:47:15Z'
 
 evidence:
   tests_reviewed: 4
@@ -22,7 +22,7 @@ evidence:
 nfr_validation:
   security:
     status: PASS
-    notes: 'Acesso via service layer server-side; sem regressão de autenticação nas mudanças revisadas.'
+    notes: 'RPCs autenticadas executam como SECURITY INVOKER; grants e RLS permanecem ativos dentro da transação e anônimo é negado.'
   performance:
     status: PASS
     notes: 'buscarVenda carrega itens e participantes em paralelo (Promise.all); sem loops de I/O por linha.'
@@ -35,10 +35,7 @@ nfr_validation:
 
 recommendations:
   immediate: []
-  future:
-    - action: 'Considerar teste de integração que prove atomicidade de venda+itens+participantes contra falha parcial de insert.'
-      refs:
-        - 'packages/vendas/src/venda.service.ts'
+  future: []
 
 workflow_notes: |
   Gate retroativo (Wave 2 / Closure C1). Evidência dos checks globais desta wave:
@@ -47,3 +44,7 @@ workflow_notes: |
 
   CodeRabbit não executado (auth do CLI falha neste ambiente, igual ao gate 1.3).
   Status não alterado por @qa — regularização a cargo do @sm (C2).
+
+  Revalidação 2026-08-11: atomicidade coberta por `tests/integration/venda-atomicidade.test.ts`;
+  falhas parciais não deixam venda, itens ou participantes órfãos. Payloads numéricos
+  inválidos são rejeitados com 22023 antes da escrita e o cleanup prova ausência de resíduos.

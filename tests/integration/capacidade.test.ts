@@ -197,6 +197,59 @@ describeIf('Story 5.2 — integração de capacidade e RLS', () => {
     expect(operational?.avaliar_contratacao).toBe(true);
   });
 
+  it('serializa indisponibilidades concorrentes e preserva o limite diário', async () => {
+    const data = firstWeekday(operationalYear, 4);
+    const collaborator = await criarColaboradorCapacidade({
+      nome: `Concorrência Capacity ${Date.now()}`,
+      area: 'operacional',
+      jornada_semanal_horas: 40,
+      vigencia_inicio: isoDate(operationalYear, 1, 1),
+    }, { client: serviceClient });
+    cleanup.colaboradorIds.push(collaborator.id);
+
+    const results = await Promise.allSettled([
+      criarIndisponibilidadeCapacidade({
+        colaborador_id: collaborator.id,
+        data,
+        motivo: 'ferias',
+        horas: 5,
+      }, { client: serviceClient }),
+      criarIndisponibilidadeCapacidade({
+        colaborador_id: collaborator.id,
+        data,
+        motivo: 'feriado',
+        horas: 5,
+      }, { client: serviceClient }),
+    ]);
+
+    expect(results.map((result) => result.status).sort()).toEqual([
+      'fulfilled',
+      'rejected',
+    ]);
+
+    const rejected = results.find((result) => result.status === 'rejected');
+    if (rejected?.status === 'rejected') {
+      expect(String(rejected.reason?.message ?? rejected.reason)).toContain(
+        'indisponibilidade_excede_jornada_diaria_media',
+      );
+    }
+
+    const persisted = results.find((result) => result.status === 'fulfilled');
+    if (persisted?.status === 'fulfilled') {
+      cleanup.indisponibilidadeIds.push(persisted.value.id);
+    }
+
+    const { data: rows, error } = await serviceClient
+      .from('indisponibilidade_capacidade')
+      .select('horas')
+      .eq('colaborador_id', collaborator.id)
+      .eq('data', data);
+    if (error) throw error;
+
+    expect(rows).toHaveLength(1);
+    expect(Number(rows?.[0]?.horas)).toBe(5);
+  });
+
   it('zera a sequência quando o mês imediatamente anterior não está sobrecarregado', async () => {
     const januaryStart = isoDate(marketingYear, 1, 1);
     const januaryEnd = isoDate(marketingYear, 1, 31);

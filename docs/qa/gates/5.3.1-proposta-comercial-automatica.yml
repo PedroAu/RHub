@@ -4,7 +4,7 @@ story_title: 'Proposta comercial automática'
 gate: PASS
 status_reason: 'AC1–AC8 estão implementados e rastreados por testes unitários, web, PDF e integração real com Supabase; não restam issues críticas, altas ou médias.'
 reviewer: 'Quinn (Test Architect)'
-updated: '2026-08-11T03:04:23-03:00'
+updated: '2026-08-11T15:04:30Z'
 quality_score: 100
 top_issues: []
 waiver:
@@ -81,6 +81,7 @@ review_notes:
     - 'Expurgo LGPD passou a aceitar cascade controlado de proposta/eventos após remoção do Storage.'
   coderabbit: 'Duas tentativas locais (completa e light) expiraram no serviço sem findings; revisão manual profunda equivalente foi concluída e documentada.'
   architecture: 'PASS 10/10 em docs/qa/validation-reports/ARCH-REVIEW-STORY-5.3.1-2026-08-11.md.'
+  portability: 'Runner de integração invoca o Vitest local via process.execPath, evitando npx.cmd/EINVAL no Windows.'
 
 recommendations:
   immediate: []

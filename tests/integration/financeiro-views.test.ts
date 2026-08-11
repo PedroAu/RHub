@@ -30,7 +30,8 @@ const RUN_SUPABASE_INTEGRATION = process.env.RUN_SUPABASE_INTEGRATION === '1';
 const describeIf = RUN_SUPABASE_INTEGRATION ? describe : describe.skip;
 
 const SUPABASE_URL = process.env.SUPABASE_URL || 'http://localhost:54321';
-const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE;
+const SUPABASE_SERVICE_ROLE =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE;
 
 if (RUN_SUPABASE_INTEGRATION && !SUPABASE_SERVICE_ROLE) {
   throw new Error('SUPABASE_SERVICE_ROLE must be set to run tests/integration/financeiro-views.test.ts.');
@@ -102,17 +103,12 @@ describeIf('Financeiro - views e RPC de integração (Story 3.5)', () => {
     canalIds?: string[];
     clienteIds?: string[];
   }) {
-    // NOTA (gotcha descoberto por esta suíte): `venda` NUNCA pode ser deletada via API —
-    // o cascade para `transicao_status` esbarra no trigger append-only
-    // (trg_transicao_status_no_update bloqueia DELETE incondicionalmente, mesmo em cascata),
-    // o que por sua vez impede a limpeza de `cliente` (cascade) e `oferta`
-    // (item_venda.oferta_id fica RESTRICT para sempre). Isso é um debt de schema
-    // pré-existente, fora do escopo desta story (não é uma das 5 views/RPC sob teste
-    // e corrigi-lo alteraria trigger/migration). Os registros de venda/oferta/cliente
-    // ficam no ambiente local como resíduo inofensivo (nomes/documentos únicos por
-    // execução evitam colisão); limpamos apenas o que é efetivamente deletável.
     if (fixture.despesaIds?.length) {
       const { error } = await serviceClient.from('despesa_nao_direta').delete().in('id', fixture.despesaIds);
+      if (error) throw error;
+    }
+    for (const vendaId of fixture.vendaIds ?? []) {
+      const { error } = await serviceClient.rpc('purge_venda', { p_venda_id: vendaId });
       if (error) throw error;
     }
     if (fixture.entregaIds?.length) {
@@ -120,11 +116,43 @@ describeIf('Financeiro - views e RPC de integração (Story 3.5)', () => {
       const { error } = await serviceClient.from('entrega').delete().in('id', fixture.entregaIds);
       if (error) throw error;
     }
+    if (fixture.ofertaIds?.length) {
+      const { error } = await serviceClient.from('oferta').delete().in('id', fixture.ofertaIds);
+      if (error) throw error;
+    }
     if (fixture.canalIds?.length) {
       const { error } = await serviceClient.from('canal').delete().in('id', fixture.canalIds);
       if (error) throw error;
     }
+    for (const clienteId of fixture.clienteIds ?? []) {
+      const { error } = await serviceClient.rpc('purge_cliente', { p_cliente_id: clienteId });
+      if (error) throw error;
+    }
   }
+
+  it('rejeita custo direto quando a entrega não existe (FK real)', async () => {
+    const descricao = proximoNome('Custo FK inválida');
+
+    await expect(
+      criarCustoDireto(
+        {
+          entrega_id: '00000000-0000-4000-8000-999999999999',
+          categoria: 'instrutor',
+          descricao,
+          valor: 500,
+          data: '2026-08-11',
+        },
+        { client: serviceClient }
+      )
+    ).rejects.toMatchObject({ code: '23503' });
+
+    const { data, error } = await serviceClient
+      .from('custo_direto')
+      .select('id')
+      .eq('descricao', descricao);
+    expect(error).toBeNull();
+    expect(data).toEqual([]);
+  });
 
   // ---------------------------------------------------------------------------
   // AC1 — vw_margem_entrega [Fonte: docs/qa/gates/3.3-margem-contribuicao.yml, TEST-331]
@@ -225,11 +253,7 @@ describeIf('Financeiro - views e RPC de integração (Story 3.5)', () => {
       { client: serviceClient }
     );
 
-    // Ano distante no futuro e variável por execução: `venda`/`pagamento` nunca são
-    // limpos entre execuções (ver nota do gotcha em `limpar`), então um ano fixo
-    // acumularia valores entre runs e quebraria esta asserção por mês. Um ano
-    // aleatório em faixa larga torna a colisão entre execuções desprezível
-    // (Date.now() % N ciclaria a cada N ms — colisão ~1/N entre runs acumulados).
+    // Ano distante e variável mantém o teste isolado mesmo durante execução concorrente.
     const baseYear = 2100 + Math.floor(Math.random() * 100_000);
     const competencias = [
       { vencimento: `${baseYear}-02-10`, competencia: `${baseYear}-02-01`, valor: 1000 },

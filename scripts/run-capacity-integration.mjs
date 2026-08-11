@@ -1,4 +1,7 @@
 import { execFileSync, spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const vitestPath = fileURLToPath(new URL('../node_modules/vitest/vitest.mjs', import.meta.url));
 
 const localEnvironment = execFileSync('supabase', ['status', '-o', 'env'], {
   encoding: 'utf8',
@@ -23,8 +26,8 @@ const values = Object.fromEntries(
 );
 
 const result = spawnSync(
-  process.platform === 'win32' ? 'npx.cmd' : 'npx',
-  ['vitest', 'run', 'tests/integration/capacidade.test.ts'],
+  process.execPath,
+  [vitestPath, 'run', 'tests/integration/capacidade.test.ts'],
   {
     env: {
       ...process.env,

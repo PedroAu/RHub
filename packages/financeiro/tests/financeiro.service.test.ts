@@ -3,6 +3,8 @@ import {
   CriarCustoDiretoSchema,
   CriarDespesaNaoDiretaSchema,
   calcularLucroLiquidoRateado,
+  criarCustoDireto,
+  criarDespesaNaoDireta,
   EditarDespesaNaoDiretaSchema,
   LucroLiquidoCursoRateadoSchema,
   LucroPorCanalSchema,
@@ -11,6 +13,38 @@ import {
   PrevisaoFaturamentoSchema,
   ReceitaConsolidadaSchema,
 } from '../src/financeiro.service';
+
+function createFinanceInsertClient() {
+  const calls: Array<{ table: string; rows: Record<string, unknown>[] }> = [];
+
+  return {
+    calls,
+    client: {
+      from(table: string) {
+        return {
+          insert(payload: Record<string, unknown>[] | Record<string, unknown>) {
+            const rows = Array.isArray(payload) ? payload : [payload];
+            calls.push({ table, rows });
+            const created = {
+              id: `00000000-0000-4000-8000-${table === 'custo_direto' ? '000000000001' : '000000000002'}`,
+              created_at: '2026-07-01T00:00:00.000Z',
+              updated_at: '2026-07-01T00:00:00.000Z',
+              ...rows[0],
+            };
+
+            return {
+              select() {
+                return {
+                  single: async () => ({ data: created, error: null }),
+                };
+              },
+            };
+          },
+        };
+      },
+    },
+  };
+}
 
 describe('financeiro.service schemas', () => {
   it('valida custo direto', () => {
@@ -192,5 +226,69 @@ describe('financeiro.service schemas', () => {
     });
 
     expect(parsed.status).toBe('Empenhado');
+  });
+});
+
+describe('financeiro.service persistence behavior', () => {
+  it('persiste custo direto normalizado e vinculado à entrega', async () => {
+    const fake = createFinanceInsertClient();
+    const created = await criarCustoDireto(
+      {
+        entrega_id: '123e4567-e89b-12d3-a456-426614174000',
+        categoria: 'instrutor',
+        descricao: '  Instrutor principal  ',
+        valor: 500,
+        data: '2026-07-01',
+      },
+      { client: fake.client as never }
+    );
+
+    expect(created.entrega_id).toBe('123e4567-e89b-12d3-a456-426614174000');
+    expect(created.descricao).toBe('Instrutor principal');
+    expect(fake.calls).toEqual([
+      {
+        table: 'custo_direto',
+        rows: [
+          {
+            entrega_id: '123e4567-e89b-12d3-a456-426614174000',
+            categoria: 'instrutor',
+            descricao: 'Instrutor principal',
+            valor: 500,
+            data: '2026-07-01',
+          },
+        ],
+      },
+    ]);
+  });
+
+  it('persiste despesa não direta sem inventar vínculo com turma', async () => {
+    const fake = createFinanceInsertClient();
+    const created = await criarDespesaNaoDireta(
+      {
+        tipo: 'overhead_fixo',
+        categoria: 'equipe',
+        descricao: '  Equipe administrativa  ',
+        valor: 1800,
+        competencia: '2026-08-01',
+        canal_id: '',
+      },
+      { client: fake.client as never }
+    );
+
+    expect(created.canal_id).toBeNull();
+    expect(created.descricao).toBe('Equipe administrativa');
+    expect(fake.calls[0]).toEqual({
+      table: 'despesa_nao_direta',
+      rows: [
+        {
+          tipo: 'overhead_fixo',
+          categoria: 'equipe',
+          descricao: 'Equipe administrativa',
+          valor: 1800,
+          competencia: '2026-08-01',
+          canal_id: null,
+        },
+      ],
+    });
   });
 });

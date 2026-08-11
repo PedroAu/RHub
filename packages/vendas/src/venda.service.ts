@@ -6,8 +6,6 @@ import type {
   ItemVenda,
   Participante,
   Venda,
-  VendaInsert,
-  VendaUpdate,
 } from '@rhub/shared';
 
 const uuidSchema = z.string().uuid();
@@ -50,8 +48,14 @@ export const CriarVendaSchema = vendaBaseSchema.extend({
 export const EditarVendaSchema = vendaBaseSchema
   .partial()
   .extend({
-    itens: z.array(itemVendaSchema).optional(),
-    participantes: z.array(participanteSchema).optional(),
+    itens: z
+      .array(itemVendaSchema)
+      .min(1, 'Informe ao menos uma turma/entrega para a venda')
+      .optional(),
+    participantes: z
+      .array(participanteSchema)
+      .min(1, 'Informe ao menos um participante para a venda')
+      .optional(),
   })
   .refine((value) => Object.keys(value).length > 0, {
     message: 'Informe ao menos um campo para edição',
@@ -169,60 +173,43 @@ export async function criarVenda(
   const validated = CriarVendaSchema.parse(input);
   const supabase = await getSupabaseClient(options.client);
 
-  const payload: VendaInsert = {
+  const payload = {
     cliente_id: validated.cliente_id,
-    canal_id: validated.canal_id ?? null,
+    canal_id: validated.canal_id,
     responsavel_nome: normalizarCampoTexto(validated.responsavel_nome),
     responsavel_email: normalizarCampoTexto(validated.responsavel_email),
     responsavel_cargo: normalizarCampoTexto(validated.responsavel_cargo),
     observacoes: normalizarCampoTexto(validated.observacoes),
   };
 
-  const { data: venda, error: vendaError } = await supabase
-    .from('venda')
-    .insert([payload])
-    .select()
-    .single();
+  const itensPayload = validated.itens.map((item) => ({
+    oferta_id: item.oferta_id,
+    entrega_id: item.entrega_id,
+    valor: item.valor,
+    quantidade: item.quantidade,
+  }));
+
+  const participantesPayload = validated.participantes.map((participante) => ({
+    nome: participante.nome,
+    email: normalizarCampoTexto(participante.email),
+    cargo_setor: normalizarCampoTexto(participante.cargo_setor),
+  }));
+
+  const { data: vendaId, error: vendaError } = await supabase.rpc(
+    'criar_venda_com_detalhes',
+    {
+      p_venda: payload,
+      p_itens: itensPayload,
+      p_participantes: participantesPayload,
+    }
+  );
 
   if (vendaError) {
-    console.error('Erro ao criar venda:', vendaError);
     throw vendaError;
   }
 
-  if (validated.itens.length > 0) {
-    const itensPayload = validated.itens.map((item) => ({
-      venda_id: venda.id,
-      oferta_id: item.oferta_id,
-      entrega_id: item.entrega_id ?? null,
-      valor: item.valor,
-      quantidade: item.quantidade,
-    }));
-
-    const { error: itensError } = await supabase.from('item_venda').insert(itensPayload);
-    if (itensError) {
-      console.error('Erro ao criar itens da venda:', itensError);
-      throw itensError;
-    }
-  }
-
-  if (validated.participantes.length > 0) {
-    const participantesPayload = validated.participantes.map((participante) => ({
-      venda_id: venda.id,
-      nome: participante.nome,
-      email: normalizarCampoTexto(participante.email),
-      cargo_setor: normalizarCampoTexto(participante.cargo_setor),
-    }));
-
-    const { error: participantesError } = await supabase
-      .from('participante')
-      .insert(participantesPayload);
-    if (participantesError) {
-      console.error('Erro ao criar participantes da venda:', participantesError);
-      throw participantesError;
-    }
-  }
-
-  const vendaCompleta = await buscarVenda(venda.id, { client: supabase });
+  const parsedVendaId = uuidSchema.parse(vendaId);
+  const vendaCompleta = await buscarVenda(parsedVendaId, { client: supabase });
   if (!vendaCompleta) {
     throw new Error('Venda criada não pôde ser recarregada.');
   }
@@ -238,12 +225,12 @@ export async function editarVenda(
   const validated = EditarVendaSchema.parse(input);
   const supabase = await getSupabaseClient(options.client);
 
-  const payload: VendaUpdate = {};
+  const payload: Record<string, string | null> = {};
   if (validated.cliente_id) {
     payload.cliente_id = validated.cliente_id;
   }
   if (validated.canal_id !== undefined) {
-    payload.canal_id = validated.canal_id ?? null;
+    payload.canal_id = validated.canal_id;
   }
   if (validated.responsavel_nome !== undefined) {
     payload.responsavel_nome = normalizarCampoTexto(validated.responsavel_nome);
@@ -258,62 +245,32 @@ export async function editarVenda(
     payload.observacoes = normalizarCampoTexto(validated.observacoes);
   }
 
-  const { error: vendaError } = await supabase.from('venda').update(payload).eq('id', id);
-  if (vendaError) {
-    console.error('Erro ao editar venda:', vendaError);
-    throw vendaError;
-  }
-
-  if (validated.itens) {
-    const { error: deleteItensError } = await supabase.from('item_venda').delete().eq('venda_id', id);
-    if (deleteItensError) {
-      console.error('Erro ao substituir itens da venda:', deleteItensError);
-      throw deleteItensError;
-    }
-
-    if (validated.itens.length > 0) {
-      const itensPayload = validated.itens.map((item) => ({
-        venda_id: id,
+  const itensPayload = validated.itens
+    ? validated.itens.map((item) => ({
         oferta_id: item.oferta_id,
-        entrega_id: item.entrega_id ?? null,
+        entrega_id: item.entrega_id,
         valor: item.valor,
         quantidade: item.quantidade,
-      }));
+      }))
+    : null;
 
-      const { error: itensError } = await supabase.from('item_venda').insert(itensPayload);
-      if (itensError) {
-        console.error('Erro ao recriar itens da venda:', itensError);
-        throw itensError;
-      }
-    }
-  }
-
-  if (validated.participantes) {
-    const { error: deleteParticipantesError } = await supabase
-      .from('participante')
-      .delete()
-      .eq('venda_id', id);
-    if (deleteParticipantesError) {
-      console.error('Erro ao substituir participantes da venda:', deleteParticipantesError);
-      throw deleteParticipantesError;
-    }
-
-    if (validated.participantes.length > 0) {
-      const participantesPayload = validated.participantes.map((participante) => ({
-        venda_id: id,
+  const participantesPayload = validated.participantes
+    ? validated.participantes.map((participante) => ({
         nome: participante.nome,
         email: normalizarCampoTexto(participante.email),
         cargo_setor: normalizarCampoTexto(participante.cargo_setor),
-      }));
+      }))
+    : null;
 
-      const { error: participantesError } = await supabase
-        .from('participante')
-        .insert(participantesPayload);
-      if (participantesError) {
-        console.error('Erro ao recriar participantes da venda:', participantesError);
-        throw participantesError;
-      }
-    }
+  const { error: vendaError } = await supabase.rpc('editar_venda_com_detalhes', {
+    p_venda_id: id,
+    p_venda: payload,
+    p_itens: itensPayload,
+    p_participantes: participantesPayload,
+  });
+
+  if (vendaError) {
+    throw vendaError;
   }
 
   const vendaCompleta = await buscarVenda(id, { client: supabase });

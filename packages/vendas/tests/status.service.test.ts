@@ -54,6 +54,11 @@ function createStatusClient({
             return {
               eq(_column: string, value: string) {
                 if (value === venda.id && typeof payload.status === 'string') {
+                  historico.push({
+                    venda_id: venda.id,
+                    de_status: venda.status,
+                    para_status: payload.status,
+                  });
                   venda.status = payload.status as typeof venda.status;
                 }
 
@@ -99,15 +104,6 @@ function createStatusClient({
                 };
               },
             };
-          },
-        };
-      }
-
-      if (table === 'transicao_status') {
-        return {
-          insert(rows: Record<string, unknown>[]) {
-            historico.push(...rows);
-            return Promise.resolve({ error: null });
           },
         };
       }

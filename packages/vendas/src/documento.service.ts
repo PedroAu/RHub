@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { randomUUID } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
 import type { Documento, DocumentoInsert } from '@rhub/shared';
@@ -12,6 +13,16 @@ export const AnexarDocumentoVendaSchema = z.object({
 });
 
 export type AnexarDocumentoVendaInput = z.infer<typeof AnexarDocumentoVendaSchema>;
+
+export class DocumentoCompensationError extends Error {
+  readonly failures: readonly unknown[];
+
+  constructor(failures: readonly unknown[]) {
+    super('Falha ao registrar o documento e compensar o arquivo enviado.');
+    this.name = 'DocumentoCompensationError';
+    this.failures = failures;
+  }
+}
 
 type DocumentoServiceOptions = {
   client?: SupabaseClient;
@@ -60,7 +71,7 @@ export async function anexarDocumentoVenda(
   const supabase = await getSupabaseClient(options.client);
 
   const bucket = 'documentos-privados';
-  const storagePath = `${validated.venda_id}/${Date.now()}-${slugifyFilename(file.name)}`;
+  const storagePath = `${validated.venda_id}/${randomUUID()}-${slugifyFilename(file.name)}`;
   const fileBuffer = Buffer.from(await file.arrayBuffer());
 
   const { error: uploadError } = await supabase.storage
@@ -85,7 +96,14 @@ export async function anexarDocumentoVenda(
 
   const { data, error } = await supabase.from('documento').insert([payload]).select().single();
   if (error) {
-    console.error('Erro ao registrar documento:', error);
+    const { error: compensationError } = await supabase.storage
+      .from(bucket)
+      .remove([storagePath]);
+
+    if (compensationError) {
+      throw new DocumentoCompensationError([error, compensationError]);
+    }
+
     throw error;
   }
 

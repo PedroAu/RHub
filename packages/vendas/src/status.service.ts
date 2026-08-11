@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { z } from 'zod';
-import type { StatusVenda, Venda } from '@rhub/shared';
+import type { Venda } from '@rhub/shared';
 
 export const AvancarStatusVendaSchema = z.object({
   venda_id: z.string().uuid(),
@@ -107,19 +107,6 @@ export async function avancarStatusVenda(
   if (reloadError) {
     console.error('Erro ao recarregar venda após transição:', reloadError);
     throw reloadError;
-  }
-
-  const { error: historicoError } = await supabase.from('transicao_status').insert([
-    {
-      venda_id: validated.venda_id,
-      de_status: venda.status as StatusVenda,
-      para_status: validated.para_status,
-    },
-  ]);
-
-  if (historicoError) {
-    console.error('Erro ao registrar histórico de transição:', historicoError);
-    throw historicoError;
   }
 
   return updatedVenda;

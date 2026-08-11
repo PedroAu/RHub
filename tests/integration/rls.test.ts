@@ -1,123 +1,173 @@
 /**
- * RLS Integration Tests
+ * RLS integration tests against a real local Supabase stack.
  *
- * These tests validate that Row Level Security (RLS) policies are correctly
- * implemented and enforced. They require a running Supabase instance.
- *
- * Run with: supabase start && npm test -- tests/integration/rls.test.ts
+ * The dedicated runner injects credentials from `supabase status -o env`.
+ * No fallback JWT is accepted: a configured run must fail closed.
  */
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 const RUN_SUPABASE_INTEGRATION = process.env.RUN_SUPABASE_INTEGRATION === '1';
+const describeIf = RUN_SUPABASE_INTEGRATION ? describe : describe.skip;
 
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-const SUPABASE_SERVICE_ROLE = process.env.SUPABASE_SERVICE_ROLE || process.env.SUPABASE_SERVICE_ROLE_KEY;
-const integrationConfigured = Boolean(
-  RUN_SUPABASE_INTEGRATION && SUPABASE_URL && SUPABASE_ANON_KEY && SUPABASE_SERVICE_ROLE,
-);
-const describeIf = integrationConfigured ? describe : describe.skip;
+const SUPABASE_URL = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPABASE_ANON_KEY =
+  process.env.SUPABASE_ANON_KEY ?? process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const SUPABASE_SERVICE_ROLE =
+  process.env.SUPABASE_SERVICE_ROLE_KEY ?? process.env.SUPABASE_SERVICE_ROLE;
 
-if (RUN_SUPABASE_INTEGRATION && !integrationConfigured) {
-  console.warn('RLS integration skipped: SUPABASE_URL and both Supabase keys are required.');
+if (
+  RUN_SUPABASE_INTEGRATION &&
+  (!SUPABASE_URL || !SUPABASE_ANON_KEY || !SUPABASE_SERVICE_ROLE)
+) {
+  throw new Error(
+    'RLS integration requires SUPABASE_URL, SUPABASE_ANON_KEY and SUPABASE_SERVICE_ROLE_KEY.'
+  );
 }
 
-describeIf('RLS Policy Tests - AC4', () => {
-  let anonClient: any;
-  let serviceClient: any;
-  let testUserId: string;
-  const testUserPassword = process.env.RLS_TEST_USER_PASSWORD || 'TestPassword123!';
+describeIf('RLS policies and anti-escalation', () => {
+  let anonClient: SupabaseClient;
+  let gestorClient: SupabaseClient;
+  let serviceClient: SupabaseClient;
+  let testUserId: string | undefined;
+  let canalId: string | undefined;
+  let ofertaId: string | undefined;
+  let entregaId: string | undefined;
+
+  const testUserPassword = 'TestPassword123!';
+  const fixtureSuffix = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
 
   beforeAll(async () => {
-    // Create anon and service role clients
-    anonClient = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-    serviceClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE);
+    anonClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!);
+    gestorClient = createClient(SUPABASE_URL!, SUPABASE_ANON_KEY!);
+    serviceClient = createClient(SUPABASE_URL!, SUPABASE_SERVICE_ROLE!);
 
-    // Create test user with service role
-    const { data, error } = await serviceClient.auth.admin.createUser({
-      email: 'test-user@example.com',
+    const email = `rls-${fixtureSuffix}@example.com`;
+    const { data: userData, error: userError } = await serviceClient.auth.admin.createUser({
+      email,
       password: testUserPassword,
       email_confirm: true,
     });
+    if (userError) throw userError;
+    testUserId = userData.user.id;
 
-    if (error) throw error;
-    testUserId = data.user.id;
+    const { error: signInError } = await gestorClient.auth.signInWithPassword({
+      email,
+      password: testUserPassword,
+    });
+    if (signInError) throw signInError;
+
+    const { data: canal, error: canalError } = await serviceClient
+      .from('canal')
+      .insert([{ nome: `Canal RLS ${fixtureSuffix}` }])
+      .select('id')
+      .single();
+    if (canalError) throw canalError;
+    canalId = canal.id;
+
+    const { data: oferta, error: ofertaError } = await serviceClient
+      .from('oferta')
+      .insert([
+        {
+          nome: `Oferta RLS ${fixtureSuffix}`,
+          tipo: 'turma_aberta',
+          modelo_preco: 'por_vaga',
+        },
+      ])
+      .select('id')
+      .single();
+    if (ofertaError) throw ofertaError;
+    ofertaId = oferta.id;
+
+    const { data: entrega, error: entregaError } = await serviceClient
+      .from('entrega')
+      .insert([{ oferta_id: ofertaId, modalidade: 'presencial' }])
+      .select('id')
+      .single();
+    if (entregaError) throw entregaError;
+    entregaId = entrega.id;
   });
 
   afterAll(async () => {
-    // Clean up: delete test user
+    await gestorClient?.auth.signOut();
+
+    if (entregaId) {
+      await serviceClient.from('entrega').delete().eq('id', entregaId);
+    }
+    if (ofertaId) {
+      await serviceClient.from('oferta').delete().eq('id', ofertaId);
+    }
+    if (canalId) {
+      await serviceClient.from('canal').delete().eq('id', canalId);
+    }
     if (testUserId) {
       await serviceClient.auth.admin.deleteUser(testUserId);
     }
   });
 
-  // AC4 Test 1: Anonymous user cannot read protected tables
-  it('should deny SELECT on oferta table to anonymous users', async () => {
+  it.each([
+    ['canal', () => canalId],
+    ['oferta', () => ofertaId],
+    ['entrega', () => entregaId],
+  ])('nega ao anônimo o registro real de %s', async (table, getId) => {
     const { data, error } = await anonClient
-      .from('oferta')
-      .select('*');
+      .from(table)
+      .select('id')
+      .eq('id', getId()!)
+      .maybeSingle();
 
-    // Should either return 0 rows or error
-    expect(!data || data.length === 0 || error).toBeTruthy();
+    expect(data).toBeNull();
+    if (error) {
+      expect(error.code).toBe('42501');
+    }
   });
 
-  // AC4 Test 2: Anonymous user cannot read entrega table
-  it('should deny SELECT on entrega table to anonymous users', async () => {
-    const { data, error } = await anonClient
-      .from('entrega')
-      .select('*');
+  it.each([
+    ['canal', () => canalId],
+    ['oferta', () => ofertaId],
+    ['entrega', () => entregaId],
+  ])('permite ao gestor autenticado ler o registro de %s', async (table, getId) => {
+    const { data, error } = await gestorClient
+      .from(table)
+      .select('id')
+      .eq('id', getId()!)
+      .single();
 
-    expect(!data || data.length === 0 || error).toBeTruthy();
+    expect(error).toBeNull();
+    expect(data?.id).toBe(getId());
   });
 
-  // AC4 Test 3: Anonymous user cannot read canal table
-  it('should deny SELECT on canal table to anonymous users', async () => {
-    const { data, error } = await anonClient
-      .from('canal')
-      .select('*');
-
-    expect(!data || data.length === 0 || error).toBeTruthy();
-  });
-
-  // AC4 Test 4: Authenticated user can read protected tables (given they have data)
-  it('should allow SELECT on oferta table to authenticated gestor_interno users', async () => {
-    const { data: signInData, error: signInError } = await anonClient.auth.signInWithPassword({
-      email: 'test-user@example.com',
-      password: testUserPassword,
-    });
-
-    if (signInError) throw signInError;
-
-    // Sign in successful, user has access
-    expect(signInData.session).toBeDefined();
-    expect(signInData.user.id).toBe(testUserId);
-  });
-
-  // AC5 Test: User cannot change own papel
-  it('should prevent users from changing their own papel', async () => {
-    const { data: { user }, error: userError } = await serviceClient.auth.admin.getUserById(testUserId);
-
-    if (userError) throw userError;
-
-    // Try to update papel (should fail due to trigger prevent_self_papel_change)
-    const { error } = await serviceClient
+  it('impede o usuário de endereçar a coluna papel do próprio perfil', async () => {
+    const { error } = await gestorClient
       .from('profiles')
       .update({ papel: 'admin' })
-      .eq('id', testUserId);
+      .eq('id', testUserId!);
 
-    // Should error or be blocked
-    expect(error || true).toBeTruthy();
+    expect(error).toMatchObject({ code: '42501' });
+
+    const { data: profile, error: readError } = await serviceClient
+      .from('profiles')
+      .select('papel')
+      .eq('id', testUserId!)
+      .single();
+    expect(readError).toBeNull();
+    expect(profile.papel).toBe('gestor_interno');
   });
-});
 
-describeIf('RLS Setup Verification', () => {
-  it('should have RLS enabled on all protected tables', async () => {
-    // This is a documentation test - verify tables have RLS enforced
-    // In actual deployment, check: SELECT tablename FROM pg_tables WHERE schemaname = 'public'
-    // Then: SELECT * FROM pg_policies WHERE tablename IN ('oferta', 'entrega', 'canal', 'profiles')
+  it('mantém edição dos campos permitidos do próprio perfil', async () => {
+    const { error } = await gestorClient
+      .from('profiles')
+      .update({ nome: 'Gestor RLS' })
+      .eq('id', testUserId!);
+    expect(error).toBeNull();
 
-    expect(true).toBe(true);
+    const { data, error: readError } = await gestorClient
+      .from('profiles')
+      .select('nome, papel')
+      .eq('id', testUserId!)
+      .single();
+    expect(readError).toBeNull();
+    expect(data).toEqual({ nome: 'Gestor RLS', papel: 'gestor_interno' });
   });
 });
