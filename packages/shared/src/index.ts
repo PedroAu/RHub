@@ -3,6 +3,9 @@
 
 export * from "./api-error";
 
+export type CommercialProposalStatus = 'generating' | 'draft' | 'released' | 'failed';
+export type DocumentTemplateStatus = 'active' | 'retired';
+
 export interface ClienteEndereco {
   cep?: string;
   logradouro?: string;

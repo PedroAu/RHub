@@ -1,0 +1,87 @@
+schema: 1
+story: '5.3.1'
+story_title: 'Proposta comercial automática'
+gate: PASS
+status_reason: 'AC1–AC8 estão implementados e rastreados por testes unitários, web, PDF e integração real com Supabase; não restam issues críticas, altas ou médias.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-08-11T03:04:23-03:00'
+quality_score: 100
+top_issues: []
+waiver:
+  active: false
+
+evidence:
+  tests_reviewed: 12
+  regression_tests_passed: 124
+  trace:
+    ac_covered: [1, 2, 3, 4, 5, 6, 7, 8]
+    ac_gaps: []
+  commands:
+    - command: 'npm run test:documents'
+      result: 'PASS — 6/6'
+    - command: 'npm run test:integration:documents'
+      result: 'PASS — 4/4 contra Supabase local após reset 0000–0017'
+    - command: 'npm test'
+      result: 'PASS — web 106, knowledge 12 e documentos 6; 22 testes web condicionais skipped'
+    - command: 'npm run lint && npm run typecheck && npm run build'
+      result: 'PASS — zero erros; rota /documentos presente no build'
+    - command: 'supabase db lint --local'
+      result: 'PASS — zero findings'
+    - command: 'npm audit --audit-level=high'
+      result: 'PASS — zero vulnerabilidades'
+    - command: 'render PDF A4 com Poppler e inspeção visual'
+      result: 'PASS — 1 página, legível, sem corte ou sobreposição'
+
+requirements_trace:
+  AC1:
+    implementation: 'CLI autenticada prepara revisão, gera snapshot/PDF privado e finaliza rascunho por RPC controlada.'
+    tests: ['documentos.test.ts — parser e sanitização', 'documentos.test.ts (integration) — geração real']
+  AC2:
+    implementation: 'Template adaptativo apresenta serviço, tipo, descrição, quantidade, unitário, total, entrega, escopo e contagem sem nomes.'
+    tests: ['documentos.test.ts — PDF determinístico/conteúdo/paginação', 'renderização visual A4']
+  AC3:
+    implementation: 'Bucket privado, metadados com RLS/FORCE RLS, URL assinada e download autenticado.'
+    tests: ['documentos.test.ts (integration) — anon negado e download autenticado']
+  AC4:
+    implementation: 'Liberação exige hash revisado e registra ator/data; trigger bloqueia update/delete normal após release.'
+    tests: ['documentos.test.ts (integration) — conflito de hash, release e imutabilidade']
+  AC5:
+    implementation: 'Revisões, identificadores, template e payload são snapshots imutáveis, com ordenação determinística por revisão.'
+    tests: ['documentos.test.ts (integration) — revisão R01/R02, histórico e template']
+  AC6:
+    implementation: 'Zod, constraints e validação RPC rejeitam entradas, datas, paths e snapshots incoerentes; saída CLI é sanitizada.'
+    tests: ['documentos.test.ts — entradas inválidas', 'documentos.test.ts (integration) — DML/path forjados negados']
+  AC7:
+    implementation: 'Fluxo usa tabelas próprias, não altera documento e não contém integração de envio.'
+    tests: ['documentos.test.ts (integration) — contagem de documento preservada']
+  AC8:
+    implementation: 'Rota autenticada /documentos é read-only e exibe status, revisão, validade e download.'
+    tests: ['historico-propostas.test.tsx — histórico, empty state e link autorizado', 'build Next.js']
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'RLS/FORCE RLS, menor privilégio, RPCs com autenticação/papel, Storage privado, hash esperado e minimização de PII; nenhuma credencial hardcoded.'
+  performance:
+    status: PASS
+    notes: 'Carga de ofertas/entregas em lote, índices por venda/data e limite operacional de 100 registros na observabilidade web.'
+  reliability:
+    status: PASS
+    notes: 'Advisory lock, estados explícitos, upload sem sobrescrita, compensação, snapshot e caminho determinístico reduzem falhas parciais.'
+  maintainability:
+    status: PASS
+    notes: 'Domínio isolado, tipos compartilhados, template versionado, CLI e UI sobre a mesma service layer; documentação de decisão e arquitetura atualizada.'
+
+review_notes:
+  refactoring_performed:
+    - 'DML direto de proposta foi removido do papel authenticated; mutações passam somente por RPCs validadas.'
+    - 'Finalização passou a validar caminho determinístico e campos imutáveis do snapshot.'
+    - 'PDF passou a incluir descrição e valor unitário, preservando paginação e legibilidade.'
+    - 'Datas impossíveis, falha de compensação e ordenação por revisão foram endurecidas.'
+    - 'Expurgo LGPD passou a aceitar cascade controlado de proposta/eventos após remoção do Storage.'
+  coderabbit: 'Duas tentativas locais (completa e light) expiraram no serviço sem findings; revisão manual profunda equivalente foi concluída e documentada.'
+  architecture: 'PASS 10/10 em docs/qa/validation-reports/ARCH-REVIEW-STORY-5.3.1-2026-08-11.md.'
+
+recommendations:
+  immediate: []
+  future: []

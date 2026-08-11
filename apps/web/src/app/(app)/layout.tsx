@@ -32,6 +32,9 @@ export default function AppLayout({
                 <Link href="/capacidade" className="hover:text-gray-900">
                   Capacidade
                 </Link>
+                <Link href="/documentos" className="hover:text-gray-900">
+                  Documentos
+                </Link>
                 <Link href="/painel/roadmap" className="hover:text-gray-900">
                   Roadmap
                 </Link>
