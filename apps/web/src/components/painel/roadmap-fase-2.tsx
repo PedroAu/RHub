@@ -15,7 +15,7 @@ export function RoadmapFase2({ itens }: { itens: RoadmapItem[] }) {
         return (
           <article
             key={item.id}
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+            className="rhub-surface p-5"
           >
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>

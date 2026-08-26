@@ -1,10 +1,8 @@
-import Link from 'next/link';
-import { requireAuth } from '@rhub/auth';
-import { RoadmapFase2 } from '@/components/painel/roadmap-fase-2';
-import {
-  ROADMAP_FASE_2,
-  ROADMAP_STATUS_LABELS,
-} from '@/lib/roadmap-fase-2';
+import Link from "next/link";
+import { requireAuth } from "@rhub/auth";
+import { RoadmapFase2 } from "@/components/painel/roadmap-fase-2";
+import { ROADMAP_FASE_2, ROADMAP_STATUS_LABELS } from "@/lib/roadmap-fase-2";
+import { PageHeader, SectionHeader, Surface } from '@/components/ui';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 
@@ -26,80 +24,70 @@ export default async function RoadmapPage({
     : ROADMAP_FASE_2;
 
   const contagem = {
-    fase_2: ROADMAP_FASE_2.filter((item) => item.status === 'fase_2').length,
-    moonshot: ROADMAP_FASE_2.filter((item) => item.status === 'moonshot').length,
-    backlog: ROADMAP_FASE_2.filter((item) => item.status === 'backlog').length,
+    concluido: ROADMAP_FASE_2.filter((item) => item.status === "concluido")
+      .length,
+    fase_2: ROADMAP_FASE_2.filter((item) => item.status === "fase_2").length,
+    moonshot: ROADMAP_FASE_2.filter((item) => item.status === "moonshot")
+      .length,
+    backlog: ROADMAP_FASE_2.filter((item) => item.status === "backlog").length,
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-3">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">
-          Roadmap Fase 2
-        </p>
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900">
-              Itens futuros ancorados no PRD
-            </h1>
-            <p className="max-w-3xl text-slate-600">
-              Visao navegavel do Epic 5 para registrar o que fica fora do MVP,
-              quais dependencias ja existem e o que ainda precisa ser decidido
-              antes de qualquer implementacao.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/painel"
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Voltar ao painel
-            </Link>
-            <Link
-              href="/painel/roadmap"
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Limpar filtro
-            </Link>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Roadmap Fase 2"
+        title="Estado atual do Epic 5"
+        description="Visão navegável dos incrementos concluídos e das frentes que ainda dependem de dados, decisões de negócio ou validação externa."
+        actions={(
+          <>
+            <Link href="/painel" className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted">Voltar ao painel</Link>
+            <Link href="/painel/roadmap" className="rounded-md border border-border px-3 py-2 text-sm font-semibold text-foreground hover:bg-muted">Limpar filtro</Link>
+          </>
+        )}
+      />
 
-      <section className="grid gap-4 md:grid-cols-3">
-        {([
-          ['fase_2', contagem.fase_2],
-          ['moonshot', contagem.moonshot],
-          ['backlog', contagem.backlog],
-        ] as const).map(([key, value]) => {
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {(
+          [
+            ["concluido", contagem.concluido],
+            ["fase_2", contagem.fase_2],
+            ["moonshot", contagem.moonshot],
+            ["backlog", contagem.backlog],
+          ] as const
+        ).map(([key, value]) => {
           const status = ROADMAP_STATUS_LABELS[key];
 
           return (
-            <div
+            <article
               key={key}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rhub-surface p-4"
             >
               <span
                 className={`inline-flex rounded-full px-3 py-1 text-xs font-semibold ${status.className}`}
               >
                 {status.label}
               </span>
-              <p className="mt-4 text-3xl font-semibold text-slate-900">{value}</p>
+              <p className="mt-4 text-3xl font-semibold text-slate-900">
+                {value}
+              </p>
               <p className="mt-1 text-sm text-slate-500">stories registradas</p>
-            </div>
+            </article>
           );
         })}
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-xl font-semibold text-slate-900">Leitura do Epic 5</h2>
+      <Surface>
+        <SectionHeader title="Leitura do Epic 5" description="Contexto operacional para interpretar os estados do roadmap." />
         <div className="mt-4 space-y-3 text-sm leading-6 text-slate-700">
           <p>
-            O Epic 5 nao adiciona comportamento operacional no MVP. Ele documenta
-            as frentes que dependem de historico acumulado, definicoes de negocio
-            ainda abertas ou validacao tecnica externa.
+            O Epic 5 combina incrementos ja concluidos com entregaveis de
+            roadmap. Os itens futuros dependem de historico acumulado,
+            definicoes de negocio ainda abertas ou validacao tecnica externa.
           </p>
           <p>
             A regra de uso aqui e simples: se um item estiver marcado como
+            <span className="font-medium"> Concluido</span>, existe evidencia de
+            implementacao e gate; se estiver marcado como
             <span className="font-medium"> Fase 2</span>, ele exige backlog e
             refinamento posterior; se estiver como
             <span className="font-medium"> Moonshot</span>, existe risco tecnico
@@ -108,7 +96,7 @@ export default async function RoadmapPage({
             ainda nao decidiu como a feature deve funcionar.
           </p>
         </div>
-      </section>
+      </Surface>
 
       <RoadmapFase2 itens={itens} />
     </div>

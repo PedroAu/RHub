@@ -21,6 +21,9 @@
       ],
       "@rhub/*": [
         "../../packages/*/src"
+      ],
+      "@rhub/email/templates": [
+        "../../packages/email/src/templates.ts"
       ]
     },
     "allowJs": true,

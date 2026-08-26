@@ -16,6 +16,42 @@
 BEGIN;
 
 -- -----------------------------------------------------------------------------
+-- USUÁRIO ADMINISTRADOR LOCAL
+-- -----------------------------------------------------------------------------
+-- Desenvolvimento local apenas: o trigger `on_auth_user_created` da migration
+-- 0001 cria automaticamente o profile com papel `gestor_interno`.
+-- O ON CONFLICT preserva a senha caso o usuário já exista no volume local.
+-- Nunca reutilizar esta credencial em Supabase remoto/produção.
+INSERT INTO auth.users (
+  id, instance_id, aud, role, email, encrypted_password,
+  email_confirmed_at, raw_app_meta_data, raw_user_meta_data,
+  created_at, updated_at, is_super_admin, confirmation_token,
+  recovery_token, email_change_token_new, email_change, is_sso_user, is_anonymous
+)
+VALUES (
+  '00000000-0000-4000-8000-000000000099',
+  '00000000-0000-0000-0000-000000000000',
+  'authenticated',
+  'authenticated',
+  'admin@rhcursos.com.br',
+  crypt('RHubLocal#2026', gen_salt('bf')),
+  now(),
+  '{"provider":"email","providers":["email"]}'::jsonb,
+  '{"nome":"Administrador local"}'::jsonb,
+  now(), now(), false, '', '', '', '', false, false
+)
+ON CONFLICT DO NOTHING;
+
+INSERT INTO public.profiles (id, email, nome, papel)
+SELECT id, email, 'Administrador local', 'gestor_interno'::public.papel_usuario
+FROM auth.users
+WHERE email = 'admin@rhcursos.com.br'
+ON CONFLICT (id) DO UPDATE SET
+  email = EXCLUDED.email,
+  nome = EXCLUDED.nome,
+  papel = EXCLUDED.papel;
+
+-- -----------------------------------------------------------------------------
 -- CANAIS (FR4 — lista controlada de atribuição de origem da venda)
 -- -----------------------------------------------------------------------------
 INSERT INTO public.canal (nome, ativo) VALUES

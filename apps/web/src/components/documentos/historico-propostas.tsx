@@ -18,16 +18,16 @@ function formatDate(value: string | null) {
 export function HistoricoPropostas({ proposals }: { proposals: ProposalWithUrl[] }) {
   if (proposals.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-10 text-center text-slate-600">
+      <p className="rhub-empty-state text-slate-600">
         Nenhuma proposta foi gerada. Use o CLI para criar a primeira revisão.
       </p>
     );
   }
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+    <div className="rhub-surface">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[900px]">
+        <table className="rhub-table min-w-[900px]">
           <caption className="sr-only">Histórico de propostas comerciais</caption>
           <thead>
             <tr className="border-b border-slate-200 bg-slate-50">

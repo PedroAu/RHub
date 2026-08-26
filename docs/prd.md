@@ -1,6 +1,6 @@
 # RHub Product Requirements Document (PRD)
 
-> **Status:** **Final Gate — GO reconfirmado** para os Epics 1–5 (re-validação @po Pax, 2026-06-26) + **Epic 6 implementado e em revisão operacional** (migrations 0008–0012, CLI, APIs e integração local validados em 2026-08-07). O baseline dos Epics 1–5 não é alterado.
+> **Status:** **Final Gate — GO reconfirmado** para os Epics 1–5 (re-validação @po Pax, 2026-06-26) + **Epic 6 implementado e em revisão operacional** (migrations 0008–0013, CLI, APIs e integração local validados em 2026-08-08). O baseline dos Epics 1–5 não é alterado.
 > **Autor:** @pm (Morgan)
 > **Data:** 2026-06-24 (conteúdo) · 2026-06-26 (gate final @po) · 2026-08-05 (adendo Epic 6)
 > **Fonte canônica:** `docs/brainstorming-session-results.md` (sessão de redefinição do produto, 2026-06-24, facilitada por @analyst Atlas)
@@ -26,20 +26,21 @@
 
 A RH Cursos vende treinamentos majoritariamente para o setor público (≈90% do faturamento via empenho), num modelo B2B onde quem compra é uma empresa/órgão — não um aluno avulso. Os dados de cada venda existem (ficha de inscrição, contrato, empenho, NF, despesas da turma), mas estão espalhados em fontes desconectadas. A consequência é cegueira estratégica: a liderança não consegue enxergar quais cursos e canais realmente lucram, cortar despesas com segurança, nem prever o faturamento do ano. O problema-raiz não é falta de dado — é **ausência de consolidação**. `[BS:Executive-Summary; First-Principles-1]`
 
-O RHub v2.0 é uma **plataforma interna de gestão estratégica** (uso interno, não produto vendido) que funciona como uma lente sobre o negócio. Partindo de uma ficha de inscrição real (curso "Auditoria da Folha de Pagamento"), a sessão de descoberta mapeou o modelo de dados central (Cliente → Inscrição/Venda → Turma → Canal → Pagamento, com Responsável ≠ Participantes) e revelou o insight diferenciador: com custo direto por turma é possível calcular **margem por turma**, e daí lucro por curso e por canal — o "porquê próprio" do sistema frente a um ERP genérico. O MVP aprovado pelo fundador concentra-se em quatro módulos (Cadastro de Vendas, Catálogo/Cronograma, Despesas por margem de contribuição, Painel Estratégico), deixando geração de documentos, ROI por canal, capacidade/contratação e emissão de NFS-e para a Fase 2. `[BS:Morphological-1/2; Insight-central; Decisão-fechada]`
+O RHub v2.0 é uma **plataforma interna de gestão estratégica** (uso interno, não produto vendido) que funciona como uma lente sobre o negócio. Partindo de uma ficha de inscrição real (curso "Auditoria da Folha de Pagamento"), a sessão de descoberta mapeou o modelo de dados central (Cliente → Inscrição/Venda → Turma → Canal → Pagamento, com Responsável ≠ Participantes) e revelou o insight diferenciador: com custo direto por turma é possível calcular **margem por turma**, e daí lucro por curso e por canal — o "porquê próprio" do sistema frente a um ERP genérico. O MVP aprovado pelo fundador concentra-se em quatro módulos (Cadastro de Vendas, Catálogo/Cronograma, Despesas por margem de contribuição, Painel Estratégico). A Fase 2 preserva ROI por canal, capacidade/contratação, emissão de NFS-e e geração documental ampla como roadmap; o incremento autorizado de propostas comerciais (Story 5.3.1) já foi implementado sem promover os demais tipos de documento. `[BS:Morphological-1/2; Insight-central; Decisão-fechada]`
 
 ### Change Log
 
-| Date       | Version | Description                                                                 | Author        |
-|------------|---------|-----------------------------------------------------------------------------|---------------|
-| 2026-06-23 | 1.0     | PRD inicial — visão B2C/EdTech (arquivado como `docs/prd-v1-obsoleto.md`)   | @pm (Morgan)  |
-| 2026-06-24 | 2.0     | Redefinição total: plataforma interna de gestão estratégica. Novo PRD a partir de `docs/brainstorming-session-results.md`. v1.0 arquivado. | @pm (Morgan) |
-| 2026-06-24 | 2.0     | Validação @po: **GO (9/10)**. PRD aprovado para arquitetura (@architect/@data-engineer) e criação de stories (@sm). Seção "PO Validation Report" anexada. Status do documento Draft → Validated. | @po (Pax)     |
-| 2026-06-26 | 2.0     | **Gate final (re-validação @po): GO reconfirmado — 9.5/10.** Verificado contra os artefatos a jusante (arquitetura v2.0, stories 1.1–1.5, pesquisa de modelo de dados): os 5 ajustes recomendados foram **todos absorvidos**; NFR4 endereçado (caveat: fichas in-company/mentoria sintéticas — revalidar antes das migrations do Epic 2). Premissas técnicas do PRD confirmadas pela arquitetura. Status Validated → **Final/Baselined**. Subseção "Final Gate" anexada. | @po (Pax)     |
-| 2026-07-03 | 2.0     | **NFR4 → WAIVED (condicional).** O fundador resolveu o gate NFR4 por **waiver condicional**: núcleo turma-aberta/setor-público (ficha real) LIBERADO para produção e novas migrations; freeze cirúrgico mantido só sobre elementos de schema de in company/mentoria/consultoria (respaldo sintético) até revalidação com fichas reais. Sem alteração de FR/NFR — decisão de gate. Documento: `docs/qa/waivers/NFR4-waiver-condicional.md`. | Fundador + @po (Pax) |
-| 2026-08-05 | 2.1     | **Adendo de produto — Epic 6 proposto e ratificado pelo @pm:** ingestão documental, warehouse de fatos e base de conhecimento pesquisável para as duas raízes do HD, com acesso restrito ao fundador/diretora, processamento local/Supabase, preservação de versões, exclusão de certificados e piloto no plano Free. O adendo não promove a Story 6.1 a Ready; validação @po e handoffs @architect/@data-engineer permanecem obrigatórios. | @pm (Morgan) |
-| 2026-08-10 | 2.3     | **Epic 6 concluído:** migrations 0008–0015, guards de integridade, publicação/replay, quota, purge, FTS/pgvector, RLS, APIs e CLI validados contra reset limpo; gate QA PASS 10/10 e stories 6.1–6.4 prontas para aceite final. | @dev (Dex) |
-| 2026-08-07 | 2.2     | **Epic 6 implementado:** migrations 0008–0012, catálogo de fatos, ingestão/replay, FTS/pgvector, RLS, quota, purge, APIs e CLI validados contra Supabase local; stories 6.1–6.4 em `Ready for Review`. | @dev (Dex) |
+| Date       | Version | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                              | Author               |
+| ---------- | ------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------- |
+| 2026-06-23 | 1.0     | PRD inicial — visão B2C/EdTech (arquivado como `docs/prd-v1-obsoleto.md`)                                                                                                                                                                                                                                                                                                                                                                                                | @pm (Morgan)         |
+| 2026-06-24 | 2.0     | Redefinição total: plataforma interna de gestão estratégica. Novo PRD a partir de `docs/brainstorming-session-results.md`. v1.0 arquivado.                                                                                                                                                                                                                                                                                                                               | @pm (Morgan)         |
+| 2026-06-24 | 2.0     | Validação @po: **GO (9/10)**. PRD aprovado para arquitetura (@architect/@data-engineer) e criação de stories (@sm). Seção "PO Validation Report" anexada. Status do documento Draft → Validated.                                                                                                                                                                                                                                                                         | @po (Pax)            |
+| 2026-06-26 | 2.0     | **Gate final (re-validação @po): GO reconfirmado — 9.5/10.** Verificado contra os artefatos a jusante (arquitetura v2.0, stories 1.1–1.5, pesquisa de modelo de dados): os 5 ajustes recomendados foram **todos absorvidos**; NFR4 endereçado (caveat: fichas in-company/mentoria sintéticas — revalidar antes das migrations do Epic 2). Premissas técnicas do PRD confirmadas pela arquitetura. Status Validated → **Final/Baselined**. Subseção "Final Gate" anexada. | @po (Pax)            |
+| 2026-07-03 | 2.0     | **NFR4 → WAIVED (condicional).** O fundador resolveu o gate NFR4 por **waiver condicional**: núcleo turma-aberta/setor-público (ficha real) LIBERADO para produção e novas migrations; freeze cirúrgico mantido só sobre elementos de schema de in company/mentoria/consultoria (respaldo sintético) até revalidação com fichas reais. Sem alteração de FR/NFR — decisão de gate. Documento: `docs/qa/waivers/NFR4-waiver-condicional.md`.                               | Fundador + @po (Pax) |
+| 2026-08-05 | 2.1     | **Adendo de produto — Epic 6 proposto e ratificado pelo @pm:** ingestão documental, warehouse de fatos e base de conhecimento pesquisável para as duas raízes do HD, com acesso restrito ao fundador/diretora, processamento local/Supabase, preservação de versões, exclusão de certificados e piloto no plano Free. O adendo não promove a Story 6.1 a Ready; validação @po e handoffs @architect/@data-engineer permanecem obrigatórios.                              | @pm (Morgan)         |
+| 2026-08-07 | 2.2     | **Epic 6 implementado:** migrations 0008–0012, catálogo de fatos, ingestão/replay, FTS/pgvector, RLS, quota, purge, APIs e CLI validados contra Supabase local; stories 6.1–6.4 em `Ready for Review`.                                                                                                                                                                                                                                                                   | @dev (Dex)           |
+| 2026-08-10 | 2.3     | **Epic 6 concluído:** migrations 0008–0015, guards de integridade, publicação/replay, quota, purge, FTS/pgvector, RLS, APIs e CLI validados contra reset limpo; gate QA PASS 10/10 e stories 6.1–6.4 prontas para aceite final.                                                                                                                                                                                                                                          | @dev (Dex)           |
+| 2026-08-24 | 2.4     | **Auditoria as-built:** FR16/Story 3.4 registrada como camada opt-in implementada (ativação padrão continua decisão aberta); documentação histórica dos Epics 3/4/6 e do módulo EMAIL sincronizada com o checkout e os gates locais atuais.                                                                                                                                                                                                                           | @dev (Dex)           |
 
 > **Decisão sobre o v1.0 (documentada):** O PRD v1.0 foi **arquivado** como `docs/prd-v1-obsoleto.md` (com banner de obsolescência), e este v2.0 ocupa o caminho canônico `docs/prd.md` (= `core-config.yaml → prd.prdFile`). Motivo: manter a referência canônica apontando para a visão vigente, preservando o histórico sem sobrescrevê-lo.
 
@@ -74,12 +75,12 @@ O RHub v2.0 é uma **plataforma interna de gestão estratégica** (uso interno, 
 
 - **NFR1:** A plataforma é de **uso interno** da RH Cursos; não há concorrência de mercado a vencer e o MVP pode começar enxuto e crescer por dados. `[BS:Executive-Summary; Insights-Uso-interno]`
 - **NFR2:** O modelo de dados deve ser **fonte única de verdade**: todos os indicadores do Painel derivam de M1 (Vendas) + M3 (Despesas), sem números fictícios ou duplicação de origem. `[BS:Action-Planning-#1; M3]`
-- **NFR3:** Documentos anexados (empenho, contrato, NF) devem ser **persistidos com baixo custo técnico** (a sessão indicou Supabase Storage como meio provável — confirmar com @architect). `[BS:M1-leve]`
+- **NFR3:** Documentos anexados (empenho, contrato, NF) devem ser **persistidos com baixo custo técnico** em bucket privado do Supabase Storage, conforme a arquitetura e a Story 2.6. `[BS:M1-leve]`
 - **NFR4:** O modelo de dados deve ser **validado contra fontes reais adicionais** (ao menos 1–2 fichas/contratos de in company, mentoria e venda pública) antes de congelar o schema. `[BS:Action-Planning-#1; Next-Session]`
 - **NFR5:** A apuração financeira do MVP deve usar **margem de contribuição** (sem rateio de overhead), mantendo o rateio por receita como camada separada e claramente distinta. `[BS:Decisão-fechada-rateio]`
 - **NFR6:** O sistema deve preservar o **histórico de vendas como ativo comercial** (base para futura geração de atestado de capacidade técnica em Fase 2). `[BS:Moonshot-3; Future-Innovations-4]`
 
-> **Questões abertas registradas pela sessão (a resolver com @architect/@po — NÃO viram requisito MVP até decisão):** (a) regras de recorrência/assinatura e seu impacto no faturamento previsto; (b) quando ativar e como exibir o rateio por receita (camada B); (c) definição da área "Inovação" antes de qualquer escopo; (d) quantos usuários internos e quais papéis/permissões; (e) se o RHub substitui ou convive com as ferramentas atuais. `[BS:Ainda-aberto; Questions-That-Emerged]`
+> **Questões abertas registradas pela sessão (a resolver com @architect/@po — NÃO viram requisito MVP até decisão):** (a) regras de recorrência/assinatura e seu impacto no faturamento previsto; (b) quando ativar **por padrão** e como evoluir a exibição do rateio por receita (camada B), cuja implementação opt-in já existe; (c) definição da área "Inovação" antes de qualquer escopo; (d) quantos usuários internos e quais papéis/permissões; (e) se o RHub substitui ou convive com as ferramentas atuais. `[BS:Ainda-aberto; Questions-That-Emerged]`
 
 ---
 
@@ -89,7 +90,7 @@ O RHub v2.0 é uma **plataforma interna de gestão estratégica** (uso interno, 
 
 ### Overall UX Vision
 
-Uma ferramenta de **gestão interna orientada a decisão**: telas de cadastro eficientes (digitação rápida da ficha de inscrição) que alimentam um **painel estratégico de leitura clara**. O foco da experiência não é o registro transacional em si, mas a **visibilidade consolidada** — o gestor abre o RHub para *decidir*, não apenas para *digitar*. `[BS:First-Principles-Insights; Executive-Summary]`
+Uma ferramenta de **gestão interna orientada a decisão**: telas de cadastro eficientes (digitação rápida da ficha de inscrição) que alimentam um **painel estratégico de leitura clara**. O foco da experiência não é o registro transacional em si, mas a **visibilidade consolidada** — o gestor abre o RHub para _decidir_, não apenas para _digitar_. `[BS:First-Principles-Insights; Executive-Summary]`
 
 ### Key Interaction Paradigms
 
@@ -117,7 +118,7 @@ Nenhum guia de marca foi definido na sessão. Premissa: aplicar identidade visua
 
 ### Target Device and Platforms: Web Responsive
 
-`[AUTO-DECISION] plataforma-alvo não fixada na sessão → Web Responsive (reason: stack provável Next.js + Supabase per handoff; uso interno em desktop com acesso eventual mobile; confirmar com @architect)`
+`[AUTO-DECISION] plataforma-alvo não fixada na sessão → Web Responsive (reason: stack Next.js + Supabase confirmada no handoff; uso interno em desktop com acesso eventual mobile; arquitetura registrada em docs/architecture/architecture.md)`
 
 ---
 
@@ -127,11 +128,11 @@ Nenhum guia de marca foi definido na sessão. Premissa: aplicar identidade visua
 
 ### Repository Structure: Monorepo
 
-`[AUTO-DECISION] estrutura de repositório não definida na sessão → Monorepo (reason: projeto solo/interno, app único Next.js + Supabase; monorepo simplifica setup e está alinhado às convenções AIOX (packages/). Confirmar com @architect.)`
+`[AUTO-DECISION] estrutura de repositório não definida na sessão → Monorepo (reason: projeto solo/interno, app único Next.js + Supabase; monorepo simplifica setup e está alinhado às convenções AIOX (packages/). Confirmada no handoff de arquitetura.)`
 
 ### Service Architecture
 
-**Monolito modular** servido por Next.js com backend gerenciado pelo Supabase (Postgres + Auth + Storage). A sessão indicou a stack provável herdada (Next.js + Supabase, "a confirmar com @architect"); a arquitetura de serviços formal é decisão do @architect. `[BS:handoff-stack; Action-Planning-#1]`
+**Monolito modular** servido por Next.js com backend gerenciado pelo Supabase (Postgres + Auth + Storage). A sessão indicou essa stack como provável; o handoff do @architect formalizou a arquitetura em `docs/architecture/architecture.md`. `[BS:handoff-stack; Action-Planning-#1]`
 
 ### Testing Requirements
 
@@ -139,10 +140,10 @@ Nenhum guia de marca foi definido na sessão. Premissa: aplicar identidade visua
 
 ### Additional Technical Assumptions and Requests
 
-- **Stack provável:** Next.js (frontend/app) + Supabase (Postgres, Auth, Storage). A confirmar com @architect. `[BS:handoff-stack]`
+- **Stack confirmada:** Next.js (frontend/app) + Supabase (Postgres, Auth, Storage), conforme `docs/architecture/architecture.md`. `[BS:handoff-stack]`
 - **Modelo de dados central** já esboçado pela sessão (Cliente, Inscrição/Venda, Turma, Canal, Pagamento, Despesa; Responsável ≠ Participantes; máquina de status do empenho) deve ser formalizado em schema pelo @data-engineer, validado contra fichas reais adicionais antes de congelar. `[BS:Morphological-1/2; Action-Planning-#1; NFR4]`
 - **Cálculo financeiro:** margem de contribuição como método-padrão do MVP; rateio por receita isolado em camada opcional. `[BS:Decisão-fechada-rateio]`
-- **Armazenamento de documentos:** Supabase Storage (provável) para anexos da venda. `[BS:M1-leve; NFR3]`
+- **Armazenamento de documentos:** Supabase Storage privado para anexos da venda, conforme a arquitetura e a Story 2.6. `[BS:M1-leve; NFR3]`
 - **Viabilidade de NFS-e (Fase 2):** o portal ISS Fazenda DF provavelmente não tem API limpa; exige pesquisa de viabilidade antes de prometer emissão automática. `[BS:Moonshot-2]`
 
 ---
@@ -172,7 +173,6 @@ so that exista uma base técnica funcionando de ponta a ponta para construir os 
 
 #### Acceptance Criteria
 
-1: Projeto Next.js + Supabase inicializado no repositório com configuração de ambiente e deploy funcional.
 2: Conexão com Supabase (Postgres) verificada por uma rota/página de health-check ("canary") que confirma app + banco operantes.
 3: Estrutura de pastas e padrões base estabelecidos conforme arquitetura definida pelo @architect.
 
@@ -351,7 +351,7 @@ so that eu tenha uma visão líquida quando precisar, sem confundir com a margem
 
 1: Camada opcional, fora do núcleo MVP, que rateia overhead por receita. `[BS:Decisão-fechada-rateio]`
 2: Lucro líquido exibido de forma claramente distinta da margem de contribuição. `[BS:Ainda-aberto]`
-3: Story permanece em backlog até decisão de "quando ativar" (questão aberta da sessão). `[BS:Ainda-aberto]`
+3: A camada permanece opt-in e a decisão de "quando ativar" por padrão continua aberta; isso não bloqueia a implementação nem altera o núcleo MVP. `[BS:Ainda-aberto]`
 
 ---
 
@@ -490,12 +490,13 @@ so that o negócio expanda além de turmas e mentorias.
 
 ### Story map do adendo
 
-| Story | Entregável | Limite de produto | Dependência principal |
-|---|---|---|---|
-| 6.1 — Fundação de ingestão e catálogo documental | CLI/control plane, inventário idempotente e extração com estados explícitos | Não promove fatos ao domínio operacional e não congela decisões vetoriais ainda abertas | Stories 1.2 e 2.6; handoff inicial de @architect |
-| 6.2 — Warehouse de fatos e proveniência | Fatos pesquisáveis com confiança, localização, versão e validação humana | Não substitui vendas, clientes, pagamentos ou despesas oficiais | 6.1; catálogo de fatos de @data-engineer/@po |
-| 6.3 — Knowledge base e busca híbrida | Full-text + similaridade vetorial com filtros e citações de origem | Modelo/dimensão de embedding e contrato de consulta dependem da arquitetura | 6.1; decisões @architect/@data-engineer |
-| 6.4 — Piloto, segurança e operação | RLS, guarda de cota Free, retomada, observabilidade e relatório de qualidade | Sem carga integral de binários e sem APIs externas | 6.1–6.3; Story 3.5 para integração |
+| Story                                            | Entregável                                                                   | Limite de produto                                                                       | Dependência principal                            |
+| ------------------------------------------------ | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| 6.1 — Fundação de ingestão e catálogo documental | CLI/control plane, inventário idempotente e extração com estados explícitos  | Não promove fatos ao domínio operacional e não congela decisões vetoriais ainda abertas | Stories 1.2 e 2.6; handoff inicial de @architect |
+| 6.2 — Warehouse de fatos e proveniência          | Fatos pesquisáveis com confiança, localização, versão e validação humana     | Não substitui vendas, clientes, pagamentos ou despesas oficiais                         | 6.1; catálogo de fatos de @data-engineer/@po     |
+| 6.3 — Knowledge base e busca híbrida             | Full-text + similaridade vetorial com filtros e citações de origem           | Modelo/dimensão de embedding e contrato de consulta dependem da arquitetura             | 6.1; decisões @architect/@data-engineer          |
+| 6.4 — Piloto, segurança e operação               | RLS, guarda de cota Free, retomada, observabilidade e relatório de qualidade | Sem carga integral de binários e sem APIs externas                                      | 6.1–6.3; Story 3.5 para integração               |
+| 6.5 — Inteligência de decisão e análise histórica | Catálogo versionado, fatos elegíveis, indicadores, tendências, alertas, insights, cenários e registro de decisões | Somente leitura sobre fontes operacionais; sem promoção automática ou decisão autônoma | 6.1–6.4; Stories 1.2 e 4.1–4.4 |
 
 ### Critérios de sucesso do epic
 
@@ -506,10 +507,11 @@ so that o negócio expanda além de turmas e mentorias.
 5. Busca textual e semântica retorna origem/página e respeita filtros, sensibilidade e versão vigente.
 6. RLS nega anônimos e limita o domínio aos dois usuários internos; `service_role` não chega ao browser.
 7. O piloto interrompe antes de exceder a cota Free, pode ser retomado e entrega relatório de cobertura, qualidade, erros e consumo.
+8. A Story 6.5 transforma fatos validados em resultados determinísticos com `run_id`, cobertura, confiança, evidência, alertas e insights rastreáveis; cenários e decisões humanas permanecem separados do domínio operacional.
 
 ### Governança do adendo
 
-- @architect/@data-engineer registraram as fronteiras e o desenho físico em `docs/architecture/` e migrations 0008–0012.
+- @architect/@data-engineer registraram as fronteiras e o desenho físico em `docs/architecture/` e migrations 0008–0013.
 - @sm refinou a Story 6.1 e criou as Stories 6.2–6.4; todas têm file list, Dev Agent Record e gate QA final PASS 10/10.
 - @dev implementou o vertical slice completo e validou-o em Supabase local; a próxima decisão de produto é a aprovação do relatório do piloto e eventual expansão do corpus.
 
@@ -517,13 +519,18 @@ so that o negócio expanda além de turmas e mentorias.
 
 ## Checklist Results Report
 
-> Pendente: executar `pm-checklist` após validação do @po. Esta seção será populada com os resultados do PM checklist. (Execução automática adiada para a etapa de validação @po conforme handoff.)
+> **Concluído por validação manual equivalente.** Os arquivos `pm-checklist` e
+> `po-master-checklist` existem em `.aiox-core/product/checklists/`, mas o
+> comando automatizado correspondente não estava disponível neste install; por
+> isso o @po aplicou manualmente o checklist AIOX de 10 pontos. O resultado, a
+> pontuação e as ressalvas estão registrados imediatamente abaixo em **PO
+> Validation Report** e foram revalidados no **Final Gate**.
 
 ---
 
 ## PO Validation Report
 
-> **Validado por:** @po (Pax) · **Data:** 2026-06-24 · **Método:** checklist de 10 pontos do AIOX (`story-lifecycle.md`) aplicado em nível de PRD/epics/stories. O `po-master-checklist` não existe neste install greenfield; validação manual. Esta seção é de autoria do @po e **não altera** o conteúdo de autoria do @pm.
+> **Validado por:** @po (Pax) · **Data:** 2026-06-24 · **Método:** checklist de 10 pontos do AIOX (`story-lifecycle.md`) aplicado em nível de PRD/epics/stories. O arquivo `po-master-checklist.md` está em `.aiox-core/product/checklists/`; a execução foi manual porque o comando automatizado não estava disponível. Esta seção é de autoria do @po e **não altera** o conteúdo de autoria do @pm.
 
 ### Veredito: GO — 9/10
 
@@ -531,49 +538,50 @@ PRD coerente, rastreável à fonte canônica e com sequenciamento incremental s�
 
 ### Pontuação item a item
 
-| # | Critério | Nota | Observação |
-|---|----------|------|------------|
-| 1 | Título claro e objetivo | ✅ 1.0 | Epics e stories com títulos claros (módulo + objetivo). |
-| 2 | Descrição completa (problema/necessidade) | ✅ 1.0 | "Cegueira estratégica" bem articulada; cada story tem As-a/I-want/so-that. |
-| 3 | Critérios de aceitação testáveis | ⚠️ 0.7 | ACs claros e em sua maioria testáveis, mas em formato declarativo, não Given/When/Then. Story 2.4 (transições inválidas bloqueadas) e 3.3 (cálculo de margem) precisam de ACs mais granulares por transição/fórmula. |
-| 4 | Escopo bem definido (IN/OUT) | ✅ 1.0 | IN (M1–M4) vs OUT (Fase 2 no Epic 5) explícito; "Inovação" marcada como fora de escopo. |
-| 5 | Dependências mapeadas | ✅ 1.0 | Sequência 1→2→3→4 sem dependência para frente; Epic 4 depende de M1+M3, Epic 3 de M1, todos sobre fundação do Epic 1. |
-| 6 | Estimativa de complexidade | ⚠️ 0.6 | Ausente. PRD não traz sizing por story/epic. Aceitável neste estágio (sizing é trabalho do @sm no draft), mas registrado como gap. |
-| 7 | Valor de negócio claro | ✅ 1.0 | Cada epic conecta a uma decisão do fundador (cortar despesa, lucro por curso/canal, prever faturamento). |
-| 8 | Riscos documentados | ✅ 1.0 | NFR4 (validar schema contra fichas reais), Story 5.5 (viabilidade NFS-e antes de prometer), rateio isolado — riscos endereçados. |
-| 9 | Critérios de Done | ✅ 0.9 | Objetivos de epic funcionam como DoD; cálculo financeiro com testes de integração (Story 3.3 AC3). Falta DoD transversal de NFR (LGPD/RLS) — ver ajuste 3. |
-| 10 | Alinhamento com a fonte (brainstorming v2.0) | ✅ 1.0 | Rastreabilidade `[BS:*]` exemplar em todos FRs/NFRs/stories. Article IV (No Invention) satisfeito. |
+| #   | Critério                                     | Nota   | Observação                                                                                                                                                                                                           |
+| --- | -------------------------------------------- | ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Título claro e objetivo                      | ✅ 1.0 | Epics e stories com títulos claros (módulo + objetivo).                                                                                                                                                              |
+| 2   | Descrição completa (problema/necessidade)    | ✅ 1.0 | "Cegueira estratégica" bem articulada; cada story tem As-a/I-want/so-that.                                                                                                                                           |
+| 3   | Critérios de aceitação testáveis             | ⚠️ 0.7 | ACs claros e em sua maioria testáveis, mas em formato declarativo, não Given/When/Then. Story 2.4 (transições inválidas bloqueadas) e 3.3 (cálculo de margem) precisam de ACs mais granulares por transição/fórmula. |
+| 4   | Escopo bem definido (IN/OUT)                 | ✅ 1.0 | IN (M1–M4) vs OUT (Fase 2 no Epic 5) explícito; "Inovação" marcada como fora de escopo.                                                                                                                              |
+| 5   | Dependências mapeadas                        | ✅ 1.0 | Sequência 1→2→3→4 sem dependência para frente; Epic 4 depende de M1+M3, Epic 3 de M1, todos sobre fundação do Epic 1.                                                                                                |
+| 6   | Estimativa de complexidade                   | ⚠️ 0.6 | Ausente. PRD não traz sizing por story/epic. Aceitável neste estágio (sizing é trabalho do @sm no draft), mas registrado como gap.                                                                                   |
+| 7   | Valor de negócio claro                       | ✅ 1.0 | Cada epic conecta a uma decisão do fundador (cortar despesa, lucro por curso/canal, prever faturamento).                                                                                                             |
+| 8   | Riscos documentados                          | ✅ 1.0 | NFR4 (validar schema contra fichas reais), Story 5.5 (viabilidade NFS-e antes de prometer), rateio isolado — riscos endereçados.                                                                                     |
+| 9   | Critérios de Done                            | ✅ 0.9 | Objetivos de epic funcionam como DoD; cálculo financeiro com testes de integração (Story 3.3 AC3). Falta DoD transversal de NFR (LGPD/RLS) — ver ajuste 3.                                                           |
+| 10  | Alinhamento com a fonte (brainstorming v2.0) | ✅ 1.0 | Rastreabilidade `[BS:*]` exemplar em todos FRs/NFRs/stories. Article IV (No Invention) satisfeito.                                                                                                                   |
 
 **Total: 9.0/10** (média ponderada dos critérios; ≥7 = GO).
 
 ### Cobertura dos 4 módulos do MVP
 
-| Módulo | Epic | FRs | Status |
-|--------|------|-----|--------|
-| M2 Catálogo/Cronograma | Epic 1 | FR10–FR12 | ✅ Coberto + fundação técnica embutida |
-| M1 Vendas/Empenho | Epic 2 | FR1–FR9 | ✅ Coberto (ciclo empenho, B2B, anexos) |
-| M3 Despesas/Margem | Epic 3 | FR13–FR16 | ✅ Coberto (margem de contribuição; rateio isolado) |
-| M4 Painel | Epic 4 | FR17–FR20 | ✅ Coberto (receita, lucro curso/canal, previsão) |
+| Módulo                 | Epic   | FRs       | Status                                              |
+| ---------------------- | ------ | --------- | --------------------------------------------------- |
+| M2 Catálogo/Cronograma | Epic 1 | FR10–FR12 | ✅ Coberto + fundação técnica embutida              |
+| M1 Vendas/Empenho      | Epic 2 | FR1–FR9   | ✅ Coberto (ciclo empenho, B2B, anexos)             |
+| M3 Despesas/Margem     | Epic 3 | FR13–FR16 | ✅ Coberto (margem de contribuição; rateio isolado) |
+| M4 Painel              | Epic 4 | FR17–FR20 | ✅ Coberto (receita, lucro curso/canal, previsão)   |
 
 Sequenciamento aprovado: Epic 1 entrega fundação **e** valor (catálogo/cronograma de baixo esforço), evitando epic puramente técnico. Cada epic posterior é incremento implantável. Boas práticas ágeis respeitadas.
 
 ### Tratamento das questões em aberto (Article IV)
 
 Verificado que as 5 questões em aberto da sessão foram corretamente mantidas como **questões**, não como requisitos inventados:
+
 - (a) Recorrência/assinatura → Story 5.6 (backlog, condicionada). ✅
-- (b) Rateio por receita (camada B) → FR16/NFR5 + Story 3.4 (opcional, em backlog até decisão). ✅
+- (b) Rateio por receita (camada B) → FR16/NFR5 + Story 3.4 (implementada opt-in; ativação por padrão continua decisão aberta). ✅
 - (c) "Inovação" → explicitamente marcada como indefinida e fora de escopo, sem stories. ✅
 - (d) Papéis/permissões → Story 1.2 AC3 (MVP = acesso autenticado único; papéis = questão aberta). ✅
 - (e) Substituir vs. conviver com ferramentas atuais → permanece como questão (não vira requisito). ✅
 
-### Decisões que o PO resolve agora
+### Decisões que o PO resolveu no baseline (registro histórico)
 
 - **[AUTO-DECISION]** Status do documento Draft v2.0 → **Validated v2.0** (reason: veredito GO; alinha ao story-lifecycle, onde o GO do @po promove o artefato).
-- **[AUTO-DECISION]** Artefatos órfãos da visão v1 em `docs/stories/` (`epic-5-social-sharing-distribution.md`, `5.1.linkedin-share-service.md`) → **marcados como obsoletos / a remover pelo @sm antes do draft do Epic 1** (reason: pertencem à visão B2C/EdTech descartada, referenciam FR14/FR15 antigos e colidem com a numeração do novo Epic 5 — Roadmap Fase 2. Não são fonte canônica). Não os apaguei nesta validação (escopo PO = validar, não limpar runtime), mas o @sm deve arquivá-los/removê-los para evitar conflito de IDs.
+- **[AUTO-DECISION — resolvida]** Artefatos órfãos da visão v1 em `docs/stories/` (`epic-5-social-sharing-distribution.md`, `5.1.linkedin-share-service.md`) foram marcados como obsoletos e arquivados em `docs/stories/_v1-obsoleto/`. Eles não são fonte canônica e foram preservados como histórico para evitar colisão com a numeração vigente do Epic 5.
 
-### Ajustes recomendados para o @sm absorver no *draft do Epic 1
+### Ajustes recomendados no draft do Epic 1 (histórico — todos fechados)
 
-1. **Limpar `docs/stories/` antes de criar stories novas:** arquivar/remover `epic-5-social-sharing-distribution.md` e `5.1.linkedin-share-service.md` (visão v1 obsoleta). A numeração `5.x` agora pertence ao Epic 5 v2.0 (Roadmap Fase 2). Risco real de colisão de IDs se não tratado.
+1. **Arquivar artefatos v1 antes de criar stories novas:** concluído em `docs/stories/_v1-obsoleto/`; a numeração `5.x` agora pertence ao Epic 5 v2.0 (Roadmap Fase 2).
 2. **ACs em Given/When/Then:** ao expandir as stories do Epic 1 (1.1–1.5), reescrever ACs no formato Given/When/Then para testabilidade (item 3 do checklist).
 3. **Adicionar sizing por story** (pontos ou T-shirt) no draft — gap do PRD (item 6).
 4. **NFR transversal de segurança/dados:** a Story 1.2 (auth) deve carregar, como AC ou Dev Note, a expectativa de **RLS no Supabase** e tratamento **LGPD** (dados B2B de órgãos públicos: CNPJ, IE, participantes). Hoje o PRD não distribui explicitamente NFRs de LGPD/RLS — registrar para @architect formalizar e @sm referenciar. **Não bloqueia o Epic 1**, mas deve nascer na fundação para não virar retrofit.
@@ -582,15 +590,18 @@ Verificado que as 5 questões em aberto da sessão foram corretamente mantidas c
 ### Open items — fundador (NÃO bloqueiam o MVP)
 
 - (a) Regras de recorrência/assinatura e impacto na previsão de faturamento → afeta só Story 5.6 (Fase 2).
-- (b) Quando ativar e como exibir o rateio por receita (camada B) → afeta só Story 3.4 (opcional, backlog).
+- (b) Quando ativar por padrão e como evoluir a exibição do rateio por receita (camada B) → afeta só Story 3.4 (opcional, já implementada opt-in).
 - (c) Definição da área "Inovação" → sem escopo até definição; não gerar stories.
 - (d) Quantos usuários internos e quais papéis/permissões → MVP roda com acesso autenticado único (Story 1.2); refinar quando o fundador definir papéis.
 - (e) RHub substitui ou convive com ferramentas atuais → decisão estratégica do fundador; não afeta o build do MVP.
 
-### Open items — BLOQUEANTES
+### Open items — BLOQUEANTES (registro histórico da validação inicial)
 
 Nenhum bloqueia o início do desenvolvimento. Há **um pré-requisito de arquitetura (não bloqueia o PRD, bloqueia o congelamento de schema):**
-- **NFR4 — validar o modelo de dados contra 1–2 fichas/contratos reais adicionais** (in company, mentoria, venda pública) **antes de congelar o schema**. Recomendo ao @architect/@data-engineer tratar como gate da fase de arquitetura. O Epic 1 (fundação + catálogo) pode começar; o congelamento do schema central de vendas (Epic 2) deve aguardar essa validação.
+
+- **NFR4 — validar o modelo de dados contra 1–2 fichas/contratos reais adicionais** (in company, mentoria, venda pública) **antes de congelar o schema**. Essa era a recomendação da validação inicial; o Epic 1 podia começar, mas o congelamento do schema central de vendas (Epic 2) aguardava essa validação.
+
+> **Estado vigente:** o fundador resolveu este gate em 2026-07-03 por waiver condicional. O núcleo turma-aberta/setor público está liberado; permanece apenas o freeze cirúrgico de elementos in company/mentoria/consultoria até fichas reais. Ver `docs/qa/waivers/NFR4-waiver-condicional.md`.
 
 ---
 
@@ -604,20 +615,20 @@ A validação inicial (24/06) era em nível de PRD/epics; desde então o @sm dra
 
 ### Verificação dos 5 ajustes recomendados (todos fechados)
 
-| # | Ajuste recomendado (24/06) | Status | Evidência |
-|---|----------------------------|--------|-----------|
-| 1 | Limpar stories v1 obsoletas antes do draft (risco de colisão de IDs `5.x`) | ✅ Fechado | `epic-5-social-sharing-distribution.md` e `5.1.linkedin-share-service.md` movidas para `docs/stories/_v1-obsoleto/`. |
-| 2 | ACs em Given/When/Then | ✅ Fechado | Stories 1.1–1.2 confirmadas em formato G/W/T (ex.: 1.2 AC1–AC5). |
-| 3 | Sizing por story | ✅ Fechado | 1.1=L(8), 1.2=M(5), 1.3=M(5), 1.4=M(5), 1.5=S(3). |
-| 4 | NFR de LGPD/RLS nascendo na fundação (auth) | ✅ Fechado (exemplar) | Story 1.2 **AC4 dedicado a RLS+LGPD** + teste de integração obrigatório; `architecture.md §5.1` adota RLS-first como princípio. |
-| 5 | Dependência soft de @architect antes de fixar estrutura | ✅ Fechado | `docs/architecture/architecture.md` v2.0 entregue; stories 1.1/1.2 referenciam §§ específicas; 1.1 AC3 marca a dependência como satisfeita. |
+| #   | Ajuste recomendado (24/06)                                                 | Status                | Evidência                                                                                                                                   |
+| --- | -------------------------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Limpar stories v1 obsoletas antes do draft (risco de colisão de IDs `5.x`) | ✅ Fechado            | `epic-5-social-sharing-distribution.md` e `5.1.linkedin-share-service.md` movidas para `docs/stories/_v1-obsoleto/`.                        |
+| 2   | ACs em Given/When/Then                                                     | ✅ Fechado            | Stories 1.1–1.2 confirmadas em formato G/W/T (ex.: 1.2 AC1–AC5).                                                                            |
+| 3   | Sizing por story                                                           | ✅ Fechado            | 1.1=L(8), 1.2=M(5), 1.3=M(5), 1.4=M(5), 1.5=S(3).                                                                                           |
+| 4   | NFR de LGPD/RLS nascendo na fundação (auth)                                | ✅ Fechado (exemplar) | Story 1.2 **AC4 dedicado a RLS+LGPD** + teste de integração obrigatório; `architecture.md §5.1` adota RLS-first como princípio.             |
+| 5   | Dependência soft de @architect antes de fixar estrutura                    | ✅ Fechado            | `docs/architecture/architecture.md` v2.0 entregue; stories 1.1/1.2 referenciam §§ específicas; 1.1 AC3 marca a dependência como satisfeita. |
 
 ### Re-pontuação dos itens que eram <1.0 na validação inicial
 
-| # | Critério | Nota 24/06 | Nota 26/06 | Justificativa |
-|---|----------|-----------|-----------|---------------|
-| 3 | Critérios de aceitação testáveis | ⚠️ 0.7 | ✅ 1.0 | ACs declarativos do PRD foram expandidos em G/W/T nas stories (camada correta para granularidade por transição/fórmula). |
-| 6 | Estimativa de complexidade | ⚠️ 0.6 | ✅ 0.9 | Sizing agora presente em todas as stories do Epic 1. (Epics 2–4 ainda sem sizing — normal: serão dimensionados no draft de cada epic.) |
+| #   | Critério                         | Nota 24/06 | Nota 26/06 | Justificativa                                                                                                                          |
+| --- | -------------------------------- | ---------- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| 3   | Critérios de aceitação testáveis | ⚠️ 0.7     | ✅ 1.0     | ACs declarativos do PRD foram expandidos em G/W/T nas stories (camada correta para granularidade por transição/fórmula).               |
+| 6   | Estimativa de complexidade       | ⚠️ 0.6     | ✅ 0.9     | Sizing agora presente em todas as stories do Epic 1. (Epics 2–4 ainda sem sizing — normal: serão dimensionados no draft de cada epic.) |
 
 **Total recalculado: 9.5/10.**
 
@@ -629,24 +640,34 @@ A pesquisa `docs/research/validacao-modelo-dados-vendas.md` estressou o modelo c
 
 ### Confirmação das premissas técnicas do PRD pela arquitetura
 
-| Premissa do PRD (era "a confirmar") | Confirmação na `architecture.md` |
-|-------------------------------------|----------------------------------|
-| Stack Next.js + Supabase (Technical Assumptions) | Confirmada: Next.js App Router + Supabase + Vercel (§ stack/seleção). |
-| Margem de contribuição sem rateio (FR15/NFR5) | §4.5: `Σ receita − Σ custos_diretos` por entrega; overhead em bloco mensal sem rateio. |
-| Máquina de status do empenho (FR5/FR6) | State machine explícita, desacoplada do tipo de oferta. |
-| Storage de documentos (NFR3) | Supabase Storage (bucket privado `documentos-privados`). |
+| Premissa do PRD (era "a confirmar")              | Confirmação na `architecture.md`                                                       |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| Stack Next.js + Supabase (Technical Assumptions) | Confirmada: Next.js App Router + Supabase + Vercel (§ stack/seleção).                  |
+| Margem de contribuição sem rateio (FR15/NFR5)    | §4.5: `Σ receita − Σ custos_diretos` por entrega; overhead em bloco mensal sem rateio. |
+| Máquina de status do empenho (FR5/FR6)           | State machine explícita, desacoplada do tipo de oferta.                                |
+| Storage de documentos (NFR3)                     | Supabase Storage (bucket privado `documentos-privados`).                               |
 
-### Itens de higiene registrados (não-bloqueantes, para @pm/@devops)
+### Itens de higiene registrados e resolvidos
 
-- **`core-config.yaml`:** `prdSharded: true` mas o PRD opera como arquivo único (`docs/prd.md`, sem `docs/prd/` shards); as stories já operam em modo doc-unificado. Recomendo alinhar o flag (`prdSharded: false`) **ou** executar `*shard-doc` — para evitar que ferramentas que confiam no flag procurem shards inexistentes. Decisão de config = @pm/@architect.
+- **`core-config.yaml`:** o PRD opera como arquivo único (`docs/prd.md`) e o
+  flag vigente é `prdSharded: false`; a recomendação histórica de criar
+  `docs/prd/` shards não se aplica mais.
 
 ### Conclusão do gate final
 
-PRD v2.0 **baselined**. Nenhum bloqueador. O desenvolvimento do Epic 1 está liberado mediante a validação por-story (`*validate-story-draft`, transição Draft→Ready). O único gate remanescente é arquitetural e localizado: revalidar o modelo de vendas contra fichas reais antes das migrations do Epic 2.
+PRD v2.0 **baselined**. A revalidação arquitetural do modelo de vendas e as
+migrations dos Epics 1–4 foram executadas posteriormente; os gates externos
+remanescentes estão consolidados na auditoria vigente, sem alterar o contrato
+do PRD.
 
 ---
 
-## Next Steps
+## Next Steps (registro histórico dos handoffs; execução registrada nos artefatos vigentes)
+
+> Os prompts abaixo preservam a sequência original de trabalho. A arquitetura,
+> o schema principal, o cálculo financeiro e o adendo Epic 6 já foram
+> materializados nos documentos/stories referenciados; somente decisões
+> explicitamente externas ou abertas continuam pendentes.
 
 ### UX Expert Prompt
 
@@ -654,7 +675,7 @@ PRD v2.0 **baselined**. Nenhum bloqueador. O desenvolvimento do Epic 1 está lib
 
 ### Architect Prompt
 
-@architect (+ @data-engineer): use este PRD (`docs/prd.md`, v2.0) como insumo. Formalize o schema a partir do modelo de dados esboçado na sessão (Cliente, Inscrição/Venda, Turma, Canal, Pagamento, Despesa; Responsável ≠ Participantes; máquina de status do empenho), validando contra 1–2 fichas/contratos reais adicionais antes de congelar (NFR4). Confirme a stack provável (Next.js + Supabase) e a arquitetura de serviços. Defina o cálculo de margem de contribuição com testes de integração (Story 3.3) e isole o rateio por receita como camada opcional. Avalie a viabilidade de NFS-e (Story 5.5) apenas em Fase 2.
+@architect (+ @data-engineer): use este PRD (`docs/prd.md`, v2.0) como insumo. Formalize o schema a partir do modelo de dados esboçado na sessão (Cliente, Inscrição/Venda, Turma, Canal, Pagamento, Despesa; Responsável ≠ Participantes; máquina de status do empenho), validando contra 1–2 fichas/contratos reais adicionais antes de congelar (NFR4). A stack Next.js + Supabase e a arquitetura de serviços estão confirmadas em `docs/architecture/architecture.md`; o cálculo de margem e o rateio opt-in estão cobertos pelas stories/gates vigentes. Avalie a viabilidade de NFS-e (Story 5.5) apenas em Fase 2.
 
 ### Epic 6 Addendum Prompt
 

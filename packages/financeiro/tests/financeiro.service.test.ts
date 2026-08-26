@@ -5,6 +5,11 @@ import {
   calcularLucroLiquidoRateado,
   criarCustoDireto,
   criarDespesaNaoDireta,
+  editarCustoDireto,
+  editarDespesaNaoDireta,
+  excluirCustoDireto,
+  excluirDespesaNaoDireta,
+  EditarCustoDiretoSchema,
   EditarDespesaNaoDiretaSchema,
   LucroLiquidoCursoRateadoSchema,
   LucroPorCanalSchema,
@@ -46,6 +51,75 @@ function createFinanceInsertClient() {
   };
 }
 
+function createFinanceMutationClient() {
+  const calls: Array<{
+    operation: 'update' | 'delete';
+    table: string;
+    payload?: Record<string, unknown>;
+    column: string;
+    value: string;
+  }> = [];
+
+  return {
+    calls,
+    client: {
+      from(table: string) {
+        return {
+          update(payload: Record<string, unknown>) {
+            return {
+              eq(column: string, value: string) {
+                return {
+                  select() {
+                    return {
+                      single: async () => {
+                        calls.push({
+                          operation: 'update',
+                          table,
+                          payload,
+                          column,
+                          value,
+                        });
+                        return {
+                          data: { id: value, ...payload },
+                          error: null,
+                        };
+                      },
+                    };
+                  },
+                };
+              },
+            };
+          },
+          delete() {
+            return {
+              eq(column: string, value: string) {
+                return {
+                  select() {
+                    return {
+                      single: async () => {
+                        calls.push({
+                          operation: 'delete',
+                          table,
+                          column,
+                          value,
+                        });
+                        return {
+                          data: { id: value },
+                          error: null,
+                        };
+                      },
+                    };
+                  },
+                };
+              },
+            };
+          },
+        };
+      },
+    },
+  };
+}
+
 describe('financeiro.service schemas', () => {
   it('valida custo direto', () => {
     const parsed = CriarCustoDiretoSchema.parse({
@@ -73,9 +147,11 @@ describe('financeiro.service schemas', () => {
   });
 
   it('exige dados na edição da despesa', () => {
-    expect(() => EditarDespesaNaoDiretaSchema.parse({})).toThrow(
-      'Informe ao menos um campo para edição'
-    );
+    expect(() => EditarDespesaNaoDiretaSchema.parse({})).toThrow('Informe ao menos um campo para edição');
+  });
+
+  it('exige dados na edição do custo direto', () => {
+    expect(() => EditarCustoDiretoSchema.parse({})).toThrow('Informe ao menos um campo para edição');
   });
 
   it('valida o shape da margem por entrega', () => {
@@ -164,7 +240,7 @@ describe('financeiro.service schemas', () => {
           created_at: '2026-07-01T00:00:00Z',
           updated_at: '2026-07-01T00:00:00Z',
         },
-      ],
+      ]
     );
 
     expect(result.map((curso) => curso.overhead_rateado)).toEqual([200, 100]);
@@ -196,7 +272,7 @@ describe('financeiro.service schemas', () => {
           created_at: '2026-07-01T00:00:00Z',
           updated_at: '2026-07-01T00:00:00Z',
         },
-      ],
+      ]
     );
 
     expect(result[0].overhead_rateado).toBe(0);
@@ -290,5 +366,83 @@ describe('financeiro.service persistence behavior', () => {
         },
       ],
     });
+  });
+
+  it('edita custo direto com UUID validado e payload normalizado', async () => {
+    const fake = createFinanceMutationClient();
+    const id = '123e4567-e89b-42d3-a456-426614174020';
+
+    const updated = await editarCustoDireto(
+      id,
+      { descricao: '  Material atualizado  ', valor: 275 },
+      { client: fake.client as never }
+    );
+
+    expect(updated.descricao).toBe('Material atualizado');
+    expect(fake.calls).toEqual([
+      {
+        operation: 'update',
+        table: 'custo_direto',
+        payload: { descricao: 'Material atualizado', valor: 275 },
+        column: 'id',
+        value: id,
+      },
+    ]);
+  });
+
+  it('edita despesa não direta permitindo remover o vínculo opcional com canal', async () => {
+    const fake = createFinanceMutationClient();
+    const id = '123e4567-e89b-42d3-a456-426614174021';
+
+    const updated = await editarDespesaNaoDireta(
+      id,
+      { canal_id: '', descricao: '  Internet administrativa  ' },
+      { client: fake.client as never }
+    );
+
+    expect(updated.canal_id).toBeNull();
+    expect(fake.calls[0]).toEqual({
+      operation: 'update',
+      table: 'despesa_nao_direta',
+      payload: { descricao: 'Internet administrativa', canal_id: null },
+      column: 'id',
+      value: id,
+    });
+  });
+
+  it('exclui apenas o custo direto identificado', async () => {
+    const fake = createFinanceMutationClient();
+    const id = '123e4567-e89b-42d3-a456-426614174022';
+
+    await excluirCustoDireto(id, { client: fake.client as never });
+
+    expect(fake.calls).toEqual([
+      {
+        operation: 'delete',
+        table: 'custo_direto',
+        column: 'id',
+        value: id,
+      },
+    ]);
+  });
+
+  it('exclui apenas a despesa não direta identificada e rejeita UUID inválido', async () => {
+    const fake = createFinanceMutationClient();
+    const id = '123e4567-e89b-42d3-a456-426614174023';
+
+    await excluirDespesaNaoDireta(id, { client: fake.client as never });
+
+    expect(fake.calls[0]).toEqual({
+      operation: 'delete',
+      table: 'despesa_nao_direta',
+      column: 'id',
+      value: id,
+    });
+    await expect(
+      excluirDespesaNaoDireta('identificador-invalido', {
+        client: fake.client as never,
+      })
+    ).rejects.toThrow();
+    expect(fake.calls).toHaveLength(1);
   });
 });

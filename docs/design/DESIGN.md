@@ -1,4 +1,7 @@
 ---
+status: archived
+canonical_for_rhub: false
+scope: "External Hugo Stawiarski portfolio design extraction preserved for provenance"
 name: Hugo Stawiarski
 colors:
   primary: "#c6ff3d"

@@ -1,4 +1,3 @@
-import Link from 'next/link';
 import { requireAuth } from '@rhub/auth';
 import {
   aggregateReceita,
@@ -14,6 +13,10 @@ import { LucroPorCanalTable } from '@/components/painel/lucro-por-canal';
 import { LucroPorCursoTable } from '@/components/painel/lucro-por-curso';
 import { PrevisaoFaturamentoTable } from '@/components/painel/previsao-faturamento';
 import { ReceitaConsolidadaTable } from '@/components/painel/receita-consolidada';
+import { ComparisonBars } from '@/components/painel/comparison-bars';
+import { PainelFilters } from '@/components/painel/painel-filters';
+import { ReceitaTrend } from '@/components/painel/receita-trend';
+import { EmptyState, PageHeader, SectionHeader, Surface } from '@/components/ui';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 
@@ -50,8 +53,11 @@ export default async function PainelPage({
 
   const params = (await searchParams) ?? {};
   const periodo = getPeriodo(params.periodo);
-  const diasMin = getOptionalNumber(params.diasMin, 15);
-  const diasMax = getOptionalNumber(params.diasMax, 30);
+  const diasMinParametro = getOptionalNumber(params.diasMin, 15);
+  const diasMaxParametro = getOptionalNumber(params.diasMax, 30);
+  const janelaValida = diasMinParametro >= 1 && diasMaxParametro >= 1 && diasMinParametro <= diasMaxParametro;
+  const diasMin = janelaValida ? diasMinParametro : 15;
+  const diasMax = janelaValida ? diasMaxParametro : 30;
   const mostrarRateio = getBooleanFlag(params.rateio);
 
   const [receitaBase, lucroPorCurso, lucroPorCanal, previsao, lucroLiquidoRateado] = await Promise.all([
@@ -69,189 +75,81 @@ export default async function PainelPage({
   const totalPrevisto = sumBy(previsao, (item) => item.valor_a_receber);
 
   const cards = [
-    { label: 'Receita paga', value: totalPago },
-    { label: 'Margem por cursos', value: totalMargemCursos },
-    { label: 'Lucro por canais', value: totalLucroCanais },
-    { label: 'A receber projetado', value: totalPrevisto },
+    { label: 'Margem por cursos', value: totalMargemCursos, helper: 'Indicador principal' },
+    { label: 'Lucro por canais', value: totalLucroCanais, helper: 'Resultado por origem' },
+    { label: 'Receita paga', value: totalPago, helper: 'Realizado no recorte' },
+    { label: 'A receber projetado', value: totalPrevisto, helper: `Janela de ${diasMin}–${diasMax} dias` },
   ];
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-3">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">
-          Painel Estratégico
-        </p>
-        <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
-          <div>
-            <h1 className="text-3xl font-bold text-slate-900">Receita, lucro e previsão</h1>
-            <p className="max-w-3xl text-slate-600">
-              Consolidação de M1 e M3 em uma leitura única de receita, margem por curso,
-              retorno por canal e faturamento projetado.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link
-              href="/vendas"
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Ver vendas
-            </Link>
-            <Link
-              href="/despesas"
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Ver despesas
-            </Link>
-            <Link
-              href="/painel/roadmap"
-              className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-            >
-              Ver roadmap
-            </Link>
-          </div>
-        </div>
-      </div>
+    <div className="space-y-6">
+      <PageHeader
+        eyebrow="Painel estratégico"
+        title="Receita, margem e previsão"
+        description="Visão consolidada do resultado dos cursos, canais e recebimentos esperados."
+      />
 
-      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="Indicadores principais" className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         {cards.map((card) => (
-          <div
+          <article
             key={card.label}
-            className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+            className="rhub-surface p-4"
           >
-            <p className="text-sm text-slate-500">{card.label}</p>
-            <p className="mt-3 text-2xl font-semibold text-slate-900">
+            <p className="text-xs font-semibold text-slate-500">{card.label}</p>
+            <p className="mt-2 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
               {card.value.toLocaleString('pt-BR', {
                 style: 'currency',
                 currency: 'BRL',
               })}
             </p>
-          </div>
+            <p className="mt-1 text-xs text-slate-500">{card.helper}</p>
+          </article>
         ))}
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-5">
-          <h2 className="text-xl font-semibold text-slate-900">Filtros do painel</h2>
-          <p className="text-sm text-slate-500">
-            Recorte a receita consolidada por período e ajuste a janela da previsão.
-          </p>
-          <p className="mt-2 text-sm text-cyan-700">
-            O rateio de overhead é opcional e aparece separado da margem de contribuição.
-          </p>
-        </div>
+      <Surface aria-label="Filtros do painel">
+        <SectionHeader
+          title="Recorte do painel"
+          description="Aplique o período e a janela de previsão sem alterar os cálculos de origem."
+        />
+        <PainelFilters periodo={periodo} diasMin={diasMin} diasMax={diasMax} mostrarRateio={mostrarRateio} />
+      </Surface>
 
-        <form action="/painel" className="flex flex-wrap items-end gap-4">
-          <div>
-            <label htmlFor="painel-periodo" className="mb-1 block text-sm font-medium text-slate-700">Período</label>
-            <select
-              id="painel-periodo"
-              name="periodo"
-              defaultValue={periodo}
-              className="rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            >
-              <option value="mensal">Mensal</option>
-              <option value="trimestral">Trimestral</option>
-              <option value="anual">Anual</option>
-            </select>
-          </div>
+      <section aria-label="Comparativos de rentabilidade" className="grid gap-4 min-[1100px]:grid-cols-2">
+        <Surface>
+          <SectionHeader title="Margem por curso" description="Receita paga menos custos diretos." />
+          {lucroPorCurso.length > 0 ? (
+            <ComparisonBars items={lucroPorCurso} label={(item) => 'curso' in item ? item.curso : item.canal} value={(item) => 'margem_contribuicao' in item ? item.margem_contribuicao : item.lucro_canal} />
+          ) : <EmptyState title="Nenhum curso consolidado" description="O ranking aparece quando houver receita paga e custos diretos por entrega." className="m-4" />}
+          <LucroPorCursoTable cursos={lucroPorCurso} />
+        </Surface>
 
-          <div>
-            <label htmlFor="painel-dias-min" className="mb-1 block text-sm font-medium text-slate-700">
-              Janela mínima
-            </label>
-            <input
-              id="painel-dias-min"
-              name="diasMin"
-              type="number"
-              min="1"
-              defaultValue={diasMin}
-              className="w-28 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
-
-          <div>
-            <label htmlFor="painel-dias-max" className="mb-1 block text-sm font-medium text-slate-700">
-              Janela máxima
-            </label>
-            <input
-              id="painel-dias-max"
-              name="diasMax"
-              type="number"
-              min="1"
-              defaultValue={diasMax}
-              className="w-28 rounded-xl border border-slate-300 px-3 py-2 text-sm text-slate-900"
-            />
-          </div>
-
-          <label className="flex items-center gap-2 pb-2 text-sm text-slate-700">
-            <input
-              id="painel-rateio"
-              name="rateio"
-              type="checkbox"
-              value="1"
-              defaultChecked={mostrarRateio}
-              className="h-4 w-4 rounded border-slate-300 text-cyan-700 focus:ring-cyan-700"
-            />
-            Exibir lucro liquido com rateio opcional de overhead
-          </label>
-
-          <button
-            type="submit"
-            className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800"
-          >
-            Aplicar
-          </button>
-
-          <Link
-            href="/painel"
-            className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-          >
-            Limpar
-          </Link>
-        </form>
-      </section>
-
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-6 py-5">
-          <h2 className="text-xl font-semibold text-slate-900">Receita consolidada</h2>
-        </div>
-        <ReceitaConsolidadaTable receitas={receitaConsolidada} periodo={periodo} />
-      </section>
-
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-6 py-5">
-          <h2 className="text-xl font-semibold text-slate-900">Lucro por curso</h2>
-        </div>
-        <LucroPorCursoTable cursos={lucroPorCurso} />
+        <Surface>
+          <SectionHeader title="Lucro por canal" description="Receita paga menos custos proporcionais." />
+          {lucroPorCanal.length > 0 ? (
+            <ComparisonBars items={lucroPorCanal} label={(item) => 'curso' in item ? item.curso : item.canal} value={(item) => 'margem_contribuicao' in item ? item.margem_contribuicao : item.lucro_canal} />
+          ) : <EmptyState title="Nenhum canal consolidado" description="O comparativo aparece quando vendas e custos proporcionais tiverem sido lançados." className="m-4" />}
+          <LucroPorCanalTable canais={lucroPorCanal} />
+        </Surface>
       </section>
 
       {mostrarRateio ? (
-        <section className="overflow-hidden rounded-2xl border border-cyan-200 bg-cyan-50/40 shadow-sm">
-          <div className="border-b border-cyan-200 px-6 py-5">
-            <h2 className="text-xl font-semibold text-slate-900">
-              Lucro liquido por curso com overhead rateado
-            </h2>
-            <p className="mt-1 text-sm text-slate-600">
-              Camada opcional da Story 3.4. A margem acima continua sendo o indicador principal do MVP.
-            </p>
-          </div>
+        <Surface className="border-cyan-200 bg-cyan-50/30">
+          <SectionHeader title="Lucro líquido por curso com overhead rateado" description="Camada opcional. A margem de contribuição continua sendo o indicador principal." className="border-cyan-200" />
           <LucroLiquidoPorCursoTable cursos={lucroLiquidoRateado} />
-        </section>
+        </Surface>
       ) : null}
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-6 py-5">
-          <h2 className="text-xl font-semibold text-slate-900">Lucro por canal</h2>
-        </div>
-        <LucroPorCanalTable canais={lucroPorCanal} />
-      </section>
+      <Surface>
+        <SectionHeader title="Receita consolidada" description="Evolução temporal; a tabela mantém os estados financeiros rastreáveis." />
+        <ReceitaTrend receitas={receitaConsolidada} />
+        <ReceitaConsolidadaTable receitas={receitaConsolidada} periodo={periodo} />
+      </Surface>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-6 py-5">
-          <h2 className="text-xl font-semibold text-slate-900">Previsão de faturamento</h2>
-        </div>
+      <Surface>
+        <SectionHeader title="Previsão de faturamento" description={`Janela ativa: ${diasMin}–${diasMax} dias.`} />
         <PrevisaoFaturamentoTable previsoes={previsao} />
-      </section>
+      </Surface>
     </div>
   );
 }

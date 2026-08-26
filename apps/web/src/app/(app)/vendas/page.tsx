@@ -20,6 +20,7 @@ import { FormularioDocumento } from '@/components/vendas/formulario-documento';
 import { ListaVendas } from '@/components/vendas/lista-vendas';
 import { ListaPagamentos } from '@/components/vendas/lista-pagamentos';
 import { ListaDocumentos } from '@/components/vendas/lista-documentos';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui';
 
 async function createSupabaseClient() {
   const cookieStore = await cookies();
@@ -96,41 +97,23 @@ export default async function VendasPage() {
   const data = await loadSalesData();
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col gap-2">
-        <p className="text-sm font-semibold uppercase tracking-[0.24em] text-emerald-700">
-          Vendas
-        </p>
-        <h1 className="text-3xl font-bold text-slate-900">Cadastro de vendas</h1>
-        <p className="max-w-3xl text-slate-600">
-          Registre a venda central do RHub com cliente, turma, canal, responsável e participantes.
-        </p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Vendas" title="Cadastro de vendas" description="Registre a venda central do RHub com cliente, turma, canal, responsável e participantes." />
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-900">Nova venda</h2>
-            <p className="text-sm text-slate-500">
-              Use os dados já cadastrados em clientes, ofertas, turmas e canais.
-            </p>
-          </div>
-        </div>
+      <Surface>
+        <SectionHeader title="Nova venda" description="Use os dados já cadastrados em clientes, ofertas, turmas e canais." />
+        <div className="p-5 sm:p-6">
         <FormularioVenda
           clientes={data.clientes}
           canais={data.canais}
           ofertas={data.ofertas}
           entregas={data.entregas}
         />
-      </section>
-
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-6 py-5">
-          <h2 className="text-xl font-semibold text-slate-900">Vendas registradas</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Lista resumida com cliente, status e participantes para acompanhar o pipeline.
-          </p>
         </div>
+      </Surface>
+
+      <Surface>
+        <SectionHeader title="Vendas registradas" description="Pipeline agrupado pelas etapas do ciclo do empenho, com cliente e resumo de cada venda." />
         <ListaVendas
           vendas={data.vendas}
           clientes={data.clientes}
@@ -138,75 +121,45 @@ export default async function VendasPage() {
           itens={data.itens}
           participantes={data.participantes}
         />
-      </section>
+      </Surface>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-900">Pagamentos</h2>
-            <p className="text-sm text-slate-500">
-              Registre a forma, o vencimento e o status de cada parcela da venda.
-            </p>
-          </div>
-        </div>
+      <Surface>
+        <SectionHeader title="Pagamentos" description="Registre a forma, o vencimento e o status de cada parcela da venda." />
+        <div className="p-5 sm:p-6">
         <FormularioPagamento vendas={data.vendas} />
-      </section>
-
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-6 py-5">
-          <h2 className="text-xl font-semibold text-slate-900">Pagamentos registrados</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Lista resumida com forma, vencimento, status e parcela.
-          </p>
         </div>
+      </Surface>
+
+      <Surface>
+        <SectionHeader title="Pagamentos registrados" description="Lista resumida com forma, vencimento, status e parcela." />
         <ListaPagamentos pagamentos={data.pagamentos} vendas={data.vendas} />
-      </section>
+      </Surface>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-900">Status do empenho</h2>
-            <p className="text-sm text-slate-500">
-              Avance uma venda pelo fluxo público ou privado permitido pelo PRD.
-            </p>
-          </div>
-        </div>
+      <Surface>
+        <SectionHeader title="Status do empenho" description="Avance uma venda pelo fluxo público ou privado permitido pelo PRD." />
+        <div className="p-5 sm:p-6">
         <FormularioStatusVenda vendas={data.vendas} />
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-900">Nota fiscal</h2>
-            <p className="text-sm text-slate-500">
-              Registre a NF na venda. A emissão continua manual no MVP.
-            </p>
-          </div>
         </div>
+      </Surface>
+
+      <Surface>
+        <SectionHeader title="Nota fiscal" description="Registre a NF na venda. A emissão continua manual no MVP." />
+        <div className="p-5 sm:p-6">
         <FormularioNotaFiscal vendas={data.vendas} />
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-5 flex items-center justify-between gap-4">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-900">Anexos da venda</h2>
-            <p className="text-sm text-slate-500">
-              Envie empenho, contrato e NF para armazenamento privado e download.
-            </p>
-          </div>
         </div>
+      </Surface>
+
+      <Surface>
+        <SectionHeader title="Anexos da venda" description="Envie empenho, contrato e NF para armazenamento privado e download." />
+        <div className="p-5 sm:p-6">
         <FormularioDocumento vendas={data.vendas} />
-      </section>
-
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-6 py-5">
-          <h2 className="text-xl font-semibold text-slate-900">Documentos registrados</h2>
-          <p className="mt-1 text-sm text-slate-500">
-            Lista resumida com tipo e arquivo vinculado à venda.
-          </p>
         </div>
+      </Surface>
+
+      <Surface>
+        <SectionHeader title="Documentos registrados" description="Lista resumida com tipo e arquivo vinculado à venda." />
         <ListaDocumentos documentos={data.documentos} vendas={data.vendas} />
-      </section>
+      </Surface>
     </div>
   );
 }

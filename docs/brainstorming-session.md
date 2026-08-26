@@ -1,5 +1,10 @@
 # Brainstorming Session: Diferenciação do RH Cursos Hub
 
+> **ARQUIVADO/OBSOLETO — NÃO USAR COMO ESCOPO ATUAL.** Esta sessão de
+> 2026-06-23 pertence à visão B2C/EdTech anterior e foi supersedida por
+> `docs/brainstorming-session-results.md` (redefinição interna de 2026-06-24).
+> O conteúdo é preservado como histórico de decisão.
+
 > **Data:** 2026-06-23
 > **Facilitador:** @analyst (Atlas)
 > **Participante:** Fundador (admin@rhcursos.com.br)
@@ -19,7 +24,7 @@ O Market Research identificou que o RH Cursos Hub entra num mercado grande (USD 
 
 **A dor que move o profissional de RH não é falta de conhecimento — é uma crise de identidade profissional.**
 
-> *"Faço trabalho operacional e ninguém me vê como estratégico."*
+> _"Faço trabalho operacional e ninguém me vê como estratégico."_
 
 Esta é uma dor de **status e percepção** (Jobs-to-be-Done social/emocional), não de conteúdo (funcional). Os concorrentes vendem **cursos** (resolvem o funcional). **Ninguém vende transformação de identidade** (operacional → estratégico). Território em aberto.
 
@@ -49,25 +54,26 @@ Acumula no PORTFÓLIO DE RH ESTRATÉGICO
 
 ### Categoria 1: Modelo de Produto (Core) ⭐ PRIORIZADO
 
-- **Projetos Guiados ("Faça com"):** Curso estruturado como projeto — ao final, o aluno construiu uma entrega real para a empresa dele (ex: "Implemente um programa de onboarding em 4 semanas"). *(escolhido)*
-- **Biblioteca de Templates Acionáveis:** Cada curso desbloqueia templates editáveis (políticas de RH, planilhas de turnover, plano de cargos, dashboards) adaptáveis ao trabalho. *(escolhido)*
-- **Portfólio de RH Estratégico:** O Hub monta ao longo do tempo um portfólio visual dos entregáveis do profissional — case acumulado para promoções e entrevistas. *(escolhido)*
+- **Projetos Guiados ("Faça com"):** Curso estruturado como projeto — ao final, o aluno construiu uma entrega real para a empresa dele (ex: "Implemente um programa de onboarding em 4 semanas"). _(escolhido)_
+- **Biblioteca de Templates Acionáveis:** Cada curso desbloqueia templates editáveis (políticas de RH, planilhas de turnover, plano de cargos, dashboards) adaptáveis ao trabalho. _(escolhido)_
+- **Portfólio de RH Estratégico:** O Hub monta ao longo do tempo um portfólio visual dos entregáveis do profissional — case acumulado para promoções e entrevistas. _(escolhido)_
 
 ### Categoria 2: Posicionamento de Marca
 
-- **Vender PROVA, não cursos:** Reposicionar de "aprenda RH estratégico" para "tenha evidências de que você é estratégico". *(validado)*
-- **Resultado na segunda-feira:** Toda formação termina com algo aplicável imediatamente no emprego atual. *(validado)*
+- **Vender PROVA, não cursos:** Reposicionar de "aprenda RH estratégico" para "tenha evidências de que você é estratégico". _(validado)_
+- **Resultado na segunda-feira:** Toda formação termina com algo aplicável imediatamente no emprego atual. _(validado)_
 
 ### Categoria 3: Descartado / Despriorizado
 
-- **Conselho de carreira entre pares (mentoria sênior→júnior):** Comunidade validando publicamente quem vira estratégico. *(descartado — foco é resultado individual, não validação social)*
-- **Certificação que a diretoria reconhece:** Selo externo de terceiros. *(despriorizado — preferência por evidência autoconstruída)*
+- **Conselho de carreira entre pares (mentoria sênior→júnior):** Comunidade validando publicamente quem vira estratégico. _(descartado — foco é resultado individual, não validação social)_
+- **Certificação que a diretoria reconhece:** Selo externo de terceiros. _(despriorizado — preferência por evidência autoconstruída)_
 
 ---
 
 ## Top Recomendações (Priorizadas)
 
 ### 1. Projetos Guiados como formato pedagógico do MVP ⭐
+
 - **Value:** 9/10 · **Effort:** 6/10 · **ROI:** Alto
 - **Por que importa:** É o coração do diferencial. Transforma "assistir aula" em "produzir resultado". Ataca diretamente a dor de identidade.
 - **Próximos passos:**
@@ -76,6 +82,7 @@ Acumula no PORTFÓLIO DE RH ESTRATÉGICO
   - Validar com 5–10 profissionais de RH se o entregável tem valor percebido.
 
 ### 2. Biblioteca de Templates Acionáveis ⭐
+
 - **Value:** 8/10 · **Effort:** 4/10 · **ROI:** Muito Alto (quick win)
 - **Por que importa:** Baixo esforço, alto valor percebido. Pode até ser isca freemium (combater concorrentes gratuitos identificados na pesquisa).
 - **Próximos passos:**
@@ -84,6 +91,7 @@ Acumula no PORTFÓLIO DE RH ESTRATÉGICO
   - Vincular cada template a um curso/projeto.
 
 ### 3. Portfólio de RH Estratégico (diferencial defensável) ⭐
+
 - **Value:** 9/10 · **Effort:** 7/10 · **ROI:** Alto (longo prazo)
 - **Por que importa:** É a vantagem **não-copiável** — quanto mais o profissional usa, mais valioso fica o portfólio dele (lock-in saudável, efeito de acúmulo). Pós-MVP.
 - **Próximos passos:**
@@ -92,6 +100,7 @@ Acumula no PORTFÓLIO DE RH ESTRATÉGICO
   - Roadmap para Fase 2 (não MVP).
 
 ### 4. Reposicionamento de marca: "Prova, não cursos"
+
 - **Value:** 8/10 · **Effort:** 3/10 · **ROI:** Muito Alto
 - **Por que importa:** Diferenciação de comunicação imediata, custo baixo. Separa o Hub de todos os concorrentes horizontais.
 - **Próximos passos:**
@@ -104,16 +113,17 @@ Acumula no PORTFÓLIO DE RH ESTRATÉGICO
 
 O brainstorming **refina o escopo do MVP** definido no Brief. O LMS (prioridade #1) não deve ser um LMS genérico — deve nascer com o DNA de **projetos guiados + templates acionáveis**:
 
-| Função (do Brief) | Refinamento da sessão |
-|-------------------|----------------------|
-| **LMS (core)** | Cursos = projetos guiados que produzem entregáveis |
-| **Templates** | Biblioteca acionável (parte do core, não extra) — possível freemium |
-| **Portfólio** | Fase 2 — o diferencial defensável de longo prazo |
-| Jobs/Carreiras | Fase 2 — conecta o "RH estratégico provado" a vagas |
-| Comunidade | Despriorizada como mentoria; reavaliar formato |
+| Função (do Brief) | Refinamento da sessão                                               |
+| ----------------- | ------------------------------------------------------------------- |
+| **LMS (core)**    | Cursos = projetos guiados que produzem entregáveis                  |
+| **Templates**     | Biblioteca acionável (parte do core, não extra) — possível freemium |
+| **Portfólio**     | Fase 2 — o diferencial defensável de longo prazo                    |
+| Jobs/Carreiras    | Fase 2 — conecta o "RH estratégico provado" a vagas                 |
+| Comunidade        | Despriorizada como mentoria; reavaliar formato                      |
 
 **Tese de posicionamento consolidada:**
-> *"O RH Cursos Hub transforma profissionais de RH operacionais em estratégicos — não com mais cursos, mas com projetos que viram entregáveis reais e prova de valor."*
+
+> _"O RH Cursos Hub transforma profissionais de RH operacionais em estratégicos — não com mais cursos, mas com projetos que viram entregáveis reais e prova de valor."_
 
 ---
 
@@ -137,4 +147,4 @@ O brainstorming **refina o escopo do MVP** definido no Brief. O LMS (prioridade 
 
 ---
 
-*Gerado por @analyst (Atlas) via AIOX Brainstorming Facilitation — 2026-06-23*
+_Gerado por @analyst (Atlas) via AIOX Brainstorming Facilitation — 2026-06-23_

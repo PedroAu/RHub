@@ -37,7 +37,7 @@ export function ResumoCapacidade({ relatorio }: { relatorio: RelatorioCapacidade
           return (
             <article
               key={item.area}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+              className="rhub-surface p-4"
             >
               <div className="flex items-start justify-between gap-3">
                 <div>
@@ -66,15 +66,17 @@ export function ResumoCapacidade({ relatorio }: { relatorio: RelatorioCapacidade
         })}
       </section>
 
-      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
-        <div className="border-b border-slate-200 px-6 py-5">
-          <h2 className="text-xl font-semibold text-slate-900">Detalhamento da capacidade</h2>
-          <p className="mt-1 text-sm text-slate-500">
+      <section className="rhub-surface">
+        <div className="rhub-section-header">
+          <div>
+          <h2 className="rhub-section-title">Detalhamento da capacidade</h2>
+          <p className="rhub-section-description">
             A meta produtiva corresponde a 80% da capacidade disponível.
           </p>
+          </div>
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[1040px]">
+          <table className="rhub-table min-w-[1040px]">
             <thead>
               <tr className="border-b border-slate-200 bg-slate-50">
                 <th className="px-4 py-3 text-left text-sm font-semibold text-slate-900">Área</th>

@@ -1,6 +1,6 @@
-import { createServerClient } from '@supabase/ssr';
-import { cookies } from 'next/headers';
-import { redirect } from 'next/navigation';
+import { createServerClient } from "@supabase/ssr";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
 
 interface AuthenticatedUser {
   id: string;
@@ -20,33 +20,41 @@ export async function requireAuth(): Promise<AuthenticatedUser> {
           return cookieStore.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
-          );
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options),
+            );
+          } catch {
+            // Server Components cannot always write cookies. Middleware owns
+            // the refresh lifecycle and persists them on the response.
+          }
         },
       },
-    }
+    },
   );
 
-  const { data: { session } } = await supabase.auth.getSession();
+  const {
+    data: { user },
+    error: authError,
+  } = await supabase.auth.getUser();
 
-  if (!session?.user) {
-    redirect('/login');
+  if (authError || !user) {
+    redirect("/login");
   }
 
   const { data: profile, error } = await supabase
-    .from('profiles')
-    .select('papel')
-    .eq('id', session.user.id)
+    .from("profiles")
+    .select("papel")
+    .eq("id", user.id)
     .single();
 
   if (error || !profile) {
-    redirect('/login');
+    redirect("/login");
   }
 
   return {
-    id: session.user.id,
-    email: session.user.email || '',
+    id: user.id,
+    email: user.email || "",
     papel: profile.papel,
   };
 }
@@ -64,30 +72,38 @@ export async function getCurrentUser(): Promise<AuthenticatedUser | null> {
             return cookieStore.getAll();
           },
           setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value, options }) =>
-              cookieStore.set(name, value, options)
-            );
+            try {
+              cookiesToSet.forEach(({ name, value, options }) =>
+                cookieStore.set(name, value, options),
+              );
+            } catch {
+              // Server Components cannot always write cookies. Middleware owns
+              // the refresh lifecycle and persists them on the response.
+            }
           },
         },
-      }
+      },
     );
 
-    const { data: { session } } = await supabase.auth.getSession();
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
 
-    if (!session?.user) {
+    if (authError || !user) {
       return null;
     }
 
     const { data: profile } = await supabase
-      .from('profiles')
-      .select('papel')
-      .eq('id', session.user.id)
+      .from("profiles")
+      .select("papel")
+      .eq("id", user.id)
       .single();
 
     return {
-      id: session.user.id,
-      email: session.user.email || '',
-      papel: profile?.papel || 'unknown',
+      id: user.id,
+      email: user.email || "",
+      papel: profile?.papel || "unknown",
     };
   } catch (error) {
     return null;

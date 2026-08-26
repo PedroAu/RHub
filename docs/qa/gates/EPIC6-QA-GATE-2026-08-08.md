@@ -16,7 +16,7 @@ O gate final foi executado sobre a working tree atual e as migrations limpas. N�
 | `supabase db reset --local --no-seed` | PASS — migrations 0000–0013 aplicadas em banco limpo |
 | `npm run test:integration:knowledge` | PASS — 1/1 teste, incluindo RLS, replay/rotação, quota, purge e append-only |
 | `npm test` | PASS — web 69 passed, knowledge 12 passed; 15 testes web skipped pré-existentes |
-| `npm run lint` | PASS — somente avisos de acessibilidade já existentes |
+| `npm run lint` | PASS — na execução de 2026-08-08, somente avisos de acessibilidade já existentes; esses avisos foram encerrados por lint limpo em 2026-08-10 |
 | `npm run typecheck` | PASS |
 | `npm run build` | PASS |
 | `supabase db lint --local` | PASS — sem schema errors |
@@ -39,7 +39,7 @@ O gate final foi executado sobre a working tree atual e as migrations limpas. N�
 
 ## Achados e recomendações
 
-`top_issues: []` para o gate. Os avisos de acessibilidade do lint são anteriores ao Epic 6 e não alteram o veredito. A medição de capacidade Free em produção e a decisão de expansão do corpus continuam decisões de produto/ambiente, não bloqueios de qualidade do código do piloto.
+`top_issues: []` para o gate. Os avisos de acessibilidade registrados na execução histórica eram anteriores ao Epic 6 e não alteravam o veredito; a rodada posterior de lint limpo os encerrou. A medição de capacidade Free em produção e a decisão de expansão do corpus continuam decisões de produto/ambiente, não bloqueios de qualidade do código do piloto.
 
 As seções `QA Results` das quatro stories foram atualizadas com este veredito; status, ACs, tasks, Dev Agent Record, Change Log e File List permaneceram inalterados.
 

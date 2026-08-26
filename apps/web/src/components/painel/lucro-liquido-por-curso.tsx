@@ -29,7 +29,7 @@ export function LucroLiquidoPorCursoTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[980px]">
+      <table className="rhub-table min-w-[980px]">
         <thead>
           <tr className="border-b border-slate-200">
             <th className="px-4 py-3 text-left text-sm font-semibold text-slate-900">Curso</th>
@@ -43,14 +43,14 @@ export function LucroLiquidoPorCursoTable({
           {cursos.map((curso) => (
             <tr key={curso.oferta_id} className="border-b border-slate-100 hover:bg-slate-50/70">
               <td className="px-4 py-4 text-sm font-medium text-slate-900">{curso.curso}</td>
-              <td className="px-4 py-4 text-sm text-slate-700">{formatCurrency(curso.receita_paga)}</td>
-              <td className="px-4 py-4 text-sm text-slate-700">
+              <td className="px-4 py-4 text-right text-sm text-slate-700 tabular-nums">{formatCurrency(curso.receita_paga)}</td>
+              <td className="px-4 py-4 text-right text-sm text-slate-700 tabular-nums">
                 {formatCurrency(curso.margem_contribuicao)}
               </td>
-              <td className="px-4 py-4 text-sm text-amber-700">
+              <td className="px-4 py-4 text-right text-sm text-amber-700 tabular-nums">
                 {formatCurrency(curso.overhead_rateado)}
               </td>
-              <td className="px-4 py-4 text-sm font-semibold text-cyan-800">
+              <td className="px-4 py-4 text-right text-sm font-semibold text-cyan-800 tabular-nums">
                 {formatCurrency(curso.lucro_liquido)}
               </td>
             </tr>

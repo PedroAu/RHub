@@ -51,6 +51,8 @@ jobs:
     name: Supabase migrations, RLS and all integration suites
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      SUPABASE_INTEGRATION_RESET: '1'
 
     steps:
       - name: Checkout
@@ -83,6 +85,9 @@ jobs:
 
       - name: Run knowledge warehouse integration
         run: npm run test:integration:knowledge
+
+      - name: Run EMAIL integration
+        run: npm run test:integration:email
 
       - name: Lint database schemas and functions
         run: supabase db lint --local

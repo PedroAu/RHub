@@ -33,19 +33,19 @@ export function ListaCronograma({
   );
 
   return (
-    <div className="bg-white rounded-lg shadow">
+    <div className="rhub-surface">
       <div className="p-6">
         {Object.keys(cronogramPorMes).length === 0 ? (
-          <div className="text-center py-12">
-            <p className="text-gray-500">Nenhuma turma no período selecionado</p>
+          <div className="rhub-empty-state">
+            <p className="text-slate-500">Nenhuma turma no período selecionado</p>
           </div>
         ) : (
-          <div className="space-y-8">
+          <div className="space-y-6">
             {Object.entries(cronogramPorMes)
               .sort(([mesA], [mesB]) => Number(mesA) - Number(mesB))
               .map(([mes, entregas]) => (
                 <div key={mes}>
-                  <h3 className="text-lg font-semibold text-gray-900 mb-4">
+                  <h3 className="text-base font-semibold text-slate-900 mb-3">
                     {MESES[Number(mes)]} de {ano}
                   </h3>
                   <div className="space-y-3">
@@ -58,10 +58,10 @@ export function ListaCronograma({
                         <Link
                           key={entrega.id}
                           href={`/catalogo/turmas/${entrega.id}`}
-                          className="flex items-start gap-4 p-4 border border-gray-200 rounded-lg hover:bg-gray-50"
+                          className="flex items-start gap-4 rounded-md border border-slate-200 p-3 transition-colors hover:bg-slate-50"
                         >
                           <div className="flex-1">
-                            <h4 className="font-medium text-gray-900">
+                            <h4 className="font-medium text-slate-900">
                               {entrega.nome_oferta}
                             </h4>
                             <div className="flex flex-wrap gap-3 mt-2 text-sm text-gray-600">

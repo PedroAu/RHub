@@ -1,0 +1,432 @@
+{
+  "storyId": "EMAIL-1",
+  "status": "Approved",
+  "approvedAt": "2026-08-20",
+  "approvedBy": "@po (Pax)",
+  "source": "docs/prd-email-marketing-particular.md",
+  "decisionSource": "Confirmação do solicitante em 2026-08-20",
+  "productDecisions": [
+    {
+      "id": "D-01",
+      "description": "Módulo do RHub existente, single-user, sem SaaS, equipes, billing ou multi-tenant."
+    },
+    { "id": "D-02", "description": "Suportar 15.000 contatos." },
+    {
+      "id": "D-03",
+      "description": "15.000 envios/mês agregados; ao atingir o limite, alertar e bloquear novos envios até confirmação manual."
+    },
+    {
+      "id": "D-04",
+      "description": "Amazon SES no MVP; subdomínio dedicado autenticado antes do piloto."
+    },
+    {
+      "id": "D-05",
+      "description": "Entradas por CSV, cadastro manual e formulário próprio incorporável."
+    },
+    {
+      "id": "D-06",
+      "description": "Editor mínimo com texto, imagem, botão, colunas, divisor, espaçamento, links sociais, preview desktop/mobile e variáveis; sem HTML direto."
+    },
+    {
+      "id": "D-07",
+      "description": "Automações v1: novo contato, tag adicionada e data programada; ações enviar, esperar e encerrar."
+    },
+    {
+      "id": "D-08",
+      "description": "Transacional por endpoint/CLI autenticado com event_type, recipient, template, variables e idempotency_key; p95 de aceite <= 2 min."
+    },
+    {
+      "id": "D-09",
+      "description": "Deduplicação por e-mail normalizado; inválidos com relatório; existentes atualizados somente por opção explícita."
+    },
+    {
+      "id": "D-10",
+      "description": "Segmentação por lista, tags, status e origem; campanhas agendadas."
+    },
+    {
+      "id": "D-11",
+      "description": "Estados queued, sent, delivered, bounced, complaint, unsubscribed e failed."
+    },
+    {
+      "id": "D-12",
+      "description": "Consentimento/proveniência, descadastro, supressão automática de hard bounce/complaint, retenção 24 meses, exportação e exclusão."
+    }
+  ],
+  "functional": [
+    {
+      "id": "FR-01",
+      "description": "Operar para um único operador autenticado do RHub.",
+      "priority": "P0",
+      "childStories": ["EMAIL-2"]
+    },
+    {
+      "id": "FR-02",
+      "description": "Manter até 15.000 contatos únicos.",
+      "priority": "P0",
+      "childStories": ["EMAIL-2"]
+    },
+    {
+      "id": "FR-03",
+      "description": "Cadastrar contatos manualmente.",
+      "priority": "P0",
+      "childStories": ["EMAIL-2"]
+    },
+    {
+      "id": "FR-04",
+      "description": "Importar CSV com relatório de aceitos, inválidos, duplicados e atualizados.",
+      "priority": "P0",
+      "childStories": ["EMAIL-2"]
+    },
+    {
+      "id": "FR-05",
+      "description": "Receber contatos por formulário próprio incorporável.",
+      "priority": "P0",
+      "childStories": ["EMAIL-6"]
+    },
+    {
+      "id": "FR-06",
+      "description": "Normalizar e-mail antes da deduplicação.",
+      "priority": "P0",
+      "childStories": ["EMAIL-2", "EMAIL-6"]
+    },
+    {
+      "id": "FR-07",
+      "description": "Atualizar existentes somente por opção explícita.",
+      "priority": "P0",
+      "childStories": ["EMAIL-2", "EMAIL-6"]
+    },
+    {
+      "id": "FR-08",
+      "description": "Registrar consentimento e proveniência.",
+      "priority": "P0",
+      "childStories": ["EMAIL-2", "EMAIL-6", "EMAIL-9"]
+    },
+    {
+      "id": "FR-09",
+      "description": "Segmentar por lista, tags, status e origem.",
+      "priority": "P0",
+      "childStories": ["EMAIL-5"]
+    },
+    {
+      "id": "FR-10",
+      "description": "Criar campanhas imediatas ou agendadas.",
+      "priority": "P0",
+      "childStories": ["EMAIL-5"]
+    },
+    {
+      "id": "FR-11",
+      "description": "Manter snapshot de público e conteúdo por campanha.",
+      "priority": "P0",
+      "childStories": ["EMAIL-5"]
+    },
+    {
+      "id": "FR-12",
+      "description": "Registrar estado por destinatário nos sete estados definidos.",
+      "priority": "P0",
+      "childStories": ["EMAIL-3", "EMAIL-5", "EMAIL-7", "EMAIL-8", "EMAIL-9"]
+    },
+    {
+      "id": "FR-13",
+      "description": "Impedir novo envio promocional a descadastrados.",
+      "priority": "P0",
+      "childStories": ["EMAIL-9"]
+    },
+    {
+      "id": "FR-14",
+      "description": "Editor visual com blocos mínimos confirmados.",
+      "priority": "P0",
+      "childStories": ["EMAIL-4"]
+    },
+    {
+      "id": "FR-15",
+      "description": "Variáveis sem HTML direto no fluxo básico.",
+      "priority": "P0",
+      "childStories": ["EMAIL-4"]
+    },
+    {
+      "id": "FR-16",
+      "description": "Preview desktop e mobile.",
+      "priority": "P0",
+      "childStories": ["EMAIL-4"]
+    },
+    {
+      "id": "FR-17",
+      "description": "Preservar rascunho salvo e reaberto.",
+      "priority": "P0",
+      "childStories": ["EMAIL-4"]
+    },
+    {
+      "id": "FR-18",
+      "description": "Automação por novo contato.",
+      "priority": "P0",
+      "childStories": ["EMAIL-7"]
+    },
+    {
+      "id": "FR-19",
+      "description": "Automação por tag adicionada.",
+      "priority": "P0",
+      "childStories": ["EMAIL-7"]
+    },
+    {
+      "id": "FR-20",
+      "description": "Automação por data programada.",
+      "priority": "P0",
+      "childStories": ["EMAIL-7"]
+    },
+    {
+      "id": "FR-21",
+      "description": "Ações v1: enviar, esperar e encerrar.",
+      "priority": "P0",
+      "childStories": ["EMAIL-7"]
+    },
+    {
+      "id": "FR-22",
+      "description": "Execução de automação rastreável e idempotente.",
+      "priority": "P0",
+      "childStories": ["EMAIL-7"]
+    },
+    {
+      "id": "FR-23",
+      "description": "Endpoint e CLI transacionais autenticados.",
+      "priority": "P0",
+      "childStories": ["EMAIL-8"]
+    },
+    {
+      "id": "FR-24",
+      "description": "Contrato exige event_type, recipient, template, variables e idempotency_key.",
+      "priority": "P0",
+      "childStories": ["EMAIL-8"]
+    },
+    {
+      "id": "FR-25",
+      "description": "Chave idempotente não produz duplicidade.",
+      "priority": "P0",
+      "childStories": ["EMAIL-8"]
+    },
+    {
+      "id": "FR-26",
+      "description": "Resultado transacional consultável.",
+      "priority": "P0",
+      "childStories": ["EMAIL-8", "EMAIL-9"]
+    },
+    {
+      "id": "FR-27",
+      "description": "Usar Amazon SES no MVP.",
+      "priority": "P0",
+      "childStories": ["EMAIL-3"]
+    },
+    {
+      "id": "FR-28",
+      "description": "Subdomínio dedicado autenticado antes do piloto.",
+      "priority": "P0",
+      "childStories": ["EMAIL-3", "EMAIL-9"]
+    },
+    {
+      "id": "FR-29",
+      "description": "Contabilizar 15.000 envios mensais agregados.",
+      "priority": "P0",
+      "childStories": ["EMAIL-5", "EMAIL-9"]
+    },
+    {
+      "id": "FR-30",
+      "description": "Alertar e bloquear acima do limite até confirmação manual.",
+      "priority": "P0",
+      "childStories": ["EMAIL-5", "EMAIL-9"]
+    },
+    {
+      "id": "FR-31",
+      "description": "Hard bounce/complaint entram em supressão automática.",
+      "priority": "P0",
+      "childStories": ["EMAIL-3", "EMAIL-9"]
+    },
+    {
+      "id": "FR-32",
+      "description": "Consultar estados, falhas, bounces, complaints, descadastros e métricas básicas.",
+      "priority": "P0",
+      "childStories": ["EMAIL-9"]
+    },
+    {
+      "id": "FR-33",
+      "description": "Exportar e excluir dados conforme política de retenção.",
+      "priority": "P0",
+      "childStories": ["EMAIL-2", "EMAIL-9"]
+    },
+    {
+      "id": "FR-34",
+      "description": "Definir campos personalizados e preferências por categoria.",
+      "priority": "P0",
+      "childStories": ["EMAIL-2"]
+    },
+    {
+      "id": "FR-35",
+      "description": "Aplicar frequency cap por contato antes de enfileirar um envio elegível.",
+      "priority": "P0",
+      "childStories": ["EMAIL-2", "EMAIL-5", "EMAIL-7"]
+    },
+    {
+      "id": "FR-36",
+      "description": "Salvar e recalcular segmentos dinâmicos por atributos e eventos sem duplicar contatos.",
+      "priority": "P0",
+      "childStories": ["EMAIL-2", "EMAIL-5"]
+    },
+    {
+      "id": "FR-37",
+      "description": "Executar preflight/checklist de remetente, assunto, links, variáveis, supressão, audiência e limite antes da confirmação.",
+      "priority": "P0",
+      "childStories": ["EMAIL-5"]
+    },
+    {
+      "id": "FR-38",
+      "description": "Executar dry-run sem envio e enviar somente para test audience explicitamente confirmada.",
+      "priority": "P0",
+      "childStories": ["EMAIL-5"]
+    },
+    {
+      "id": "FR-39",
+      "description": "Duplicar campanha preservando snapshot de origem imutável e novo identificador.",
+      "priority": "P0",
+      "childStories": ["EMAIL-5"]
+    },
+    {
+      "id": "FR-40",
+      "description": "Suportar lifecycle de automação draft, active, paused e ended com transições auditáveis.",
+      "priority": "P0",
+      "childStories": ["EMAIL-7"]
+    },
+    {
+      "id": "FR-41",
+      "description": "Declarar objetivo, critérios de saída, política de reentrada e timeline da automação.",
+      "priority": "P0",
+      "childStories": ["EMAIL-7"]
+    },
+    {
+      "id": "FR-42",
+      "description": "Registrar passo atual, objetivo, saída, reentrada e timeline por contato sem duplicar ações.",
+      "priority": "P0",
+      "childStories": ["EMAIL-7"]
+    },
+    {
+      "id": "FR-43",
+      "description": "Consultar painel de entregabilidade e engajamento por período, campanha e segmento.",
+      "priority": "P0",
+      "childStories": ["EMAIL-9"]
+    },
+    {
+      "id": "FR-44",
+      "description": "Formar segmento determinístico de inativos e iniciar reengajamento respeitando supressão, descadastro e limite.",
+      "priority": "P0",
+      "childStories": ["EMAIL-9"]
+    },
+    {
+      "id": "FR-45",
+      "description": "O backlog deve especificar testes A/B de assunto e conteúdo antes de qualquer implementação.",
+      "priority": "P1",
+      "childStories": ["EMAIL-10"]
+    },
+    {
+      "id": "FR-46",
+      "description": "O backlog deve especificar conversão e atribuição de campanhas e reengajamento, incluindo contrato de eventos e janela, antes de qualquer implementação.",
+      "priority": "P1",
+      "childStories": ["EMAIL-10"]
+    },
+    {
+      "id": "FR-47",
+      "description": "O backlog deve especificar webhooks e integrações externas, incluindo autenticação, retry, idempotência e privacidade, antes de qualquer implementação.",
+      "priority": "P1",
+      "childStories": ["EMAIL-10"]
+    }
+  ],
+  "nonFunctional": [
+    {
+      "id": "NFR-01",
+      "category": "capacity",
+      "metric": "15.000 contatos únicos",
+      "childStories": ["EMAIL-2"]
+    },
+    {
+      "id": "NFR-02",
+      "category": "limit",
+      "metric": "bloqueio fail-closed acima de 15.000 envios/mês e confirmação auditável",
+      "childStories": ["EMAIL-5", "EMAIL-9"]
+    },
+    {
+      "id": "NFR-03",
+      "category": "latency",
+      "metric": "p95 de aceite transacional <= 2 min",
+      "childStories": ["EMAIL-8"]
+    },
+    {
+      "id": "NFR-04",
+      "category": "reliability",
+      "metric": "zero duplicidade para retry/chave idempotente",
+      "childStories": ["EMAIL-5", "EMAIL-7", "EMAIL-8"]
+    },
+    {
+      "id": "NFR-05",
+      "category": "privacy",
+      "metric": "retenção 24 meses, exportação/exclusão e supressão verificáveis",
+      "childStories": ["EMAIL-2", "EMAIL-9"]
+    },
+    {
+      "id": "NFR-06",
+      "category": "security",
+      "metric": "Auth/RLS e segredos somente server-side",
+      "childStories": ["EMAIL-2", "EMAIL-3", "EMAIL-6", "EMAIL-8"]
+    },
+    {
+      "id": "NFR-07",
+      "category": "deliverability",
+      "metric": "subdomínio autenticado e eventos SES no piloto",
+      "childStories": ["EMAIL-3", "EMAIL-9"]
+    },
+    {
+      "id": "NFR-08",
+      "category": "observability",
+      "metric": "estado/origem/erro consultável por envio",
+      "childStories": ["EMAIL-3", "EMAIL-5", "EMAIL-7", "EMAIL-8", "EMAIL-9"]
+    },
+    {
+      "id": "NFR-09",
+      "category": "cli-first",
+      "metric": "domínio operável por CLI antes da UI",
+      "childStories": [
+        "EMAIL-2",
+        "EMAIL-4",
+        "EMAIL-5",
+        "EMAIL-7",
+        "EMAIL-8",
+        "EMAIL-9"
+      ]
+    },
+    {
+      "id": "NFR-10",
+      "category": "compatibility",
+      "metric": "sem regressão fora do módulo EMAIL",
+      "childStories": ["EMAIL-2", "EMAIL-9"]
+    },
+    {
+      "id": "NFR-11",
+      "category": "preflight",
+      "metric": "dry-run, checklist e test audience bloqueiam envio real sem confirmação explícita ou diante de falha bloqueante",
+      "childStories": ["EMAIL-5"]
+    },
+    {
+      "id": "NFR-12",
+      "category": "frequency",
+      "metric": "preferências e frequency cap avaliados deterministicamente antes de cada enfileiramento",
+      "childStories": ["EMAIL-2", "EMAIL-5", "EMAIL-7"]
+    },
+    {
+      "id": "NFR-13",
+      "category": "audit",
+      "metric": "versões, duplicações, lifecycle, objetivo, saída, reentrada, timeline e reengajamento rastreáveis",
+      "childStories": ["EMAIL-4", "EMAIL-5", "EMAIL-7", "EMAIL-9"]
+    }
+  ],
+  "openQuestions": [],
+  "implementationNotes": [
+    "Decisões físicas não bloqueantes (nomes de tabelas, scheduler/runner concreto, formato interno do editor e autenticação server-side) são avaliadas pelo executor e quality gate de cada child story.",
+    "Nenhuma decisão física pode alterar o contrato de produto sem nova aprovação do @po.",
+    "A/B, conversão/atribuição e webhooks/integrations permanecem P1 em EMAIL-10 e não autorizam implementação no MVP."
+  ]
+}

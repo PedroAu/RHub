@@ -1,0 +1,50 @@
+[
+  {
+    "fact_id": "10000000-0000-4000-8000-000000000001",
+    "fact_code": "net_amount",
+    "category_code": "nfe_xml",
+    "value_kind": "numeric",
+    "numeric_value": 1000,
+    "confidence": 0.95,
+    "validation_status": "validated",
+    "sensitivity": "restricted",
+    "document_id": "20000000-0000-4000-8000-000000000001",
+    "document_version_id": "30000000-0000-4000-8000-000000000001",
+    "source_path": "NFe/2025/01.xml",
+    "period_start": "2025-01-15",
+    "period_end": "2025-01-15",
+    "created_at": "2025-01-20T00:00:00.000Z"
+  },
+  {
+    "fact_id": "10000000-0000-4000-8000-000000000002",
+    "fact_code": "net_amount",
+    "category_code": "nfe_xml",
+    "value_kind": "numeric",
+    "numeric_value": 1500,
+    "confidence": 0.95,
+    "validation_status": "validated",
+    "sensitivity": "restricted",
+    "document_id": "20000000-0000-4000-8000-000000000002",
+    "document_version_id": "30000000-0000-4000-8000-000000000002",
+    "source_path": "NFe/2025/02.xml",
+    "period_start": "2025-02-15",
+    "period_end": "2025-02-15",
+    "created_at": "2025-02-20T00:00:00.000Z"
+  },
+  {
+    "fact_id": "10000000-0000-4000-8000-000000000003",
+    "fact_code": "net_amount",
+    "category_code": "nfe_xml",
+    "value_kind": "numeric",
+    "numeric_value": 2000,
+    "confidence": 0.95,
+    "validation_status": "pending",
+    "sensitivity": "restricted",
+    "document_id": "20000000-0000-4000-8000-000000000003",
+    "document_version_id": "30000000-0000-4000-8000-000000000003",
+    "source_path": "NFe/2025/03-pendente.xml",
+    "period_start": "2025-03-15",
+    "period_end": "2025-03-15",
+    "created_at": "2025-03-20T00:00:00.000Z"
+  }
+]

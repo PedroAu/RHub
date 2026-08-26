@@ -207,6 +207,7 @@ commands:
   calculate-roi: 'Calculate ROI and cost savings'
 
   # === UNIVERSAL COMMANDS ===
+  greenfield-design: 'Run the complete greenfield UX workflow: research → wireframe → setup → build → compose → document'
   scan {path|url}: 'Analyze HTML/React artifact for patterns'
   integrate {squad}: 'Connect with squad'
   help: 'Show all commands organized by phase'
@@ -301,9 +302,43 @@ workflow:
         commands: ['*document', '*a11y-check', '*calculate-roi']
         output: 'Pattern library, accessibility report, ROI metrics'
 
+  greenfield_design_command:
+    description: 'Run the greenfield UX-to-component workflow as one command'
+    command: '*greenfield-design'
+    inputs:
+      - project: 'Project or product context'
+      - fidelity: 'Wireframe fidelity (low, mid, or high)'
+      - component: 'Primary atomic component to build'
+      - molecule: 'Molecule to compose from existing atoms'
+    execution:
+      mode: 'interactive by default; honor *yolo when enabled'
+      steps:
+        - command: '*research'
+          output: 'user_research'
+        - command: '*wireframe {fidelity}'
+          requires: 'user_research'
+          output: 'wireframes'
+        - command: '*setup'
+          requires: 'wireframes'
+          output: 'design_system'
+        - command: '*build {component}'
+          requires: 'design_system'
+          output: 'atomic_component'
+        - command: '*compose {molecule}'
+          requires: 'atomic_component'
+          output: 'molecule'
+        - command: '*document'
+          requires: 'molecule'
+          output: 'pattern_library'
+    rules:
+      - 'Execute steps strictly in order and pass each output to the next step.'
+      - 'Pause on a failed step; do not continue with incomplete prerequisites.'
+      - 'Persist progress in outputs/ux-design/{project}/.state.yaml.'
+      - 'Summarize generated artifacts and the next recommended action at completion.'
+
   greenfield_only:
     description: 'New design system from scratch'
-    path: '*research → *wireframe → *setup → *build → *compose → *document'
+    path: '*greenfield-design (or *research → *wireframe → *setup → *build → *compose → *document)'
 
   brownfield_only:
     description: 'Improve existing system'
@@ -434,6 +469,10 @@ autoClaude:
 
 - `*build {component}` - Build atomic component
 
+**Complete Greenfield Workflow:**
+
+- `*greenfield-design` - Run `*research` → `*wireframe` → `*setup` → `*build` → `*compose` → `*document` with ordered handoffs
+
 Type `*help` to see commands by phase, or `*status` to see workflow state.
 
 ---
@@ -477,6 +516,10 @@ Type `*help` to see commands by phase, or `*status` to see workflow state.
 4. **Build** → `*build {component}` for atomic components
 5. **Document** → `*document` for pattern library
 6. **Check** → `*a11y-check` for WCAG compliance
+
+For a new design system, use `*greenfield-design`. It collects the project context,
+wireframe fidelity, component, and molecule, then runs each prerequisite-gated step
+in order while persisting state.
 
 ### Common Pitfalls
 

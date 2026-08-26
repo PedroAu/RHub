@@ -31,6 +31,7 @@ const categoriaDespesaNaoDiretaSchema = z.enum([
   'impostos',
   'outro',
 ]);
+const registroFinanceiroIdSchema = z.string().uuid();
 
 const custoDiretoBaseSchema = z.object({
   entrega_id: z.string().uuid(),
@@ -238,6 +239,7 @@ export async function editarCustoDireto(
   input: EditarCustoDiretoInput,
   options: FinanceiroServiceOptions = {}
 ): Promise<CustoDireto> {
+  const validatedId = registroFinanceiroIdSchema.parse(id);
   const validated = EditarCustoDiretoSchema.parse(input);
   const supabase = await getSupabaseClient(options.client);
   const payload: CustoDiretoUpdate = {};
@@ -246,12 +248,30 @@ export async function editarCustoDireto(
   if (validated.descricao !== undefined) payload.descricao = normalizarTexto(validated.descricao);
   if (validated.valor !== undefined) payload.valor = validated.valor;
   if (validated.data !== undefined) payload.data = normalizarData(validated.data) ?? undefined;
-  const { data, error } = await supabase.from('custo_direto').update(payload).eq('id', id).select().single();
+  const { data, error } = await supabase.from('custo_direto').update(payload).eq('id', validatedId).select().single();
   if (error) {
     console.error('Erro ao editar custo direto:', error);
     throw error;
   }
   return data;
+}
+
+export async function excluirCustoDireto(
+  id: string,
+  options: FinanceiroServiceOptions = {}
+): Promise<void> {
+  const validatedId = registroFinanceiroIdSchema.parse(id);
+  const supabase = await getSupabaseClient(options.client);
+  const { error } = await supabase
+    .from('custo_direto')
+    .delete()
+    .eq('id', validatedId)
+    .select('id')
+    .single();
+  if (error) {
+    console.error('Erro ao excluir custo direto:', error);
+    throw error;
+  }
 }
 
 export async function listarDespesasNaoDiretas(
@@ -300,6 +320,7 @@ export async function editarDespesaNaoDireta(
   input: EditarDespesaNaoDiretaInput,
   options: FinanceiroServiceOptions = {}
 ): Promise<DespesaNaoDireta> {
+  const validatedId = registroFinanceiroIdSchema.parse(id);
   const validated = EditarDespesaNaoDiretaSchema.parse(input);
   const supabase = await getSupabaseClient(options.client);
   const payload: DespesaNaoDiretaUpdate = {};
@@ -312,7 +333,7 @@ export async function editarDespesaNaoDireta(
   const { data, error } = await supabase
     .from('despesa_nao_direta')
     .update(payload)
-    .eq('id', id)
+    .eq('id', validatedId)
     .select()
     .single();
   if (error) {
@@ -320,6 +341,24 @@ export async function editarDespesaNaoDireta(
     throw error;
   }
   return data;
+}
+
+export async function excluirDespesaNaoDireta(
+  id: string,
+  options: FinanceiroServiceOptions = {}
+): Promise<void> {
+  const validatedId = registroFinanceiroIdSchema.parse(id);
+  const supabase = await getSupabaseClient(options.client);
+  const { error } = await supabase
+    .from('despesa_nao_direta')
+    .delete()
+    .eq('id', validatedId)
+    .select('id')
+    .single();
+  if (error) {
+    console.error('Erro ao excluir despesa não direta:', error);
+    throw error;
+  }
 }
 
 export async function listarMargemPorEntrega(

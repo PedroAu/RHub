@@ -1,0 +1,29 @@
+{
+  "storyId": "EMAIL-1",
+  "assessedAt": "2026-08-20T18:30:00-03:00",
+  "assessedBy": "@pm + @po",
+  "status": "Approved",
+  "assessmentStatus": "approved-for-decomposition",
+  "result": "COMPLEX",
+  "totalScore": 24,
+  "dimensions": {
+    "scope": {"score": 5, "notes": "A iniciativa atravessa contatos, editor, campanhas, automações, transacional, formulário, transporte, observabilidade, UI e testes; foi decomposta em oito child stories."},
+    "integration": {"score": 5, "notes": "SES, subdomínio, eventos, formulário incorporável e contratos autenticados exigem integração por adapters e gates específicos."},
+    "infrastructure": {"score": 5, "notes": "Exige schema/RLS, processamento assíncrono dentro do monólito, credenciais SES, DNS e piloto; ações externas estão explicitadas."},
+    "knowledge": {"score": 4, "notes": "Entregabilidade, editor de e-mail, idempotência e estados são novos no módulo; fontes técnicas estão referenciadas no PRD/arquitetura."},
+    "risk": {"score": 5, "notes": "Envio duplicado/indevido, reputação, privacidade, limite de volume e falha de eventos têm gates e critérios nas child stories."}
+  },
+  "decomposition": {
+    "complete": true,
+    "canonicalStories": ["EMAIL-2", "EMAIL-3", "EMAIL-4", "EMAIL-5", "EMAIL-6", "EMAIL-7", "EMAIL-8", "EMAIL-9"],
+    "location": "docs/stories/",
+    "parentNotImplementable": true
+  },
+  "resolvedDecisions": ["D-01", "D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-08", "D-09", "D-10", "D-11", "D-12"],
+  "residualTechnicalGates": [
+    "@architect review of child-story contracts and concrete runner/scheduler",
+    "operator provisioning of AWS account, dedicated subdomain and DNS",
+    "@qa execution after child implementation"
+  ],
+  "estimatedEffort": "Child-story estimates: EMAIL-2/3/4/5/7/9 L; EMAIL-6/8 M. Parent effort is planning-only."
+}

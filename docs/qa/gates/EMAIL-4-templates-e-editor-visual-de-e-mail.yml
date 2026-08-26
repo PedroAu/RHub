@@ -1,0 +1,91 @@
+schema: 1
+story: 'EMAIL-4'
+story_title: 'Templates e editor visual de e-mail'
+gate: PASS
+status_reason: 'AC1–AC4 e o P0 operacional estão comprovados; histórico publicado permanece imutável, cascades legítimos não deixam resíduos e os envelopes HTTP são sanitizados.'
+reviewer: 'Quinn (Test Architect)'
+updated: '2026-08-25T01:40:31Z'
+quality_score: 100
+top_issues: []
+waiver:
+  active: false
+
+resolved_issues:
+  - id: 'REL-001'
+    resolution: 'Versions v1/v2 permanecem published e marcadas; UPDATE/DELETE direto de v1 retorna 55000 e current_version_id permanece em v2.'
+  - id: 'SEC-001'
+    resolution: 'Route Handlers usam o envelope compartilhado, mensagens seguras e field errors sanitizados com testes de não vazamento.'
+  - id: 'REL-002'
+    resolution: 'Migration 0041 permite cascades legítimos do template/owner sem liberar DELETE direto; aggregate e owner cleanup zeram versões e resíduos.'
+
+evidence:
+  tests_reviewed: 28
+  regression_tests_passed: 290
+  risks_identified: 0
+  trace:
+    ac_covered: [1, 2, 3, 4]
+    ac_gaps: []
+    p0_covered: ['historico-publicado-imutavel', 'duplicacao-sem-mutar-origem']
+    p0_gaps: []
+  commands:
+    - command: 'git diff --check'
+      result: 'PASS'
+    - command: 'npm run lint'
+      result: 'PASS — zero warnings/errors'
+    - command: 'npm run typecheck'
+      result: 'PASS — web e email'
+    - command: 'npm test'
+      result: 'PASS — 290 testes executados e 42 condicionais ignorados'
+    - command: 'npm run build'
+      result: 'PASS — 27 páginas; rotas /api/email/templates e /api/email/templates/[templateId] presentes'
+    - command: 'npm run test:integration:email'
+      result: 'PASS — reset limpo, migrations 0000–0041, 8 arquivos e 10 testes'
+    - command: 'npm exec vitest run -- route tests, templates, editor e acceptance harness'
+      result: 'PASS — 5 arquivos e 28 testes focados'
+    - command: 'npx supabase db lint --local'
+      result: 'PASS — zero findings'
+    - command: 'reprodução QA: publicar v1, criar/publicar v2, UPDATE/DELETE direto de v1'
+      result: 'PASS — códigos 55000, currentIsV2=true, duas versões published/marked e nenhuma mutação'
+    - command: 'reprodução QA: DELETE do template agregado'
+      result: 'PASS — deleção concluída e versionResidue=0'
+    - command: 'reprodução QA: auth.admin.deleteUser(owner) com template publicado'
+      result: 'PASS — ownerResidual=false, templateResidue=0 e versionResidue=0'
+    - command: 'injeção QA: deleteUser falha no cleanup do acceptance harness'
+      result: 'PASS — falha propagada como acceptance_cleanup_auth_delete_failed'
+    - command: 'smoke autenticado em /email (720x900 e 375x812)'
+      result: 'PASS — Desktop/Mobile, columns/social, preview renderizado e sem overflow horizontal'
+
+requirements_trace:
+  AC1:
+    implementation: 'Editor e schema oferecem texto, imagem, botão, colunas, divisor, espaçamento e links sociais sem edição de HTML.'
+    tests: ['templates.test.ts', 'email-editor.test.ts', 'smoke visual autenticado']
+  AC2:
+    implementation: 'Preview usa HTML server-side, variáveis de exemplo e viewports desktop/mobile explícitos.'
+    tests: ['email-editor.test.ts', 'smoke visual autenticado sem overflow']
+  AC3:
+    implementation: 'current_version_id dirige reabertura e cada salvamento cria snapshot autoritativo preservado.'
+    tests: ['templates.test.ts', 'email-templates.test.ts (integration)']
+  AC4:
+    implementation: 'Renderização valida schema/variáveis/protocolos, escapa HTML e as APIs usam envelopes sanitizados.'
+    tests: ['templates.test.ts', 'route.test.ts', '[templateId]/route.test.ts']
+  P0:
+    implementation: 'Versões publicadas permanecem identificáveis/imutáveis; duplicação cria rascunho independente e cascades controlados removem o agregado sem resíduos.'
+    tests: ['email-templates.test.ts (integration)', 'reproduções QA de republicação, mutação direta e cleanup']
+
+nfr_validation:
+  security:
+    status: PASS
+    notes: 'Auth/RLS/ownership ativos; respostas HTTP sanitizadas e sem mensagens internas.'
+  performance:
+    status: PASS
+    notes: 'Nenhum risco relevante identificado para o limite de 100 blocos por documento.'
+  reliability:
+    status: PASS
+    notes: 'Snapshots publicados são imutáveis, current_version_id é consistente e cascades/teardown removem fixtures sem resíduos ou falso positivo.'
+  maintainability:
+    status: PASS
+    notes: 'Migration incremental, testes unitários/HTTP, integração em banco limpo e harness fail-closed cobrem as regressões encontradas.'
+
+recommendations:
+  immediate: []
+  future: []

@@ -1,0 +1,75 @@
+{
+  "storyId": "EMAIL-1",
+  "researchedAt": "2026-08-20T18:30:00-03:00",
+  "researchedBy": "@pm + @po",
+  "status": "Approved",
+  "scope": "Documental; sem implementação ou provisionamento externo",
+  "sources": [
+    {
+      "name": "RHub architecture",
+      "source": "docs/architecture/architecture.md",
+      "verified": true,
+      "findings": ["Next.js App Router + Supabase Postgres/Auth/Storage + Vercel", "service layer por módulo", "RLS server-side", "testes de integração com Supabase local", "CLI First"]
+    },
+    {
+      "name": "Amazon SES API v2",
+      "source": "https://docs.aws.amazon.com/ses/latest/dg/send-email-api.html",
+      "verified": true,
+      "findings": ["identidade de remetente/domínio", "sandbox e acesso de produção", "cotas", "MessageId", "event publishing", "suppression list"],
+      "application": "Transporte aprovado pelo solicitante; conta, DNS e piloto são ações/gates de EMAIL-3/EMAIL-9."
+    },
+    {
+      "name": "Email editor candidates",
+      "source": "https://grapesjs.com/docs/ e https://documentation.mjml.io/",
+      "verified": true,
+      "findings": ["blocos, persistência e preview são capacidades disponíveis", "compatibilidade concreta e formato autoritativo devem ser validados pelo spike de EMAIL-4"],
+      "application": "Nenhuma biblioteca é imposta pelo produto; a AC do editor é funcional."
+    },
+    {
+      "name": "Existing repository patterns",
+      "source": "packages/, supabase/migrations/, tests/integration/",
+      "verified": true,
+      "findings": ["packages de domínio", "migrations/RLS", "CLI e service layer", "testes contra banco local real"]
+    },
+    {
+      "name": "Mailchimp official product guidance",
+      "source": "https://mailchimp.com/help/requirements-best-practices-audiences/; https://mailchimp.com/help/about-pre-built-segments/; https://mailchimp.com/help/about-subscriber-engagement/; https://mailchimp.com/help/create-ab-tests/",
+      "verified": true,
+      "findings": ["pré-requisitos e manutenção de audiência antes do envio", "segmentos por atributos e engajamento", "reengajamento de contatos inativos", "A/B de assunto/conteúdo como capacidade posterior"],
+      "application": "Evidência para preflight, segmentos dinâmicos, inativos/reengajamento e backlog P1 de A/B; não impõe implementação específica."
+    },
+    {
+      "name": "Brevo official product guidance",
+      "source": "https://help.brevo.com/hc/en-us/articles/4741964626066-Preview-and-test-your-email; https://help.brevo.com/hc/en-us/articles/7428460876690-Limit-your-marketing-pressure-with-sending-cadence-Frequency-cap-and-Email-overload-prevention; https://help.brevo.com/hc/en-us/articles/10617359589906-Create-and-manage-custom-contact-attributes; https://help.brevo.com/hc/en-us/articles/14902945335954-What-conditions-are-available-to-segment-my-contacts; https://help.brevo.com/hc/en-us/articles/4523165348626-Create-an-A-B-test-campaign",
+      "verified": true,
+      "findings": ["preview e envio para lista de teste antes da campanha", "frequency cap para reduzir pressão de marketing", "atributos personalizados usados em formulários e segmentos", "segmentos combinando condições", "A/B de assunto/conteúdo como capacidade posterior"],
+      "application": "Evidência para P0 de test audience, campos/preferências/frequency cap e segmentos dinâmicos; A/B permanece P1."
+    },
+    {
+      "name": "Customer.io official product guidance",
+      "source": "https://docs.customer.io/messaging/send/campaigns/statuses/; https://docs.customer.io/journeys/create-a-campaign/; https://docs.customer.io/messaging/send/automations/conversions/; https://docs.customer.io/messaging/send/automations/triggers/",
+      "verified": true,
+      "findings": ["lifecycle de campanhas draft/active/stopped/archived", "objetivos e critérios de saída", "frequência e reentrada", "timeline/execução orientada a eventos", "webhooks e integrações como capacidades separadas"],
+      "application": "Evidência para lifecycle, objetivo, saída, reentrada e timeline P0; webhooks/integrations permanecem backlog P1."
+    }
+  ],
+  "resolvedProductDecisions": ["D-01", "D-02", "D-03", "D-04", "D-05", "D-06", "D-07", "D-08", "D-09", "D-10", "D-11", "D-12", "D-13-P0-market-addendum", "D-14-P1-market-backlog"],
+  "approvedProductAddendum": {
+    "P0": ["preflight/checklist", "dry-run/test audience", "custom fields", "category preferences", "frequency cap", "dynamic segments", "automation lifecycle/objective/exit/reentry/timeline", "deliverability/engagement dashboard", "inactive segment/reengagement"],
+    "P1": ["A/B subject/content", "conversion/attribution", "webhooks/integrations"],
+    "outOfScope": ["AI", "multichannel", "scoring", "multi-provider", "multiuser", "billing"],
+    "sourceStories": ["EMAIL-2", "EMAIL-4", "EMAIL-5", "EMAIL-7", "EMAIL-9", "EMAIL-10"]
+  },
+  "nonBlockingTechnicalGates": [
+    "@architect valida runner/scheduler dentro do monólito e contratos físicos",
+    "@data-engineer define DDL/RLS sem ampliar requisitos",
+    "@ux-design-expert valida spike e formato do editor",
+    "@devops executa conta AWS/DNS/SES quando o operador fornecer acesso",
+    "@qa reproduz gates após implementação"
+  ],
+  "unverifiedProductClaims": [],
+  "antiHallucination": {
+    "status": "PASS",
+    "notes": "Decisões do solicitante estão separadas das escolhas técnicas; nenhum provedor, catálogo ou regra adicional foi inventado."
+  }
+}

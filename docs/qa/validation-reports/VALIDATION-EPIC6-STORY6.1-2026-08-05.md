@@ -1,5 +1,10 @@
 # Validação PO — Story 6.1
 
+> **Registro histórico supersedido (2026-08-05):** este NO-GO ocorreu antes do
+> hardening das migrations 0013–0015. O gate posterior
+> `docs/qa/gates/EPIC6-QA-GATE-2026-08-08.md` confirmou PASS 10/10 para o Epic 6;
+> a Story 6.1 atual está `Done`. O relatório é preservado como trilha de decisão.
+
 **Data:** 2026-08-05
 **Story:** `docs/stories/6.1.ingestao-documental-e-base-conhecimento.story.md`
 **Veredito:** NO-GO

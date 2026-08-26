@@ -1,6 +1,7 @@
 import { buscarEntrega, listarOfertas } from '@rhub/catalogo';
 import { notFound } from 'next/navigation';
 import { FormularioEntrega } from '@/components/entrega/formulario-entrega';
+import { PageHeader, Surface } from '@/components/ui';
 
 type ParamsInput = Promise<{ id: string }>;
 
@@ -20,15 +21,12 @@ export default async function EditarTurmaPage({
   }
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Editar Turma</h1>
-        <p className="text-gray-600">Ajuste dados de oferta, modalidade e período</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Catálogo / Turmas" title="Editar turma" description="Ajuste dados de oferta, modalidade e período." />
 
-      <section className="bg-white rounded-lg shadow p-6">
+      <Surface className="p-5 sm:p-6">
         <FormularioEntrega ofertas={ofertas} entrega={entrega} />
-      </section>
+      </Surface>
     </div>
   );
 }

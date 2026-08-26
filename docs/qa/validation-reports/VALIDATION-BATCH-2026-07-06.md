@@ -1,5 +1,9 @@
 # Batch Validation Report — 2026-07-06
-**Executor:** @po (Pax) | **Mode:** YOLO | **Timestamp:** 2026-07-06T14:30:00Z
+
+> **Registro histórico:** esta validação documenta a Closure Wave de 2026-07-06.
+> Seus NO-GO/GO e status da época foram supersedidos pelos gates posteriores e
+> pelos status atuais das stories; o arquivo é preservado como cronologia.
+> **Executor:** @po (Pax) | **Mode:** YOLO | **Timestamp:** 2026-07-06T14:30:00Z
 
 ---
 
@@ -16,14 +20,15 @@
 
 ### ✅ Story 3.5: Testes de Integração Financeira — **GO**
 
-| Aspect | Result |
-|--------|--------|
-| Score | 9/10 |
-| Verdict | **GO** — Ready for implementation |
-| Status Update | Draft → **Ready** |
-| Ready for | @dev *develop 3.5 |
+| Aspect        | Result                            |
+| ------------- | --------------------------------- |
+| Score         | 9/10                              |
+| Verdict       | **GO** — Ready for implementation |
+| Status Update | Draft → **Ready**                 |
+| Ready for     | @dev \*develop 3.5                |
 
 **Strengths:**
+
 - 5 detailed, testable ACs with Given/When/Then format
 - Traces directly to Wave 2 QA gate decisions
 - Clear scope (test coverage, no formula changes)
@@ -32,6 +37,7 @@
 - DoD defined via 7 implementation tasks
 
 **Change Log:**
+
 ```
 | 2026-07-06 | 0.2     | Validated GO (9/10) — Status: Draft → Ready | @po (Pax) |
 ```
@@ -40,14 +46,15 @@
 
 ### ❌ Story 5.1: ROI por canal — **NO-GO**
 
-| Aspect | Result |
-|--------|--------|
-| Score | 4/10 |
-| Verdict | **NO-GO** — Requires scope clarification |
-| Status | Remains Draft |
-| Issue Category | Phase 2 roadmap marker in MVP epic |
+| Aspect         | Result                                   |
+| -------------- | ---------------------------------------- |
+| Score          | 4/10                                     |
+| Verdict        | **NO-GO** — Requires scope clarification |
+| Status         | Remains Draft                            |
+| Issue Category | Phase 2 roadmap marker in MVP epic       |
 
 **Critical Issues:**
+
 1. **Ambiguous intent** — Is this spike, implementation, or placeholder?
 2. **TBD sizing** — No complexity estimate
 3. **Non-testable AC** — AC2 is meta-statement, not code acceptance criterion
@@ -55,12 +62,14 @@
 5. **Scope boundary unclear** — Story marked Phase 2 but in current MVP epic
 
 **Required Fixes (before re-validation):**
+
 - Clarify: Spike vs. implementation vs. post-MVP placeholder?
 - Add T-shirt sizing or mark as SPIKE
 - Rewrite AC2 as testable code criterion OR convert to assumption
 - Define concrete deliverables for each task
 
 **Change Log:**
+
 ```
 | 2026-07-06 | 0.1     | Validation review — NO-GO (4/10). Phase 2 marker... | @po (Pax) |
 ```
@@ -69,15 +78,16 @@
 
 ### ❌ Stories 5.2–5.6 — **NO-GO** (Batch Pattern)
 
-| Story | Title | Score | Pattern |
-|-------|-------|-------|---------|
-| 5.2 | Capacidade/Contratação | 4/10 | Phase 2 marker |
-| 5.3 | Geração de documentos | 4/10 | Phase 2 marker |
-| 5.4 | Logística/Entrega | 4/10 | Phase 2 marker |
-| 5.5 | Emissão de NFS-e | 4/10 | Phase 2 marker |
-| 5.6 | Produtos novos | 4/10 | Phase 2 marker |
+| Story | Title                  | Score | Pattern        |
+| ----- | ---------------------- | ----- | -------------- |
+| 5.2   | Capacidade/Contratação | 4/10  | Phase 2 marker |
+| 5.3   | Geração de documentos  | 4/10  | Phase 2 marker |
+| 5.4   | Logística/Entrega      | 4/10  | Phase 2 marker |
+| 5.5   | Emissão de NFS-e       | 4/10  | Phase 2 marker |
+| 5.6   | Produtos novos         | 4/10  | Phase 2 marker |
 
 **Common Issues (All 5.2–5.6):**
+
 - TBD sizing
 - Meta-ACs ("remains Phase 2", not testable)
 - Vague tasks
@@ -85,6 +95,7 @@
 
 **Recommendation:**
 Move Epic 5 to a **separate Phase 2 Epic** or remove from current roadmap. If must stay, rewrite each story with:
+
 1. Clear MVP boundary (what ships now vs. Phase 2)
 2. Actual sizing
 3. Testable ACs
@@ -108,10 +119,12 @@ Critical Blockers:          Epic 5 scope/sizing ambiguity
 ## Recommended Actions
 
 ### Immediate (Next Session)
+
 - ✅ **Story 3.5:** Handoff to @dev via `*develop 3.5`
 - ⚠️ **Epic 5 (5.1–5.6):** Escalate to @pm for epic restructuring decision
 
 ### Follow-up (with @pm/@sm)
+
 1. **Option A (Recommended):** Create separate **Phase 2 Epic** and move 5.1–5.6
 2. **Option B:** Rewrite Epic 5 stories with clear MVP vs. Phase 2 scope per story
 3. **Option C:** Delete from roadmap if not committed to Phase 2
@@ -121,6 +134,7 @@ Critical Blockers:          Epic 5 scope/sizing ambiguity
 ## Validation Criteria Reference
 
 **10-Point Checklist Applied:**
+
 1. Clear title ✓
 2. Complete description ✓
 3. Testable AC

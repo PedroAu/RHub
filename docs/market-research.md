@@ -1,5 +1,10 @@
 # Market Research Report: RH Cursos Hub
 
+> **ARQUIVADO/OBSOLETO — NÃO USAR COMO ESCOPO ATUAL.** Esta pesquisa de
+> 2026-06-23 acompanha a visão B2C/EdTech anterior e não define o produto
+> interno atual. Foi preservada como contexto histórico; consulte `docs/prd.md`
+> para o escopo vigente.
+
 > **Status:** Draft v1.0
 > **Autor:** @analyst (Atlas)
 > **Data:** 2026-06-23
@@ -24,6 +29,7 @@ O **RH Cursos Hub** entra num mercado grande, em forte crescimento e em consolid
 ### Research Objectives
 
 Esta pesquisa busca informar as seguintes decisões do RH Cursos Hub:
+
 - **Dimensionar** o mercado de educação/tecnologia para RH no Brasil (TAM/SAM/SOM).
 - **Identificar** tendências que validam (ou ameaçam) a tese do Hub.
 - **Mapear** concorrentes diretos e indiretos e suas lacunas.
@@ -132,17 +138,20 @@ Esta pesquisa busca informar as seguintes decisões do RH Cursos Hub:
 ### Jobs-to-be-Done Analysis
 
 **Functional Jobs (o que o cliente precisa realizar):**
+
 - Aprender competências novas de RH (IA, legislação, gestão estratégica).
 - Comprovar qualificação (certificação).
 - Encontrar melhores oportunidades de emprego.
 - Acompanhar progresso de aprendizado.
 
 **Emotional Jobs (o que querem sentir):**
+
 - Confiança de estarem atualizados num mercado em rápida mudança.
 - Segurança de pertencer a uma comunidade de referência.
 - Orgulho de evolução profissional.
 
 **Social Jobs (como querem ser percebidos):**
+
 - Como profissionais de RH **estratégicos e modernos**, não apenas "departamento pessoal".
 - Como parte de uma rede reconhecida no setor.
 
@@ -164,24 +173,26 @@ Para o segmento primário (Profissionais de RH):
 ### Market Structure
 
 Mercado **fragmentado na ponta de conteúdo** e **concentrado na ponta de software**:
+
 - **Muitos players** de cursos (horizontais e de nicho), baixa concentração.
 - **Poucos e grandes** players de HR Tech/software (Sólides, Gupy) em consolidação acelerada via M&A.
 - **Intensidade competitiva:** Alta, mas com lacuna clara na **integração aprendizado + carreira + comunidade de nicho**.
 
 ### Major Players Analysis
 
-| Player | Tipo | Força | Fraqueza | Foco |
-|--------|------|-------|----------|------|
-| **Sólides** | HR Tech + MBA EAD | Líder, 40k clientes, MBA reconhecido MEC, capital (R$530M) | Foco em software/gestão, não em jornada de aprendizado de nicho | PMEs 50–800 func. |
-| **Gupy** | Recrutamento (IA) | Líder em R&S, IA Gaia, ecossistema | Não é plataforma de cursos | Recrutamento corporativo |
-| **Convenia** | HR Tech + Academy | Convenia Academy (cursos), fácil de usar | Cursos são complemento, não core; a partir de R$500/mês | DP/RH de PMEs |
-| **FGV Online / Sebrae** | Instituições | Marca, credibilidade, gratuito | Genéricos, sem comunidade/carreira integrada | Educação ampla |
-| **Twygo / Descola** | LMS / cursos | Plataforma LMS, autoria | Horizontais, sem nicho RH nem carreira | Treinamento corporativo |
-| **LinkedIn Learning / Udemy / Coursera** | Cursos globais | Catálogo enorme, marca | Não-especializados em RH-BR, sem comunidade local | Global, horizontal |
+| Player                                   | Tipo              | Força                                                      | Fraqueza                                                        | Foco                     |
+| ---------------------------------------- | ----------------- | ---------------------------------------------------------- | --------------------------------------------------------------- | ------------------------ |
+| **Sólides**                              | HR Tech + MBA EAD | Líder, 40k clientes, MBA reconhecido MEC, capital (R$530M) | Foco em software/gestão, não em jornada de aprendizado de nicho | PMEs 50–800 func.        |
+| **Gupy**                                 | Recrutamento (IA) | Líder em R&S, IA Gaia, ecossistema                         | Não é plataforma de cursos                                      | Recrutamento corporativo |
+| **Convenia**                             | HR Tech + Academy | Convenia Academy (cursos), fácil de usar                   | Cursos são complemento, não core; a partir de R$500/mês         | DP/RH de PMEs            |
+| **FGV Online / Sebrae**                  | Instituições      | Marca, credibilidade, gratuito                             | Genéricos, sem comunidade/carreira integrada                    | Educação ampla           |
+| **Twygo / Descola**                      | LMS / cursos      | Plataforma LMS, autoria                                    | Horizontais, sem nicho RH nem carreira                          | Treinamento corporativo  |
+| **LinkedIn Learning / Udemy / Coursera** | Cursos globais    | Catálogo enorme, marca                                     | Não-especializados em RH-BR, sem comunidade local               | Global, horizontal       |
 
 ### Competitive Positioning
 
 **Lacunas de mercado identificadas:**
+
 - Ninguém entrega a **jornada unificada** "aprende RH → conecta com pares → encontra vaga de RH" sob uma marca de nicho.
 - Os grandes são **software-first** (gestão/recrutamento); os de conteúdo são **horizontais** (sem comunidade de RH nem ponte para carreira).
 - **Oportunidade de posicionamento:** "O ecossistema de carreira para profissionais de RH" — não só cursos, mas pertencimento + progressão.
@@ -193,18 +204,23 @@ Mercado **fragmentado na ponta de conteúdo** e **concentrado na ponta de softwa
 ### Porter's Five Forces Assessment
 
 #### Supplier Power: BAIXO
+
 Fornecedores principais = ferramentas (open-source/free tier) e instrutores. Ampla disponibilidade de tecnologia gratuita e de especialistas de RH reduz o poder de barganha dos fornecedores. **Implicação:** custo de entrada baixo, favorável ao entrante.
 
 #### Buyer Power: ALTO
+
 Compradores têm muitas alternativas, inclusive gratuitas (Sólides, FGV, Sebrae, Convenia Academy). **Implicação:** preço pressionado; diferenciação por jornada/comunidade é essencial para sustentar disposição a pagar.
 
 #### Competitive Rivalry: ALTO
+
 Mercado dinâmico, com M&A agressivo e gigantes capitalizados virando ecossistemas. **Implicação:** competir de frente por escala é inviável; vencer por foco de nicho e profundidade.
 
 #### Threat of New Entry: ALTO
+
 Barreira de entrada baixa (ferramentas gratuitas, creator economy madura) significa que outros também podem entrar facilmente. **Implicação:** vantagem defensável vem de **marca/autoridade + comunidade + dados**, não de tecnologia.
 
 #### Threat of Substitutes: MÉDIO-ALTO
+
 Substitutos: cursos gratuitos, YouTube, pós-graduações tradicionais, conteúdo do LinkedIn. **Implicação:** o valor precisa estar no que substitutos não dão — curadoria de nicho, comunidade e ponte para emprego.
 
 **Síntese Porter:** Ambiente **desafiador mas penetrável** para um entrante de nicho com execução focada. A defesa não é tecnológica — é **autoridade + comunidade + integração da jornada**.
@@ -212,6 +228,7 @@ Substitutos: cursos gratuitos, YouTube, pós-graduações tradicionais, conteúd
 ### Technology Adoption Lifecycle Stage
 
 O mercado de EdTech/HR Tech no Brasil está na transição **Early Majority** (maioria inicial):
+
 - Consumo de cursos online já é mainstream (creator economy madura, 116M usuários).
 - IA e microlearning ainda em adoção (Early Adopters → Early Majority).
 - **Implicação estratégica:** O Hub não precisa educar o mercado sobre "cursos online" (já aceito), mas pode liderar a adoção da **jornada integrada de nicho** — entrando cedo nessa categoria específica.
@@ -224,18 +241,21 @@ O mercado de EdTech/HR Tech no Brasil está na transição **Early Majority** (m
 ### Market Opportunities
 
 #### Opportunity 1: Ecossistema de Carreira de RH (jornada integrada)
+
 - **Descrição:** Unificar aprender + comunidade + vagas para profissionais de RH — lacuna não preenchida pelos players atuais.
 - **Tamanho/Potencial:** SAM ~R$ 240–380M/ano; captura de nicho viável.
 - **Requisitos:** Conteúdo de qualidade + comunidade ativa + parcerias com empresas para vagas.
 - **Riscos:** Exige massa crítica de usuários para o efeito de rede funcionar.
 
 #### Opportunity 2: Autoridade de Conteúdo em "RH do Futuro"
+
 - **Descrição:** Ser referência nos temas quentes (IA no RH, legislação, RH estratégico) onde a demanda cresce 50%+.
 - **Tamanho/Potencial:** Captura da onda de requalificação (71% dos líderes preocupados com talento).
 - **Requisitos:** Produção de conteúdo atualizado e mobile-first.
 - **Riscos:** Concorrência de gratuitos; necessidade de atualização constante.
 
 #### Opportunity 3: Plataforma B2B2C para empresas de RH
+
 - **Descrição:** (Pós-MVP) Licenciar o Hub para outras empresas/consultorias de RH treinarem equipes.
 - **Tamanho/Potencial:** Expande TAM para o lado corporativo.
 - **Requisitos:** Maturidade da plataforma; recursos multi-tenant.
@@ -273,21 +293,25 @@ O mercado de EdTech/HR Tech no Brasil está na transição **Early Majority** (m
 ### A. Data Sources
 
 **Tamanho de mercado / EdTech:**
+
 - [IMARC Group — Brazil EdTech Market](https://www.imarcgroup.com/brazil-edtech-market) (USD 6,0B em 2025; USD 15,6B até 2034; CAGR 11,12%)
 - [Distrito EdTech Report 2025](https://materiais.distrito.me/edtech-report-2025) (Brasil 2º polo global)
 - [Startups.com.br — Brasil lidera LatAm](https://startups.com.br/pesquisas/brasil-lidera-mercado-latam-de-edtechs-e-movimenta-us-475m-em-10-anos/)
 - [Startups.com.br — EdTech 2026: provar valor](https://startups.com.br/artigo/edtech-em-2026-o-hype-acabou-agora-e-hora-de-provar-valor-real-e-impactos-significativos/)
 
 **Educação corporativa / RH:**
+
 - [CNT/Contadores — Educação corporativa em alta](https://www.contadores.cnt.br/noticias/empresariais/2025/07/28/educacao-corporativa-em-alta-brasileiros-aumentam-interesse-por-pos-graduacao-e-impulsionam-transformacao-profissional.html) (buscas +22%; IA +53%; BCG 71%)
 - [Plantar Educação — Tendências 2025](https://www.plantareducacao.com.br/tendencias-em-educacao-corporativa/)
 
 **Profissionais de RH no Brasil:**
+
 - [ABRH-RS — Quantos são e onde estão](https://www.abrhrs.org.br/blog/quantos-sao-e-onde-estao-os-profissionais-de-recursos-humanos-2/) (189.893 profissionais; distribuição regional)
 - [Mundo RH — 1 RH para cada 141 funcionários](https://www.mundorh.com.br/um-profissional-de-rh-para-cada-141-funcionarios/)
 - [Sólides — 60 dados e estatísticas de RH 2025](https://solides.com.br/blog/dados-e-estatisticas-de-rh/)
 
 **Concorrentes / HR Tech:**
+
 - [Mundo RH — Melhores plataformas de cursos de RH](https://mundorh.com.br/melhores-plataformas-de-ensino-para-cursos-de-recursos-humanos-onde-encontrar-qualidade-e-credibilidade/)
 - [Sólides — Planos e Preços](https://solides.com.br/planos-e-precos-completos/) (40k clientes; MBA EAD MEC)
 - [Capterra — Convenia HR Pricing](https://www.capterra.com/p/191352/Convenia-HR/) (a partir de R$500/mês)
@@ -295,17 +319,20 @@ O mercado de EdTech/HR Tech no Brasil está na transição **Early Majority** (m
 - [Gupy — HR Techs no Brasil](https://www.gupy.io/blog/hr-tech)
 
 **Tendências de Corporate Learning:**
+
 - [Exametric — LMS Tendências 2026](https://blog.exametric.io/lms-treinamento-corporativo-tendencias-2026/)
 - [Mestres EAD — Tendências RH 2026 LMS e IA](https://www.mestresead.com.br/post/tendencias-rh-2026-capacitacao-lideres-lms-ia)
 - [UAI — Microlearning eleva retenção 35%](https://www.uai.com.br/app/noticia/mundo-corporativo/2026/02/27/noticia-mundo-corporativo,378660/microlearning-eleva-retencao-de-conteudo-em-35-no-rh.shtml) (retenção 25%→60%; conclusão 82%; 74% mobile; LatAm US$9B→US$16B)
 
 **Creator Economy:**
+
 - [Hotmart Press — Creator Economy 300 mil empregos](https://press.hotmart.com/creator-economy-gera-300-mil-trabalhos-no-brasil-renda-media-mensal-chega-a-r-12-mil-aponta-estudo-da-fgv)
 - [Hotmart — Mercado de infoprodutos](https://hotmart.com/pt-br/blog/mercado-de-infoprodutos) (200k+ produtores; R$30B+; ticket R$197–1.997)
 
 ### B. Detailed Calculations
 
 **SAM (bottom-up):**
+
 ```
 Profissionais de RH ativos:        ~189.893
 + Aspirantes/estudantes (×1,5):    ~284.840
@@ -316,6 +343,7 @@ SAM = 474.733 × R$ 500 a 800  =  R$ 237M – R$ 380M / ano
 ```
 
 **SOM (cenários):**
+
 ```
 Ano 1 (MVP):    500–2.000 alunos × R$ 500   = R$ 250k – R$ 1,0M
 Anos 2–3:       0,5%–2% do SAM              = R$ 1,2M – R$ 7,6M
@@ -326,6 +354,7 @@ Anos 2–3:       0,5%–2% do SAM              = R$ 1,2M – R$ 7,6M
 ### C. Additional Analysis
 
 **Implicações diretas para o MVP (handoff @pm):**
+
 1. **Mobile-first não é opcional** — 74% dos usuários de LMS no Brasil preferem celular.
 2. **Formato microlearning** desde o início — maior retenção/conclusão, diferencial real.
 3. **Freemium para combater gratuitos** — topo de funil contra Sólides/FGV/Sebrae.
@@ -334,4 +363,4 @@ Anos 2–3:       0,5%–2% do SAM              = R$ 1,2M – R$ 7,6M
 
 ---
 
-*Gerado por @analyst (Atlas) via AIOX Market Research — 2026-06-23. Estimativas para decisão estratégica, não projeção financeira auditada.*
+_Gerado por @analyst (Atlas) via AIOX Market Research — 2026-06-23. Estimativas para decisão estratégica, não projeção financeira auditada._

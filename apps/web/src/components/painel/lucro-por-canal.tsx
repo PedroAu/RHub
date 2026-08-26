@@ -23,7 +23,7 @@ export function LucroPorCanalTable({ canais }: { canais: LucroPorCanal[] }) {
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[860px]">
+      <table className="rhub-table min-w-[860px]">
         <thead>
           <tr className="border-b border-slate-200">
             <th className="px-4 py-3 text-left text-sm font-semibold text-slate-900">Canal</th>
@@ -36,11 +36,11 @@ export function LucroPorCanalTable({ canais }: { canais: LucroPorCanal[] }) {
           {canais.map((canal) => (
             <tr key={canal.canal_id} className="border-b border-slate-100 hover:bg-slate-50/70">
               <td className="px-4 py-4 text-sm font-medium text-slate-900">{canal.canal}</td>
-              <td className="px-4 py-4 text-sm text-slate-700">{formatCurrency(canal.receita_paga)}</td>
-              <td className="px-4 py-4 text-sm text-slate-700">
+              <td className="px-4 py-4 text-right text-sm text-slate-700 tabular-nums">{formatCurrency(canal.receita_paga)}</td>
+              <td className="px-4 py-4 text-right text-sm text-slate-700 tabular-nums">
                 {formatCurrency(canal.custos_proporcionais)}
               </td>
-              <td className="px-4 py-4 text-sm font-semibold text-emerald-700">
+              <td className="px-4 py-4 text-right text-sm font-semibold text-emerald-700 tabular-nums">
                 {formatCurrency(canal.lucro_canal)}
               </td>
             </tr>

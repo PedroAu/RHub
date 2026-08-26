@@ -39,6 +39,21 @@ supabase/postgres_data/
 
 # Build artifacts
 dist/
+apps/web/.next.previous*/
+*.tsbuildinfo
+.vercel/
+
+# Local agent, deployment and acceptance outputs
+.ai/logs/
+.aiox/handoffs/
+.claude/agent-memory/
+.omc/state/
+output/
+outputs/ux-design/
+outputs/wireframes/
+outputs/ux-research/**/.state.yaml
+plan/
+tmp/
 
 # Local QA and migration scratch artifacts
 .tmp/

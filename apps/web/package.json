@@ -18,6 +18,7 @@
     "@rhub/catalogo": "*",
     "@rhub/capacidade": "*",
     "@rhub/documentos": "*",
+    "@rhub/email": "*",
     "@rhub/financeiro": "*",
     "@rhub/shared": "*",
     "@rhub/vendas": "*",

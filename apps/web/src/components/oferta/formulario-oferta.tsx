@@ -6,6 +6,7 @@ import {
   criarOfertaAction,
   editarOfertaAction,
 } from '@/app/(app)/catalogo/actions';
+import { Button } from '@/components/ui';
 
 const TIPO_OPCOES = [
   { value: 'turma_aberta', label: 'Turma Aberta' },
@@ -87,7 +88,7 @@ export function FormularioOferta({ oferta }: { oferta?: Oferta }) {
           value={nome}
           onChange={(e) => setNome(e.target.value)}
           required
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="rhub-control w-full"
           placeholder="Ex: Python Avançado"
         />
       </div>
@@ -100,7 +101,7 @@ export function FormularioOferta({ oferta }: { oferta?: Oferta }) {
           id="oferta-tipo"
           value={tipo}
           onChange={(e) => setTipo(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="rhub-control w-full"
         >
           {TIPO_OPCOES.map((opt) => (
             <option key={opt.value} value={opt.value} disabled={opt.disabled}>
@@ -119,7 +120,7 @@ export function FormularioOferta({ oferta }: { oferta?: Oferta }) {
           id="oferta-modelo-preco"
           value={modeloPreco}
           onChange={(e) => setModeloPreco(e.target.value)}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="rhub-control w-full"
         >
           {MODELO_OPCOES.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -138,32 +139,32 @@ export function FormularioOferta({ oferta }: { oferta?: Oferta }) {
           value={descricao}
           onChange={(e) => setDescricao(e.target.value)}
           rows={3}
-          className="w-full px-3 py-2 border border-gray-300 rounded-md text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+          className="rhub-control w-full"
           placeholder="Descrição opcional da oferta..."
         />
       </div>
 
       {error && (
-        <div className="rounded-md bg-red-50 p-3">
-          <p className="text-sm text-red-800">{error}</p>
+        <div role="alert" className="rounded-md border border-danger/25 bg-danger/10 p-3">
+          <p className="text-sm text-danger">{error}</p>
         </div>
       )}
 
       {sucesso && (
-        <div className="rounded-md bg-green-50 p-3">
-          <p className="text-sm text-green-800">
+        <div role="status" className="rounded-md border border-success/25 bg-success/10 p-3">
+          <p className="text-sm text-success">
             ✓ Oferta {isEditing ? 'atualizada' : 'criada'} com sucesso!
           </p>
         </div>
       )}
 
-      <button
+      <Button
         type="submit"
         disabled={loading}
-        className="w-full bg-blue-600 text-white py-2 px-4 rounded-md font-medium hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+        className="w-full"
       >
         {loading ? (isEditing ? 'Salvando...' : 'Criando...') : isEditing ? 'Salvar Alterações' : 'Criar Oferta'}
-      </button>
+      </Button>
     </form>
   );
 }

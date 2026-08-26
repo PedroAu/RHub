@@ -10,3 +10,4 @@ export * from './publisher.ts';
 export * from './quota.ts';
 export * from './purge.ts';
 export * from './pilot-report.ts';
+export * from './decision-intelligence.ts';

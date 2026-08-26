@@ -8,7 +8,7 @@
 
 ## Decisão de workflow
 
-Este trabalho **não é um brownfield epic pequeno**: exige decisões de arquitetura, mudança de modelo de dados, pipeline de ingestão, segurança, operação e integração com a aplicação. Portanto, o fluxo correto é o processo completo de produto/arquitetura, com um adendo rastreável no PRD e stories sequenciadas. O contrato foi materializado nas migrations `0008`–`0012`, no pipeline local e nas rotas server-side. O dry-run integral e o piloto controlado/E5 já foram executados; o próximo gate é corrigir os findings arquiteturais, reexecutar a integração em Supabase local limpo e obter o veredito formal do `@qa`.
+Este trabalho **não é um brownfield epic pequeno**: exige decisões de arquitetura, mudança de modelo de dados, pipeline de ingestão, segurança, operação e integração com a aplicação. Portanto, o fluxo correto foi o processo completo de produto/arquitetura, com adendo rastreável no PRD e stories sequenciadas. O contrato foi materializado nas migrations `0008`–`0015`, no pipeline local e nas rotas server-side. O dry-run integral, o piloto controlado/E5, o reset limpo e o gate QA foram executados. A medição Free remota continua condição de expansão, não de implementação local.
 
 O Epic 6 está ratificado pelo @pm, implementado no ambiente local e encerrado pelo gate QA reproduzível **PASS 10/10**. Os relatórios arquitetural/PO anteriores são históricos e foram supersedidos pelo hardening das migrations 0013–0015 e pela integração em banco limpo. O piloto local não pretende substituir a medição Free de produção; essa é uma condição de expansão, não um concern de implementação.
 
@@ -62,6 +62,16 @@ Cada story contém ACs Given/When/Then, executor, quality gate, dependências, c
 
 Os scores PO de 2026-08-08 (6/10, 5/10, 5/10 e 4/10) são registro histórico anterior ao hardening. O gate final exclusivo de qualidade do `@qa` confirmou **10/10 em todas as quatro stories** após reset limpo; o fechamento atual é `Done`.
 
+### Story 6.5 — Inteligência de decisão e análise histórica (2026-08-25) — **Done / PASS local**
+
+- Migration aditiva `0043_decision_intelligence.sql` validada em reset local, com schema `analytics`, catálogo inicial de seis indicadores, RLS/`FORCE RLS`, RPC de fatos e tabelas de snapshots, alertas, insights, cenários e decisões.
+- CLI `npm run epic6:analysis` validado em dry-run com fixture sanitizada, incluindo fatos válidos e pendentes, relatório determinístico, tendência de +50%, alerta e insight rastreáveis.
+- Publicação local com `--publish` validada e replay idempotente: repetição do mesmo fixture devolve o mesmo `run_id`, sem duplicar snapshots/alertas/insights.
+- `npm run epic6:analysis -- catalog|resolve|report|trend|alert|scenario|decision` documenta a ordem CLI-first; API/painel são consumidores autenticados e não alteram o domínio operacional.
+- Unit/integration cobrem elegibilidade, cobertura, resolução, tendências, alertas, insights, replay, cenário, decisão humana e negação anon; falhas após criação de run são marcadas como `failed` com código sanitizado.
+- Gates finais desta rodada: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `supabase db lint --local`, integrações core/capacity/documents/knowledge/email e acceptance local fake passaram.
+- Acesso remoto/migration cloud permanece fora desta execução; aplicar em projeto remoto exige autorização explícita e sincronização das migrations anteriores.
+
 ## Critérios de sucesso do Epic
 
 O Epic só poderá ser considerado concluído quando houver evidência de que:
@@ -86,7 +96,13 @@ O Epic só poderá ser considerado concluído quando houver evidência de que:
 
 Dependências herdadas: Story 1.2 (autenticação), Story 2.6 (anexos/Storage) e Story 3.5 (testes de integração financeira). As tabelas operacionais e os indicadores existentes permanecem compatíveis e sem mutação automática.
 
-## Blockers restantes para aceite do PO
+## Blockers históricos para aceite do PO (superseded)
+
+> Este bloco preserva a decisão do PO de 2026-08-08. Os findings técnicos A-01–A-04
+> e M-01/M-02 foram encerrados pelo hardening das migrations 0013–0015 e pelo
+> gate QA reproduzível PASS 10/10 de 2026-08-08. A única condição ainda aberta
+> é a medição real do plano Free antes de expandir o corpus; ela não bloqueia a
+> implementação local nem o encerramento do Epic.
 
 1. **A-01 — publicação/versão/replay:** implementar publicação staged/atômica, troca segura de versão e replay reparador; provar nova versão e falha parcial em integração.
 2. **A-02 — auditoria append-only:** impedir `UPDATE`/`DELETE` de `fact_validation_event` e `purge_event` inclusive via service role, com teste negativo.
@@ -114,11 +130,12 @@ O relatório corrente é `docs/qa/validation-reports/VALIDATION-EPIC6-REVIEW-202
 | 2026-08-08 | 1.1 | **Hardening pós-dry-run:** o volume apresentou AppleDouble `._*` com `ENXIO`; o scanner agora ignora metadados Finder e quarentena falhas de stat/open, reconhece aliases observados no acervo, verifica estabilidade do arquivo e registra replay por `parent_run_id`. O piloto integral aguarda nova montagem do HD. | @dev (Dex) |
 | 2026-08-08 | 1.2 | **Relatório operacional implementado:** `npm run epic6:pilot-report -- --run-id=<uuid>` gera evidência sanitizada de cobertura, extração, fatos, artefatos, quota, perguntas e decisão PO, sem conteúdo documental. | @dev (Dex) |
 | 2026-08-08 | 1.3 | **Dry-run real executado no HD:** 14.194 arquivos, 6.963 elegíveis, 116 quarentenados, 7.115 excluídos e 34.951.675.089 bytes; evidência sanitizada em `docs/research/epic-6-dry-run-2026-08-07.json`. Carga integral não publicada no Free. | @dev (Dex) |
-| 2026-08-08 | 1.4 | **Piloto controlado corrigido:** aliases canônicos cobrem todas as 14 categorias amostradas; 7 extrações bem-sucedidas e 7 falhas agora resultam em `completed_with_errors`, com `error_summary` no relatório sanitizado. Sem embeddings até provisionar o E5 local. | @dev (Dex) |
+| 2026-08-08 | 1.4 | **Piloto controlado corrigido (estado anterior à 1.8):** aliases canônicos cobrem todas as 14 categorias amostradas; 7 extrações bem-sucedidas e 7 falhas agora resultam em `completed_with_errors`, com `error_summary` no relatório sanitizado. Naquele momento, os embeddings aguardavam o provisionamento do E5 local, concluído posteriormente na entrada 1.8. | @dev (Dex) |
 | 2026-08-08 | 1.5 | **Gate de qualidade ampliado:** quota `pause` agora permanece `paused` no relatório/run, diagnósticos de extrator não persistem caminhos/conteúdo, checksum de embedding usa SHA-256 completo e `npm test` inclui os testes unitários da knowledge; integração local ampliada passou. | @dev (Dex) |
-| 2026-08-08 | 1.6 | **Build de produção verificado:** `npm run build` passou e publicou as rotas server-side de busca, fatos e originais privados; warnings de a11y da UI permanecem débito pré-existente rastreado. | @dev (Dex) |
+| 2026-08-08 | 1.6 | **Build de produção verificado (estado anterior ao hardening de a11y):** `npm run build` passou e publicou as rotas server-side de busca, fatos e originais privados; os warnings de a11y registrados naquela execução foram encerrados pelo lint limpo de 2026-08-10. | @dev (Dex) |
 | 2026-08-08 | 1.7 | **Pré-validação de publicação corrigida:** `scripts/epic6-ingest.mjs` agora verifica HD, quota e conectividade do Supabase antes de iniciar qualquer escrita; erros de DNS/credencial são falhos-fechados e sanitizados. | @dev (Dex) |
 | 2026-08-08 | 1.8 | **Embedding E5 local provisionado e validado:** artefato ONNX q8 com manifesto/checksums, provider offline usando `dtype: q8`, Poppler instalado para extração PDF e piloto local confirmou 8 embeddings 384d, busca semântica/híbrida e quota `allow`. | @dev (Dex) |
 | 2026-08-08 | 1.9 | **Saída operacional sanitizada:** stderr de `pdftotext` não contamina mais o JSON da CLI; PDFs inválidos continuam em `failed`/`needs_ocr` com códigos estáveis. | @dev (Dex) |
 | 2026-08-05 | 0.6 | Gate da 6.4 alinhado para `@architect` (segurança/operação), mantendo `@dev` como executor; story map e nota de governança sincronizados. | @sm (River) |
-| 2026-08-08 | 1.9.1 | **Revalidação formal do PO:** gate arquitetural `CONCERNS` absorvido; scores 6.1=6/10, 6.2=5/10, 6.3=5/10 e 6.4=4/10, todos NO-GO para aceite/Done. Piloto controlado reconhecido, expansão bloqueada e `@qa` obrigatório antes do fechamento. | @po (Pax) |
+| 2026-08-08 | 1.9.1 | **Registro histórico de revalidação do PO:** scores 6.1=6/10, 6.2=5/10, 6.3=5/10 e 6.4=4/10, todos NO-GO antes do hardening final; o piloto controlado foi reconhecido e a expansão ficou bloqueada. | @po (Pax) |
+| 2026-08-10 | 2.0 | **Fechamento QA vigente:** migrations 0013–0015 e o gate `docs/qa/gates/EPIC6-QA-GATE-2026-08-08.md` encerraram os findings históricos com PASS 10/10. A revalidação PO 1.9.1 permanece preservada como histórico; só a medição Free real continua aberta para expansão do corpus. | @qa/@dev |

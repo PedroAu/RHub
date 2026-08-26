@@ -1,12 +1,18 @@
 {
+  "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm run build",
   "devCommand": "npm run dev",
   "installCommand": "npm install",
   "framework": "nextjs",
   "outputDirectory": "apps/web/.next",
-  "rootDirectory": "apps/web",
-  "env": [
-    "NEXT_PUBLIC_SUPABASE_URL",
-    "NEXT_PUBLIC_SUPABASE_ANON_KEY"
+  "crons": [
+    {
+      "path": "/api/email/jobs/due",
+      "schedule": "0 3 * * *"
+    },
+    {
+      "path": "/api/email/jobs/retention",
+      "schedule": "30 3 * * *"
+    }
   ]
 }

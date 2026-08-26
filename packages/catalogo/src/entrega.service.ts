@@ -9,6 +9,8 @@ export const ModalidadeEnum = z.enum([
   'hibrido',
 ]);
 
+export const EntregaIdSchema = z.string().uuid('ID da turma inválido');
+
 const EntregaSchemaBase = z.object({
   oferta_id: z.string().uuid('ID da oferta é obrigatório'),
   modalidade: ModalidadeEnum,
@@ -54,6 +56,21 @@ export interface EntregaComOferta extends Entrega {
   oferta?: { nome: string; tipo: string };
 }
 
+export type MotivoBloqueioExclusaoEntrega =
+  | 'possui_vinculos'
+  | 'verificacao_falhou'
+  | 'nao_encontrada'
+  | 'exclusao_falhou';
+
+export class ExclusaoEntregaError extends Error {
+  constructor(
+    public readonly motivo: MotivoBloqueioExclusaoEntrega,
+    message: string
+  ) {
+    super(message);
+    this.name = 'ExclusaoEntregaError';
+  }
+}
 
 async function getSupabaseClient() {
   const cookieStore = await cookies();
@@ -118,12 +135,13 @@ export async function listarEntregas({
 }
 
 export async function buscarEntrega(id: string): Promise<EntregaComOferta | null> {
+  const entregaId = EntregaIdSchema.parse(id);
   const supabase = await getSupabaseClient();
 
   const { data, error } = await supabase
     .from('entrega')
     .select('*, oferta:oferta_id(nome, tipo)')
-    .eq('id', id)
+    .eq('id', entregaId)
     .single();
 
   if (error && error.code !== 'PGRST116') {
@@ -156,13 +174,14 @@ export async function editarEntrega(
   id: string,
   input: EditarEntregaInput
 ): Promise<Entrega> {
+  const entregaId = EntregaIdSchema.parse(id);
   const validated = EditarEntregaSchema.parse(input);
   const supabase = await getSupabaseClient();
 
   const { data, error } = await supabase
     .from('entrega')
     .update(validated)
-    .eq('id', id)
+    .eq('id', entregaId)
     .select()
     .single();
 
@@ -172,4 +191,60 @@ export async function editarEntrega(
   }
 
   return data;
+}
+
+export async function excluirEntrega(id: string): Promise<void> {
+  const entregaId = EntregaIdSchema.parse(id);
+  const supabase = await getSupabaseClient();
+
+  const [vendas, custos] = await Promise.all([
+    supabase
+      .from('item_venda')
+      .select('id', { count: 'exact', head: true })
+      .eq('entrega_id', entregaId),
+    supabase
+      .from('custo_direto')
+      .select('id', { count: 'exact', head: true })
+      .eq('entrega_id', entregaId),
+  ]);
+
+  if (vendas.error || custos.error) {
+    console.error('Erro ao verificar vínculos da turma antes da exclusão:', {
+      vendas: vendas.error,
+      custos: custos.error,
+    });
+    throw new ExclusaoEntregaError(
+      'verificacao_falhou',
+      'Não foi possível verificar os vínculos da turma. A exclusão foi cancelada para preservar os dados.'
+    );
+  }
+
+  if ((vendas.count ?? 0) > 0 || (custos.count ?? 0) > 0) {
+    throw new ExclusaoEntregaError(
+      'possui_vinculos',
+      'Esta turma possui vendas ou custos vinculados e foi preservada. Remova os vínculos antes de excluí-la.'
+    );
+  }
+
+  const { error } = await supabase
+    .from('entrega')
+    .delete()
+    .eq('id', entregaId)
+    .select('id')
+    .single();
+
+  if (error?.code === 'PGRST116') {
+    throw new ExclusaoEntregaError(
+      'nao_encontrada',
+      'A turma não foi encontrada ou você não possui permissão para excluí-la.'
+    );
+  }
+
+  if (error) {
+    console.error('Erro ao excluir turma:', error);
+    throw new ExclusaoEntregaError(
+      'exclusao_falhou',
+      'Não foi possível excluir a turma. Nenhum dado foi alterado.'
+    );
+  }
 }

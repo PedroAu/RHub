@@ -99,16 +99,19 @@ export function ListaOfertas({
 
   return (
     <div className="p-6">
-      <div className="mb-6 flex items-center gap-4">
-        <input
-          type="search"
-          value={busca}
-          onChange={(e) => setBusca(e.target.value)}
-          placeholder="Buscar por nome"
-          className="min-w-64 px-3 py-2 border border-gray-300 rounded-md text-sm text-gray-900"
-        />
+      <div className="mb-6 grid items-end gap-3 sm:grid-cols-[minmax(16rem,1fr)_auto_minmax(12rem,auto)]">
+        <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
+          Buscar por nome
+          <input
+            type="search"
+            value={busca}
+            onChange={(e) => setBusca(e.target.value)}
+            placeholder="Ex.: Gestão trabalhista"
+            className="rhub-control w-full"
+          />
+        </label>
 
-        <label className="flex items-center gap-2">
+        <label className="flex min-h-10 items-center gap-2 text-sm text-slate-600">
           <input
             type="checkbox"
             checked={mostrarInativas}
@@ -118,27 +121,30 @@ export function ListaOfertas({
           <span className="text-sm text-gray-600">Mostrar inativas</span>
         </label>
 
-        <select
-          value={filtroTipo}
-          onChange={(e) => setFiltroTipo(e.target.value)}
-          className="px-3 py-2 border border-gray-300 rounded-md text-sm"
-        >
-          <option value="">Todos os tipos</option>
-          {Object.entries(TIPO_LABELS).map(([tipo, { label }]) => (
-            <option key={tipo} value={tipo}>
-              {label}
-            </option>
-          ))}
-        </select>
+        <label className="grid gap-1.5 text-xs font-semibold text-slate-700">
+          Tipo de oferta
+          <select
+            value={filtroTipo}
+            onChange={(e) => setFiltroTipo(e.target.value)}
+            className="rhub-control w-full"
+          >
+            <option value="">Todos os tipos</option>
+            {Object.entries(TIPO_LABELS).map(([tipo, { label }]) => (
+              <option key={tipo} value={tipo}>
+                {label}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
 
       {ofertas.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-gray-500">Nenhuma oferta encontrada</p>
+        <div className="rhub-empty-state">
+          <p className="text-slate-500">Nenhuma oferta encontrada</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="rhub-table">
             <thead>
               <tr className="border-b border-gray-200">
                 <th className="text-left py-3 px-4 font-semibold text-gray-900 text-sm">

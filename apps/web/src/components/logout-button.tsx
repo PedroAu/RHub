@@ -23,17 +23,17 @@ export function LogoutButton() {
   };
 
   return (
-    <div>
+    <div className="relative shrink-0">
       <button
         onClick={handleLogout}
         disabled={loading || !!error}
-        className="px-4 py-2 text-sm font-medium text-gray-700 hover:text-gray-900 disabled:text-gray-400 transition-colors"
+        className="min-h-10 rounded-md border border-border px-3 py-2 text-sm font-semibold text-foreground transition-colors hover:bg-muted disabled:cursor-not-allowed disabled:text-muted-foreground"
         title={error || undefined}
       >
         {loading ? 'Saindo...' : error ? '❌ Erro' : 'Sair'}
       </button>
       {error && (
-        <div className="absolute bg-red-100 border border-red-400 text-red-700 px-3 py-2 rounded text-xs mt-1 whitespace-nowrap">
+        <div role="alert" className="absolute right-0 z-10 mt-2 w-max max-w-[18rem] rounded-md border border-danger/30 bg-danger/10 px-3 py-2 text-xs text-danger">
           {error}
           <button
             onClick={handleLogout}

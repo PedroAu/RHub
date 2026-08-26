@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import type { EntregaComOferta } from '@rhub/catalogo';
 import { formatDate } from 'date-fns';
+import { BotaoExcluirEntrega } from './botao-excluir-entrega';
 
 const MODALIDADE_LABELS: Record<string, { label: string; cor: string }> = {
   presencial: { label: 'Presencial', cor: 'bg-blue-100 text-blue-800' },
@@ -19,12 +20,12 @@ export function ListaEntregas({ entregas }: { entregas: EntregaComOferta[] }) {
   return (
     <div className="p-6">
       {sortedEntregas.length === 0 ? (
-        <div className="text-center py-12">
-          <p className="text-gray-500">Nenhuma turma cadastrada</p>
+        <div className="rhub-empty-state">
+          <p className="text-slate-500">Nenhuma turma cadastrada</p>
         </div>
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="rhub-table">
             <thead>
               <tr className="border-b border-gray-200">
                 <th className="text-left py-3 px-4 font-semibold text-gray-900 text-sm">
@@ -87,12 +88,15 @@ export function ListaEntregas({ entregas }: { entregas: EntregaComOferta[] }) {
                       {entrega.local || '-'}
                     </td>
                     <td className="py-3 px-4 text-right">
-                      <Link
-                        href={`/catalogo/turmas/${entrega.id}`}
-                        className="text-sm font-medium text-blue-700 hover:text-blue-900"
-                      >
-                        Editar
-                      </Link>
+                      <div className="flex items-center justify-end gap-3">
+                        <Link
+                          href={`/catalogo/turmas/${entrega.id}`}
+                          className="text-sm font-medium text-blue-700 hover:text-blue-900"
+                        >
+                          Editar
+                        </Link>
+                        <BotaoExcluirEntrega entregaId={entrega.id} />
+                      </div>
                     </td>
                   </tr>
                 );

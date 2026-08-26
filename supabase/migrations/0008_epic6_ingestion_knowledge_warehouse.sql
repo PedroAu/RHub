@@ -426,7 +426,7 @@ CREATE UNIQUE INDEX IF NOT EXISTS knowledge_document_current_uq ON knowledge.kno
 CREATE INDEX IF NOT EXISTS source_locator_position_idx ON knowledge.source_locator(document_version_id, page_start, row_start);
 CREATE INDEX IF NOT EXISTS knowledge_chunk_version_idx ON knowledge.knowledge_chunk(document_version_id, ordinal);
 CREATE INDEX IF NOT EXISTS knowledge_chunk_fts_idx ON knowledge.knowledge_chunk USING gin(search_vector);
-CREATE INDEX IF NOT EXISTS knowledge_chunk_embedding_hnsw_idx ON knowledge.chunk_embedding USING hnsw (embedding vector_cosine_ops) WITH (m = 16, ef_construction = 64);
+CREATE INDEX IF NOT EXISTS knowledge_chunk_embedding_hnsw_idx ON knowledge.chunk_embedding USING hnsw (embedding extensions.vector_cosine_ops) WITH (m = 16, ef_construction = 64);
 CREATE INDEX IF NOT EXISTS fact_filter_idx ON warehouse.fact_record(fact_type_id, validation_status, observed_at DESC);
 CREATE INDEX IF NOT EXISTS fact_lineage_idx ON warehouse.fact_record(document_version_id, locator_id);
 CREATE INDEX IF NOT EXISTS entity_link_idx ON knowledge.document_entity_link(entity_type, entity_id, match_status);

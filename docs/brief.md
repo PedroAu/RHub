@@ -1,5 +1,9 @@
 # Project Brief: RH Cursos Hub
 
+> **ARQUIVADO/OBSOLETO — NÃO USAR COMO ESCOPO ATUAL.** Este brief de 2026-06-23
+> pertence à visão B2C/EdTech anterior. Foi preservado como contexto histórico;
+> o escopo vigente está em `docs/prd.md` e `docs/architecture/architecture.md`.
+
 > **Status:** Draft v1.0
 > **Autor:** @analyst (Atlas)
 > **Data:** 2026-06-23
@@ -51,6 +55,7 @@ Construir um **Hub web de duas pontas** que combina, de forma modular e integrad
 6. **Onboarding de Colaboradores** — integração de novos membros da equipe
 
 **Diferenciais:**
+
 - Integração nativa entre **aprendizado → carreira → comunidade** (uma jornada, não silos).
 - Marca proprietária RH Cursos como ativo estratégico.
 - Construído com tecnologias **gratuitas / open-source**, mantendo custo de operação baixo.
@@ -119,9 +124,9 @@ Em 12 meses, o Hub centraliza 100% dos processos da empresa e se torna ferrament
 
 ### Core Features (Must Have) — MVP em 3 meses
 
-- **Plataforma de Cursos / Learning (LMS):** Cadastro de cursos, consumo de aulas, acompanhamento de progresso. *(prioridade #1 — núcleo do produto)*
+- **Plataforma de Cursos / Learning (LMS):** Cadastro de cursos, consumo de aulas, acompanhamento de progresso. _(prioridade #1 — núcleo do produto)_
 - **Autenticação & Perfis:** Login para alunos e equipe interna, com papéis distintos (aluno, colaborador, gestor).
-- **Analytics básico:** Dashboard inicial para gestores (alunos ativos, conclusões, vendas). *(versão mínima da prioridade #3)*
+- **Analytics básico:** Dashboard inicial para gestores (alunos ativos, conclusões, vendas). _(versão mínima da prioridade #3)_
 - **Onboarding mínimo:** Fluxo de cadastro/integração para novos colaboradores e alunos.
 
 ### Out of Scope for MVP
@@ -236,6 +241,7 @@ O MVP é bem-sucedido se, em 3 meses, a RH Cursos puder **publicar cursos, ter a
 ### A. Research Summary
 
 Pesquisa formal ainda não realizada. Recomenda-se, antes do PRD:
+
 - `*create-competitor-analysis` — mapear concorrentes de RH/LMS no Brasil.
 - `*perform-market-research` — dimensionar o mercado de RH/educação.
 
@@ -265,4 +271,4 @@ Este Project Brief fornece o contexto completo para o **RH Cursos Hub**. @pm (Mo
 
 ---
 
-*Gerado por @analyst (Atlas) via AIOX Deep Discovery — 2026-06-23*
+_Gerado por @analyst (Atlas) via AIOX Deep Discovery — 2026-06-23_

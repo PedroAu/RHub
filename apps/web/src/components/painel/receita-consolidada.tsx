@@ -36,7 +36,7 @@ export function ReceitaConsolidadaTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[920px]">
+      <table className="rhub-table min-w-[920px]">
         <thead>
           <tr className="border-b border-slate-200">
             <th className="px-4 py-3 text-left text-sm font-semibold text-slate-900">
@@ -54,10 +54,10 @@ export function ReceitaConsolidadaTable({
               <td className="px-4 py-4 text-sm font-medium text-slate-900">
                 {periodo === 'mensal' ? formatCompetencia(receita.competencia) : receita.competencia}
               </td>
-              <td className="px-4 py-4 text-sm text-emerald-700">{formatCurrency(receita.receita_paga)}</td>
-              <td className="px-4 py-4 text-sm text-amber-700">{formatCurrency(receita.receita_liquidada)}</td>
-              <td className="px-4 py-4 text-sm text-slate-700">{formatCurrency(receita.receita_pendente)}</td>
-              <td className="px-4 py-4 text-sm font-medium text-slate-900">
+              <td className="px-4 py-4 text-right text-sm text-emerald-700 tabular-nums">{formatCurrency(receita.receita_paga)}</td>
+              <td className="px-4 py-4 text-right text-sm text-amber-700 tabular-nums">{formatCurrency(receita.receita_liquidada)}</td>
+              <td className="px-4 py-4 text-right text-sm text-slate-700 tabular-nums">{formatCurrency(receita.receita_pendente)}</td>
+              <td className="px-4 py-4 text-right text-sm font-medium text-slate-900 tabular-nums">
                 {formatCurrency(receita.receita_total_prevista)}
               </td>
             </tr>

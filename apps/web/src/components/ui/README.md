@@ -9,7 +9,7 @@ pastas de **feature** existentes (`despesas/`, `vendas/`, `painel/`, `entrega/`,
 | Camada Atomic | Onde vive | Exemplos |
 |---------------|-----------|----------|
 | **Átomos** | `components/ui/` | `button`, `input`, `badge`, `label`, `card` |
-| **Moléculas** | `components/ui/` | `form-field` (label + input + erro) |
+| **Moléculas** | `components/ui/` | `action-group` (Button + layout + acessibilidade), `form-field` (label + input + erro) |
 | **Organismos / feature** | `components/{feature}/` | `lista-vendas`, `formulario-oferta` |
 
 ## Regras
@@ -36,6 +36,7 @@ pastas de **feature** existentes (`despesas/`, `vendas/`, `painel/`, `entrega/`,
 ## Próximos passos
 
 - `*build button` — primeiro átomo (referência de padrão cva + cn).
+- `ActionGroup` — molécula de ações rápidas composta pelo `Button`.
 - `*build input` / `*compose form-field`.
 - `*document` — gerar o pattern library quando houver átomos suficientes.
 

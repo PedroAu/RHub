@@ -2,6 +2,7 @@ import React from 'react';
 import { buscarCronograma, listarOfertas, normalizarBuscaCronograma } from '@rhub/catalogo';
 import Link from 'next/link';
 import { ListaCronograma } from '@/components/cronograma/lista-cronograma';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 
@@ -33,14 +34,11 @@ export default async function CronogramaPage({
   const ofertas = await listarOfertas();
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Cronograma Anual</h1>
-        <p className="text-gray-600">Visualize o calendário de turmas do ano</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Operação" title="Cronograma anual" description="Visualize o calendário de turmas derivado das entregas cadastradas." />
 
-      <section className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Filtros</h2>
+      <Surface>
+        <SectionHeader title="Filtros" description="Comece pelo ano e refine por mês ou curso." />
         <form action="/cronograma" className="flex flex-wrap items-end gap-4">
           <div>
             <label htmlFor="cronograma-ano" className="block text-sm font-medium text-gray-700 mb-1">Ano</label>
@@ -106,7 +104,7 @@ export default async function CronogramaPage({
             Limpar
           </Link>
         </form>
-      </section>
+      </Surface>
 
       <ListaCronograma cronograma={cronograma} ano={filtros.ano} />
     </div>

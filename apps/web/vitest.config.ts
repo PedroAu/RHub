@@ -14,6 +14,10 @@ export default defineConfig({
         replacement: path.join(__dirname, 'src'),
       },
       {
+        find: /^@rhub\/([^/]+)\/(.+)$/,
+        replacement: path.join(__dirname, '../../packages/$1/src/$2'),
+      },
+      {
         find: /^@rhub\/(.+)$/,
         replacement: path.join(__dirname, '../../packages/$1/src'),
       },

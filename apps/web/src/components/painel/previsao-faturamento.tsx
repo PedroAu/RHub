@@ -1,6 +1,7 @@
 'use client';
 
 import type { PrevisaoFaturamento } from '@rhub/financeiro';
+import { StatusBadge, type StatusTone } from '@/components/ui';
 
 function formatCurrency(value: number) {
   return value.toLocaleString('pt-BR', {
@@ -11,6 +12,14 @@ function formatCurrency(value: number) {
 
 function formatDate(value: string) {
   return new Date(value).toLocaleDateString('pt-BR');
+}
+
+function statusTone(value: string): StatusTone {
+  const normalized = value.toLowerCase();
+  if (normalized.includes('pago')) return 'success';
+  if (normalized.includes('liquidado')) return 'info';
+  if (normalized.includes('empenhado')) return 'warning';
+  return 'neutral';
 }
 
 export function PrevisaoFaturamentoTable({
@@ -31,7 +40,7 @@ export function PrevisaoFaturamentoTable({
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[920px]">
+      <table className="rhub-table min-w-[920px]">
         <thead>
           <tr className="border-b border-slate-200">
             <th className="px-4 py-3 text-left text-sm font-semibold text-slate-900">Venda</th>
@@ -44,11 +53,11 @@ export function PrevisaoFaturamentoTable({
         <tbody>
           {previsoes.map((previsao) => (
             <tr key={previsao.venda_id} className="border-b border-slate-100 hover:bg-slate-50/70">
-              <td className="px-4 py-4 text-sm font-medium text-slate-900">
+              <td className="px-4 py-4 text-right text-sm font-medium text-slate-900 tabular-nums">
                 Venda {previsao.venda_id.slice(0, 8)}
               </td>
-              <td className="px-4 py-4 text-sm text-slate-700">{previsao.status}</td>
-              <td className="px-4 py-4 text-sm text-slate-700">
+              <td className="px-4 py-4 text-sm text-slate-700"><StatusBadge tone={statusTone(previsao.status)}>{previsao.status}</StatusBadge></td>
+              <td className="px-4 py-4 text-right text-sm text-slate-700 tabular-nums">
                 {previsao.empenhado_em ? formatDate(previsao.empenhado_em) : 'Sem histórico'}
               </td>
               <td className="px-4 py-4 text-sm font-medium text-slate-900">

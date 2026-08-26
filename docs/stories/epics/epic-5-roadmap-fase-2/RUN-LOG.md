@@ -1,14 +1,14 @@
 # Epic 5 — Roadmap Fase 2 (M5/M6 + Documentos + Logística + NFS-e) | RUN-LOG
 
 **Epic Context:** 6 stories de Fase 2 — ROI por canal, Capacidade/Contratação, Geração automática de documentos, Logística/Entrega, Emissão de NFS-e, Produtos novos (Materiais e Assinaturas). O padrão decisão-primeiro preserva o Artigo IV; cada feature só entra em desenvolvimento após ratificação explícita.
-**Status:** entregáveis de prontidão **PASS 10/10**. A Story 5.2 teve a decisão ratificada, foi implementada e está `Done` com gate próprio **PASS 10/10** em 2026-08-10; 5.1 está com métrica aprovada e as demais features continuam em `Roadmap` até suas precondições.
+**Status:** entregáveis de prontidão **PASS 10/10**. As Stories 5.2 (capacidade) e 5.3.1 (proposta comercial) estão implementadas e `Done` com gates próprios; 5.1 tem métrica aprovada mas aguarda amostra real; 5.3 restante, 5.4, 5.5 e 5.6 continuam em `Roadmap` até suas precondições.
 **Created:** 2026-07-07 — migrado de `docs/stories/epics/epic-2-5-execution-plan.md` (seção "Epic 5 — Restructuring Decision", decisão @pm 2026-07-06), a pedido do handoff `@po → @pm` (`.aiox/handoffs/handoff-po-to-pm-epic5-archival-20260706.yaml`).
 
 ## Convenção de status: `Roadmap` (novo, 2026-07-07)
 
 O lifecycle padrão do SDC (`Draft → Ready → InProgress → InReview → Done`) não tem casa para uma story que foi **validada GO como marcador de roadmap, mas NÃO deve ser desenvolvida** até uma precondição de negócio/dados ser cumprida. Marcá-las `Ready` sinalizaria "implementável" (risco de uma wave automática puxar uma feature XL bloqueada); deixá-las `Draft` contradiz o GO já emitido.
 
-Por isso as 6 stories usam `status: "Roadmap"` = **marcador validado, parqueado, fora do `*develop`**. Elas re-entram no lifecycle padrão só quando a precondição de desbloqueio (coluna "Precondição" abaixo) for satisfeita — momento em que uma story de **implementação** é redigida (Draft) a partir do entregável de decisão/pesquisa produzido aqui. Os campos `sizing`/`executor`/`quality_gate` de cada story descrevem o **entregável acionável agora** (o doc), não a feature de Fase 2 (cujo teto de esforço fica como nota "feature ceiling").
+Por isso os marcadores ainda não promovidos usam `status: "Roadmap"` = **marcador validado, parqueado, fora do `*develop`**. A 5.2 saiu desse estado após ratificação e a 5.3 originou a story independente 5.3.1. Os demais re-entram no lifecycle padrão só quando a precondição de desbloqueio for satisfeita — momento em que uma story de **implementação** é redigida em Draft a partir do entregável de decisão/pesquisa produzido aqui.
 
 ---
 
@@ -68,9 +68,13 @@ Detalhes completos de scope, AC, sizing e dependências vivem nos próprios stor
 ### Decisions
 - Escolha do fundador: **Option A** (status `Roadmap`), sobre Option B (dividir em spike + feature parqueada) e Option C (só sincronizar Draft→Ready). Motivo: mais leve, e remove o sinal falso "Ready = implementável" que arriscava uma wave puxar feature bloqueada.
 
-### Carry-forward
-- Aprovação final da estrutura + reclassificação pendente do @po (handoff `handoff-pm-to-po-epic5-structure-20260707.yaml`).
-- Convenção `status: "Roadmap"` é local à Epic 5 por ora; se o padrão se repetir na Fase 2, avaliar formalizá-la em `.claude/rules/story-lifecycle.md`.
+### Carry-forward histórico da decisão (encerrado em 2026-08-10)
+- Aprovação final da estrutura e reclassificação pelo @po foram concluídas e
+  estão refletidas no gate `EPIC5-ROADMAP-QA-GATE-2026-08-10.yml`; o handoff
+  original permanece preservado como evidência.
+- A convenção `status: "Roadmap"` continua deliberadamente local à Epic 5;
+  uma eventual formalização geral exige nova decisão, não é uma pendência
+  desta implementação.
 
 ---
 

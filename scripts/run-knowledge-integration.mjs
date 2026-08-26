@@ -1,11 +1,10 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { resetLocalDatabaseIfRequested } from './lib/supabase-integration.mjs';
 
 const vitestPath = fileURLToPath(new URL('../node_modules/vitest/vitest.mjs', import.meta.url));
 
-execFileSync('supabase', ['db', 'reset', '--local', '--no-seed'], {
-  stdio: 'inherit',
-});
+resetLocalDatabaseIfRequested();
 
 const localEnvironment = execFileSync('supabase', ['status', '-o', 'env'], {
   encoding: 'utf8',
@@ -55,7 +54,7 @@ for (let attempt = 1; attempt <= 40; attempt += 1) {
 
 const result = spawnSync(
   process.execPath,
-  [vitestPath, 'run', 'packages/knowledge/tests/integration.test.ts'],
+  [vitestPath, 'run', 'packages/knowledge/tests/integration.test.ts', 'packages/knowledge/tests/decision-intelligence.integration.test.ts'],
   {
     env: {
       ...process.env,

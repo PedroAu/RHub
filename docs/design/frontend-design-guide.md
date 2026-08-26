@@ -1,27 +1,30 @@
 # RHub Frontend Design Guide
 
-> **Status:** Working reference for frontend implementation
+> **Status:** Working reference for frontend implementation — as-built baseline reviewed 2026-08-21
 > **Purpose:** Give the frontend a single design direction to follow without inventing product scope
 > **Canonical sources:** `docs/prd.md`, `docs/architecture/architecture.md`, `docs/stories/1.1` to `1.5`, and the current app shell in `apps/web/src/app/`
+
+> **Implementation update (2026-08-25):** The shared shell, semantic layout primitives, compact density tokens, responsive form controls, feedback states and Dashboard pilot are implemented in `apps/web`. The canonical `/painel` now follows `outputs/wireframes/rhub/wireframes/dashboard-mid-fi.md`; remaining screens consume the same `PageHeader`, `Surface`, `SectionHeader` and global control language without changing domain calculations.
 
 ## 1. Scope and guardrails
 
 This document is a practical guide for the frontend of **RHub**, the internal strategic management platform of RH Cursos.
 
-It exists to keep upcoming screens visually and behaviorally coherent with:
+It exists to keep current and upcoming screens visually and behaviorally coherent with:
 
 - the product goal in `docs/prd.md`
 - the fullstack architecture in `docs/architecture/architecture.md`
-- the current Epic 1 implementation already present in `apps/web/src/app/`
+- the current implementation already present in `apps/web/src/app/`
 
 This is **not** a branding document, a marketing site spec, or a license to add new modules. The frontend must follow the product scope already approved:
 
 - `catalogo`
 - `turmas`
 - `cronograma`
-- future `vendas`
-- future `despesas`
-- future `painel`
+- `vendas`
+- `despesas`
+- `painel`
+- `email` (editor visual e observabilidade)
 
 Do not introduce extra areas, dashboards, shortcuts, or “smart” features that do not trace back to the PRD/stories.
 
@@ -115,7 +118,7 @@ Each authenticated page should follow this order:
 3. primary action or form block
 4. data list, board, or calendar block
 
-This structure is already present in `catalogo`, `turmas`, and `cronograma` and should remain the default page pattern.
+This structure is already present in `catalogo`, `turmas`, `cronograma`, `vendas`, `despesas` and `painel`; it should remain the default page pattern.
 
 ### 5.3 Responsive behavior
 
@@ -174,7 +177,7 @@ Forms should feel direct and operational:
 - success feedback immediate and concise
 - avoid hidden logic when a short helper text is enough
 
-For future complex forms, especially `vendas`, group the UI into explicit sections:
+For complex forms, including `vendas`, group the UI into explicit sections:
 
 - Cliente
 - Responsável
@@ -357,6 +360,10 @@ Use these files as the current frontend baseline:
 - `apps/web/src/app/(app)/catalogo/page.tsx`
 - `apps/web/src/app/(app)/catalogo/turmas/page.tsx`
 - `apps/web/src/app/(app)/cronograma/page.tsx`
+- `apps/web/src/app/(app)/vendas/page.tsx`
+- `apps/web/src/app/(app)/despesas/page.tsx`
+- `apps/web/src/app/(app)/painel/page.tsx`
+- `apps/web/src/app/email/page.tsx`
 - `apps/web/src/components/oferta/*`
 - `apps/web/src/components/entrega/*`
 - `apps/web/src/components/cronograma/*`

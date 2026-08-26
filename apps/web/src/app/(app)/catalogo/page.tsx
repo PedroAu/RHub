@@ -2,6 +2,7 @@ import React from 'react';
 import { listarOfertas, TipoOfertaEnum } from '@rhub/catalogo';
 import { FormularioOferta } from '@/components/oferta/formulario-oferta';
 import { ListaOfertas } from '@/components/oferta/lista-ofertas';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 
@@ -35,21 +36,18 @@ export default async function CatalogoPage({
   });
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Catálogo de Cursos</h1>
-        <p className="text-gray-600">Gerencie os cursos e tipos de oferta disponíveis</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Catálogo" title="Cursos e ofertas" description="Gerencie o catálogo central de cursos, formatos e modelos de preço." />
 
-      <section className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Nova Oferta</h2>
+      <Surface>
+        <SectionHeader title="Nova oferta" description="Cadastre o produto que será usado nas turmas e vendas." />
+        <div className="p-5 sm:p-6">
         <FormularioOferta />
-      </section>
-
-      <section className="bg-white rounded-lg shadow">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Ofertas Cadastradas</h2>
         </div>
+      </Surface>
+
+      <Surface>
+        <SectionHeader title="Ofertas cadastradas" description="Pesquise por nome, tipo e status antes de editar ou inativar." />
         <ListaOfertas
           ofertas={ofertas}
           filtrosIniciais={{
@@ -58,7 +56,7 @@ export default async function CatalogoPage({
             mostrarInativas,
           }}
         />
-      </section>
+      </Surface>
     </div>
   );
 }

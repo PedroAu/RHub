@@ -1,10 +1,12 @@
 # Epic 1 — Fundação & Catálogo/Cronograma (M2) | RUN-LOG
 
 **Epic Context:** Foundation infrastructure for RHub strategic management platform.  
-**Status:** Epic 1 documentalmente revalidada; bloqueio de pre-push de 2026-06-27 foi resolvido nas revalidacoes posteriores das Stories 1.3-1.5  
+**Status:** Story 1.1 fechada com preview/deploy Vercel `READY` e `/health` remoto HTTP 200 (`db: connected`); CI versionada e gates locais verdes. O CRUD de Turma/Entrega da Story 1.4 foi completado com exclusão fail-closed para registros vinculados.
 **Created:** 2026-06-26 (consolidation from 4 handoff YAMLs)
 
 ---
+
+> **Leitura histórica (2026-08-21):** as seções cronológicas abaixo preservam decisões e blockers anteriores. O fechamento da Story 1.1 AC4 foi registrado em 2026-08-25 com URL de preview e resposta real de `/health`.
 
 ## Pre-Push Audit: 2026-06-27
 
@@ -85,6 +87,10 @@ Com isso, este bloqueio deve ser lido como **registro historico**, nao como esta
   - CodeRabbit: pending (ran in QA phase)
 - **Blockers noted:** Supabase local pending, CI/CD pending @devops
 
+> **Correção de leitura:** essas duas linhas são o snapshot da fase inicial.
+> Hoje o workflow CI está versionado, os gates locais passam e o preview Vercel
+> com `/health` remoto HTTP 200 foi comprovado em 2026-08-25.
+
 #### Phase 3a: QA Review — Initial (@qa Quinn)
 - **Gate Decision:** FAIL (blocking)
 - **Blocker:** Critical compilation error — `apps/web/package.json` missing from commit
@@ -139,12 +145,19 @@ Com isso, este bloqueio deve ser lido como **registro historico**, nao como esta
 |---------|-----------|-----------|---------|
 | Missing apps/web/package.json | Workspace setup incomplete | @dev created with full config | QA Phase 1 → 2 |
 
-### Carry-Forward to Story 1.2
+### Carry-Forward histórico para Story 1.2 (registro de 2026-06-26; encerrado)
 
-- **Migrations 0003–0006 pending:** Gated by NFR4 (schema validation vs. real documents). Apply in Story 1.2 or later after validation.
-- **GitHub Actions CI:** Not blocking. Story 1.2+ can automate lint/typecheck on PRs.
+> Os itens abaixo preservam o handoff original. As pendências de migrations,
+> CI e autenticação foram encerradas nas stories seguintes; somente a
+> evidência de deploy/`/health` remoto continua aberta na Story 1.1.
+
+- **Migrations 0003–0006 (pendência histórica):** foram aplicadas após a
+  validação do schema e permanecem no checkout em `supabase/migrations/`.
+- **GitHub Actions CI (pendência histórica):** o workflow versionado cobre
+  lint, typecheck, testes, build e os checks de integração previstos.
 - **Vercel deployment:** Awaiting @devops (vercel.json ready, env vars template provided).
-- **Story 1.2 builds on top:** Auth middleware (currently placeholder) will be replaced by proper Supabase Auth patterns.
+- **Story 1.2 builds on top (estado histórico):** o middleware placeholder foi
+  substituído pelos padrões de Supabase Auth e guards server-side da Story 1.2.
 
 ### Metrics
 
@@ -230,7 +243,7 @@ Com isso, este bloqueio deve ser lido como **registro historico**, nao como esta
 
 ### Carry-Forward
 
-- Gate 1.2 (`docs/qa/gates/1.2-autenticacao-usuario-interno.yml`) remains **CONCERNS** (score 85): LogoutButton error-handling gap, hardcoded test credentials in `rls.test.ts`, middleware matcher precedence undocumented — none blocking, all documented as future work in the gate file.
+- **Carry-forward histórico:** o gate 1.2 (`docs/qa/gates/1.2-autenticacao-usuario-interno.yml`) aparecia como **CONCERNS** (score 85) nesta wave; o addendum PASS 10/10 de 2026-08-10 encerrou esses pontos. A linha permanece apenas para preservar a cronologia.
 - CodeRabbit CLI authentication failures recurred across this whole wave (`authentication_failed`) — every gate in this window was closed via manual inspection + local checks (lint/typecheck/test/build) instead of automated CodeRabbit review. This is an environment issue to resolve, not a story-level concern.
 
 ### Original handoffs (consolidated this wave)

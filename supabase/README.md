@@ -29,6 +29,21 @@ Apply order (each file is **idempotent** — safe to re-run):
 | 0006 | `storage_documentos_privados.sql` | private bucket + Storage policies | infra (tied to gated `documento`) |
 | — | `seed.sql` | canais + ofertas/entregas de exemplo (ungated only) | not gated |
 
+## Desenvolvimento local: administrador
+
+`supabase db reset` executa `seed.sql`, que cria de forma idempotente o usuário
+administrador local abaixo. O trigger da migration `0001` cria o respectivo
+perfil com `papel = 'gestor_interno'`.
+
+```text
+e-mail: admin@rhcursos.com.br
+senha:  RHubLocal#2026
+```
+
+Essa credencial é exclusiva do banco local e não deve ser usada no Supabase
+remoto. `supabase stop`/`supabase start` preservam o volume; `supabase db reset`
+é destrutivo e recria o banco, mas repõe esse usuário automaticamente.
+
 ## ⚠️ NFR4 GATE — schema de vendas congelado sobre fichas SINTÉTICAS
 
 Migrations **0003, 0004, 0005** (domínio de VENDAS + cálculo financeiro derivado)

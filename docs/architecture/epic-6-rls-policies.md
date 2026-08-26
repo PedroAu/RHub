@@ -1,6 +1,6 @@
 # Epic 6 — Desenho de RLS, Storage e segurança
 
-**Status:** as-built; policies/RPCs aplicadas nas migrations `0008`–`0012` e validadas no Supabase local.
+**Status:** as-built; policies/RPCs aplicadas nas migrations `0008`–`0013` e validadas no Supabase local.
 **Responsável:** `@data-engineer` (Dara)
 **Base:** `profiles`, `current_papel()` e `is_gestor_interno()` já existentes em `supabase/migrations/0001_foundation_profiles.sql`; adendo arquitetural §2.6/ADR-16; template `rls-policies-tmpl.yaml`.
 
@@ -21,25 +21,25 @@ Modelo de escrita:
 
 ## 2. Matriz por tabela
 
-| Relação | SELECT autenticado gestor | INSERT | UPDATE | DELETE | Observações |
-|---|---|---|---|---|---|
-| `private_ingestion.ingestion_run` | permitido, erros sanitizados | somente pipeline | somente pipeline; término monotônico | negado ao usuário | replay via novo run |
-| `private_ingestion.source_file` | permitido | pipeline | pipeline/classificação | negado; purge lógico | nunca expõe conteúdo |
-| `private_ingestion.source_file_version` | permitido | pipeline | somente lifecycle/storage controlado | negado | SHA-256 imutável |
-| `private_ingestion.extraction_attempt` | permitido | pipeline | pipeline | negado | `error_detail` sanitizado |
-| `private_ingestion.quota_snapshot` | permitido | pipeline | negado após registro | negado | append-only operacional |
-| `private_ingestion.purge_request` | permitido aos gestores conforme status | RPC/admin | RPC/admin | negado | aprovação e auditoria |
-| `private_ingestion.purge_event` | permitido sem conteúdo | somente purge runner | negado | negado | append-only |
-| `knowledge.knowledge_document` | permitido | pipeline | pipeline; soft-delete via purge | negado | filtra `deleted_at` nas RPCs |
-| `knowledge.knowledge_document_version` | permitido | pipeline | apenas supersede/invalidar | negado | versão corrente única |
-| `knowledge.source_locator` | permitido | pipeline | negado | negado | sem texto bruto |
-| `knowledge.knowledge_chunk` | permitido se `ready` e não expurgado | pipeline | pipeline para invalidar | negado | FTS e texto sensível |
-| `knowledge.embedding_model` | permitido | pipeline/admin | admin | negado | sem segredo/model artifact |
-| `knowledge.chunk_embedding` | permitido via busca | pipeline | negado | negado | vetor é dado sensível |
-| `knowledge.document_entity_link` | permitido | pipeline/RPC de confirmação | RPC controlada | negado | IDs operacionais somente leitura |
-| `warehouse.fact_type` | permitido | catálogo/admin | catálogo/admin | negado | código versionado |
-| `warehouse.fact_record` | permitido conforme status/sensibilidade | pipeline | RPC de validação/supersede | negado | não é indicador oficial |
-| `warehouse.fact_validation_event` | permitido | RPC security-definer | negado | negado | append-only |
+| Relação                                 | SELECT autenticado gestor               | INSERT                      | UPDATE                               | DELETE               | Observações                      |
+| --------------------------------------- | --------------------------------------- | --------------------------- | ------------------------------------ | -------------------- | -------------------------------- |
+| `private_ingestion.ingestion_run`       | permitido, erros sanitizados            | somente pipeline            | somente pipeline; término monotônico | negado ao usuário    | replay via novo run              |
+| `private_ingestion.source_file`         | permitido                               | pipeline                    | pipeline/classificação               | negado; purge lógico | nunca expõe conteúdo             |
+| `private_ingestion.source_file_version` | permitido                               | pipeline                    | somente lifecycle/storage controlado | negado               | SHA-256 imutável                 |
+| `private_ingestion.extraction_attempt`  | permitido                               | pipeline                    | pipeline                             | negado               | `error_detail` sanitizado        |
+| `private_ingestion.quota_snapshot`      | permitido                               | pipeline                    | negado após registro                 | negado               | append-only operacional          |
+| `private_ingestion.purge_request`       | permitido aos gestores conforme status  | RPC/admin                   | RPC/admin                            | negado               | aprovação e auditoria            |
+| `private_ingestion.purge_event`         | permitido sem conteúdo                  | somente purge runner        | negado                               | negado               | append-only                      |
+| `knowledge.knowledge_document`          | permitido                               | pipeline                    | pipeline; soft-delete via purge      | negado               | filtra `deleted_at` nas RPCs     |
+| `knowledge.knowledge_document_version`  | permitido                               | pipeline                    | apenas supersede/invalidar           | negado               | versão corrente única            |
+| `knowledge.source_locator`              | permitido                               | pipeline                    | negado                               | negado               | sem texto bruto                  |
+| `knowledge.knowledge_chunk`             | permitido se `ready` e não expurgado    | pipeline                    | pipeline para invalidar              | negado               | FTS e texto sensível             |
+| `knowledge.embedding_model`             | permitido                               | pipeline/admin              | admin                                | negado               | sem segredo/model artifact       |
+| `knowledge.chunk_embedding`             | permitido via busca                     | pipeline                    | negado                               | negado               | vetor é dado sensível            |
+| `knowledge.document_entity_link`        | permitido                               | pipeline/RPC de confirmação | RPC controlada                       | negado               | IDs operacionais somente leitura |
+| `warehouse.fact_type`                   | permitido                               | catálogo/admin              | catálogo/admin                       | negado               | código versionado                |
+| `warehouse.fact_record`                 | permitido conforme status/sensibilidade | pipeline                    | RPC de validação/supersede           | negado               | não é indicador oficial          |
+| `warehouse.fact_validation_event`       | permitido                               | RPC security-definer        | negado                               | negado               | append-only                      |
 
 Para `anon`, não há policy concessiva em nenhuma tabela. Para `authenticated` sem `gestor_interno`, não há policy concessiva. A ausência de policy é intencional e deve ser verificada em testes negativos.
 
@@ -85,18 +85,18 @@ Proteções adicionais:
 - erros devolvem códigos e IDs, nunca trecho de documento, CPF, token ou caminho completo;
 - `path_display` e nomes de objeto não são interpolados em SQL;
 - logging usa `run_id`, IDs, status, contagens e hashes;
-- extensão/vector e índice vetorial só são habilitados após revisão de tamanho no Free.
+- extensão/vector e HNSW estão habilitados no piloto local; qualquer expansão de corpus ou ativação ampla continua condicionada à revisão de tamanho no Free.
 
 ## 6. RPCs e autorização
 
-| RPC física proposta | Segurança | Regra |
-|---|---|---|
-| `public.search_knowledge` | invoker + RLS | exige sessão gestor; só versões/chunks publicados e sensibilidade autorizada |
-| `public.get_knowledge_document` | invoker + RLS | exige gestor; versão histórica só quando explicitamente solicitada |
-| `public.search_warehouse_facts` | invoker + RLS | exige gestor; filtros por status/sensibilidade; sem promoção operacional |
-| `public.get_ingestion_run` | invoker + RLS | exige gestor; erros sanitizados |
-| `public.validate_warehouse_fact` | security-definer restrita | exige gestor; altera somente status e cria evento |
-| rotina interna de publicação/purge | service role ou security-definer fechada | não exposta ao schema de API; auditada |
+| RPC física proposta                | Segurança                                | Regra                                                                        |
+| ---------------------------------- | ---------------------------------------- | ---------------------------------------------------------------------------- |
+| `public.search_knowledge`          | invoker + RLS                            | exige sessão gestor; só versões/chunks publicados e sensibilidade autorizada |
+| `public.get_knowledge_document`    | invoker + RLS                            | exige gestor; versão histórica só quando explicitamente solicitada           |
+| `public.search_warehouse_facts`    | invoker + RLS                            | exige gestor; filtros por status/sensibilidade; sem promoção operacional     |
+| `public.get_ingestion_run`         | invoker + RLS                            | exige gestor; erros sanitizados                                              |
+| `public.validate_warehouse_fact`   | security-definer restrita                | exige gestor; altera somente status e cria evento                            |
+| rotina interna de publicação/purge | service role ou security-definer fechada | não exposta ao schema de API; auditada                                       |
 
 As quatro RPCs do contrato lógico nunca recebem `service_role` do browser. A resposta sempre inclui origem/localização e indica se o original está no HD ou no Storage, sem retornar binário.
 
@@ -132,7 +132,13 @@ Não se inventa prazo de retenção. `retention_until` fica disponível para dec
 
 ## 9. Migration/rollback e operação remanescente
 
-As migrations `0008`–`0012` foram aplicadas em ordem e validadas com reset local, testes de RLS, replay, validação e purge. Rollback é lógico (`invalid`/`superseded` + retirada da busca), com remoção de Storage apenas se o objeto não tiver referência; restore físico usa o backup do projeto.
+## 10. RLS do bounded context de análise (Story 6.5)
+
+`analytics.*` usa `ENABLE ROW LEVEL SECURITY` e `FORCE ROW LEVEL SECURITY`. O papel `authenticated` só recebe leitura de catálogo, execuções, snapshots, alertas, insights e cenários quando `public.is_gestor_interno()` é verdadeiro. Inserções de cenário e registro de decisão também exigem esse predicado; publicação de análise e escrita de snapshots/alertas/insights ocorre apenas via CLI/backend com `service_role`. Não existem policies de escrita para o browser e nenhum segredo chega à UI.
+
+O RPC `public.list_decision_facts` aplica a mesma guarda e limite de paginação, retornando apenas campos tipados e proveniência sanitizada. O isolamento é verificado no reset local da migration 0043; as tabelas operacionais não são alvo de `INSERT`, `UPDATE` ou `DELETE` do pipeline.
+
+As migrations `0008`–`0013` foram aplicadas em ordem e validadas com reset local, testes de RLS, replay, validação e purge. Rollback é lógico (`invalid`/`superseded` + retirada da busca), com remoção de Storage apenas se o objeto não tiver referência; restore físico usa o backup do projeto.
 
 Próximas decisões operacionais:
 

@@ -3,6 +3,7 @@ import { listarEntregas, listarOfertas } from '@rhub/catalogo';
 import Link from 'next/link';
 import { FormularioEntrega } from '@/components/entrega/formulario-entrega';
 import { ListaEntregas } from '@/components/entrega/lista-entregas';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 
@@ -40,19 +41,18 @@ export default async function TurmasPage({
   const anoAtual = new Date().getFullYear();
 
   return (
-    <div className="space-y-8">
-      <div>
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">Cadastro de Turmas</h1>
-        <p className="text-gray-600">Registre as turmas (entregas) de cada curso</p>
-      </div>
+    <div className="space-y-6">
+      <PageHeader eyebrow="Catálogo / Turmas" title="Turmas e entregas" description="Registre as entregas concretas de cada oferta, com modalidade, período e local." />
 
-      <section className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Nova Turma</h2>
+      <Surface>
+        <SectionHeader title="Nova turma" description="Vincule uma entrega a uma oferta ativa." />
+        <div className="p-5 sm:p-6">
         <FormularioEntrega ofertas={ofertas} />
-      </section>
+        </div>
+      </Surface>
 
-      <section className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-xl font-semibold text-gray-900 mb-4">Filtros</h2>
+      <Surface>
+        <SectionHeader title="Filtros" description="Recorte por oferta, ano e mês para encontrar uma entrega." />
         <form action="/catalogo/turmas" className="flex flex-wrap items-end gap-4">
           <div>
             <label htmlFor="turmas-oferta" className="block text-sm font-medium text-gray-700 mb-1">Oferta</label>
@@ -121,14 +121,12 @@ export default async function TurmasPage({
             Limpar
           </Link>
         </form>
-      </section>
+      </Surface>
 
-      <section className="bg-white rounded-lg shadow">
-        <div className="p-6 border-b border-gray-200">
-          <h2 className="text-xl font-semibold text-gray-900">Turmas Cadastradas</h2>
-        </div>
+      <Surface>
+        <SectionHeader title="Turmas cadastradas" description="Lista de entregas disponíveis para o cronograma e as vendas." />
         <ListaEntregas entregas={entregas} />
-      </section>
+      </Surface>
     </div>
   );
 }

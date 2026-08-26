@@ -1,4 +1,4 @@
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import {
@@ -27,6 +27,14 @@ describeIf('Story 5.3.1 — proposta comercial, PDF, RLS e imutabilidade', () =>
   beforeAll(async () => {
     admin = createClient(URL!, SERVICE!, { auth: { persistSession: false } });
     anon = createClient(URL!, ANON!, { auth: { persistSession: false } });
+    const activeTemplate = await admin.from('document_template_version').select('id').eq('code', 'proposta-comercial-adaptativa').eq('status', 'active').maybeSingle();
+    if (activeTemplate.error) throw activeTemplate.error;
+    if (!activeTemplate.data) {
+      const definition = { schema_version: 1, paper: 'A4', locale: 'pt-BR', sections: ['header', 'client', 'scope', 'items', 'delivery', 'terms', 'validity'] };
+      const definitionText = JSON.stringify(definition);
+      const template = await admin.from('document_template_version').insert({ code: 'proposta-comercial-adaptativa', version: Math.floor(Date.now() / 1000), status: 'active', definition, definition_sha256: createHash('sha256').update(definitionText).digest('hex') }).select('id').single();
+      if (template.error) throw template.error;
+    }
     const email = `documents-${randomUUID()}@example.com`;
     const password = 'DocumentsTest123!';
     const user = await admin.auth.admin.createUser({ email, password, email_confirm: true });
@@ -45,7 +53,7 @@ describeIf('Story 5.3.1 — proposta comercial, PDF, RLS e imutabilidade', () =>
       ['canal', { id: channelId, nome: `documentos-${channelId}`, ativo: true }],
       ['oferta', { id: offerId, nome: 'Treinamento de Auditoria', tipo: 'in_company', modelo_preco: 'por_grupo', descricao: 'Treinamento corporativo', ativo: true }],
       ['entrega', { id: deliveryId, oferta_id: offerId, modalidade: 'telepresencial', data_inicio: '2026-09-15', data_fim: '2026-09-16', local: 'Plataforma privada' }],
-      ['cliente', { id: clientId, tipo_pessoa: 'PJ', documento: '00394676000107', razao_social_ou_nome: 'Órgão Público de Teste', natureza: 'publico', email: 'compras@example.gov.br', endereco: { cidade: 'Brasília', estado: 'DF' } }],
+      ['cliente', { id: clientId, tipo_pessoa: 'PJ', documento: `00${channelId.replaceAll('-', '').slice(0, 12)}`, razao_social_ou_nome: 'Órgão Público de Teste', natureza: 'publico', email: `compras-${channelId}@example.gov.br`, endereco: { cidade: 'Brasília', estado: 'DF' } }],
       ['venda', { id: saleId, cliente_id: clientId, canal_id: channelId, responsavel_nome: 'Gestora de Compras', responsavel_email: 'gestora@example.gov.br', responsavel_cargo: 'Diretora' }],
       ['item_venda', { id: randomUUID(), venda_id: saleId, oferta_id: offerId, entrega_id: deliveryId, valor: 12500, quantidade: 1 }],
       ['participante', { id: randomUUID(), venda_id: saleId, nome: 'Pessoa que não deve aparecer no PDF', email: 'pessoa@example.com' }],
@@ -200,8 +208,10 @@ describeIf('Story 5.3.1 — proposta comercial, PDF, RLS e imutabilidade', () =>
     const proposals = await admin.from('commercial_proposal').select('storage_path').eq('venda_id', saleId);
     if (proposals.error) throw proposals.error;
     const storagePaths = (proposals.data ?? []).map((proposal) => proposal.storage_path).filter((path): path is string => Boolean(path));
-    const storageRemoval = await admin.storage.from('documentos-privados').remove(storagePaths);
-    expect(storageRemoval.error).toBeNull();
+    if (storagePaths.length) {
+      const storageRemoval = await admin.storage.from('documentos-privados').remove(storagePaths);
+      expect(storageRemoval.error).toBeNull();
+    }
 
     const purge = await admin.rpc('purge_venda', { p_venda_id: saleId });
     expect(purge.error).toBeNull();
