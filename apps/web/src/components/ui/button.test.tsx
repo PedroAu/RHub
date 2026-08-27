@@ -1,9 +1,16 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { Button, buttonVariants } from './button';
 
 describe('Button', () => {
+  it('mantém uma fronteira de cliente para handlers usados em páginas do servidor', () => {
+    const source = readFileSync(new URL('./button.tsx', import.meta.url), 'utf8');
+
+    expect(source.startsWith('"use client";')).toBe(true);
+  });
+
   it('renderiza um <button> com variante e tamanho padrão (primary/md)', () => {
     const html = renderToStaticMarkup(<Button>Salvar</Button>);
     expect(html).toContain('<button');

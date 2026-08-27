@@ -211,6 +211,8 @@ controlado,
 - `apps/web/src/components/email/email-nav.tsx`
 - `apps/web/src/components/email/email-format.ts`
 - `apps/web/src/components/email/campaign-composer.tsx`
+- `apps/web/src/components/ui/button.tsx`
+- `apps/web/src/components/ui/button.test.tsx`
 - `apps/web/src/app/api/email/campaigns/route.ts`
 - `apps/web/src/app/api/email/campaigns/route.test.ts`
 - `apps/web/src/app/api/email/templates/route.ts`
@@ -263,6 +265,10 @@ Dex (AIOX dev), consolidando estados e eventos das stories EMAIL-2 a EMAIL-8.
 - A preparação de campanha usa template/versionamento existentes, audiência
   ativa e agendamento; nenhum disparo real é iniciado pela criação e erros são
   retornados sem detalhes internos.
+- O `Button` do design system passou a ser um Client Component. Isso preserva
+  seus handlers dentro da fronteira interativa quando usado nas páginas
+  server-rendered de `/email`, impedindo o erro de serialização exibido pela
+  tela de recuperação.
 - Retenção de 24 meses pode ser executada pelo CLI e alertas de quota,
   bounce/complaint/falha são automáticos. A mesma política está exposta por job
   autenticado e preserva contagens imutáveis por proprietário; a cadência
@@ -288,6 +294,11 @@ Dex (AIOX dev), consolidando estados e eventos das stories EMAIL-2 a EMAIL-8.
 - Após o refinamento visual de 2026-08-27, `npm run lint`, `npm run typecheck`,
   `npm test` (web 241, knowledge 20, documentos 6, e-mail 58) e `npm run build`
   passaram novamente.
+- Correção de regressão de 2026-08-27: os logs de produção identificaram o
+  handler de `Button` atravessando a fronteira Server/Client em `/email`.
+  A fronteira foi corrigida e está coberta por teste; `npm run lint`,
+  `npm run typecheck`, `npm test` (244 web, 22 knowledge, 6 documentos,
+  58 e-mail) e `npm run build` passaram.
 
 ### Change Log
 
@@ -304,6 +315,7 @@ Dex (AIOX dev), consolidando estados e eventos das stories EMAIL-2 a EMAIL-8.
 | 2026-08-24 | 0.11.0  | Regressões dos Route Handlers confirmam logs com códigos operacionais apenas, sem `error.message`, reason, payloads, PII ou segredos.                        | @dev (Dex) |
 | 2026-08-26 | 0.12.0  | SES sandbox, DNS DKIM, piloto controlado e scheduler Vercel diário foram ativados; produção continua limitada ao sandbox até aprovação operacional. | @devops (Gage) |
 | 2026-08-26 | 0.13.0  | RLS da auditoria de campanha corrigida para o service layer autenticado; smoke fake remoto passou com cleanup, sem fechar eventos/entrega SES reais. | @aiox-master |
+| 2026-08-27 | 0.19.0  | Corrigida a fronteira Server/Client do Button usada nas ações do E-mail Studio; evita a falha de serialização que abria a tela “Tentar novamente”. | @dev (Dex) |
 
 ## QA Results — leitura vigente (2026-08-24)
 
