@@ -171,9 +171,14 @@ async function getSupabaseClient(client?: SupabaseClient) {
           return cookieStore.getAll();
         },
         setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value, options }) =>
-            cookieStore.set(name, value, options)
-          );
+          try {
+            cookiesToSet.forEach(({ name, value, options }) =>
+              cookieStore.set(name, value, options)
+            );
+          } catch {
+            // Server Components can read a refreshed session but cannot always
+            // persist it. The middleware owns cookie persistence on the response.
+          }
         },
       },
     }
