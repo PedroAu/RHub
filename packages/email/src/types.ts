@@ -87,6 +87,18 @@ export const DynamicSegmentSchema = z.object({
   updated_at: z.string(),
 });
 
+export const EmailNamedAudienceSchema = z.object({
+  id: z.string().uuid(),
+  owner_id: z.string().uuid(),
+  name: z.string().trim().min(1).max(120),
+  created_at: z.string(),
+  updated_at: z.string(),
+});
+
+export const CreateEmailNamedAudienceSchema = z.object({
+  name: z.string().trim().min(1).max(120),
+});
+
 export type EmailContactStatus = z.infer<typeof EmailContactStatusSchema>;
 export type EmailContact = z.infer<typeof EmailContactSchema>;
 export type CreateEmailContactInput = z.infer<typeof CreateEmailContactSchema>;
@@ -96,6 +108,10 @@ export type DynamicSegmentDefinition = z.infer<
   typeof DynamicSegmentDefinitionSchema
 >;
 export type DynamicSegment = z.infer<typeof DynamicSegmentSchema>;
+export type EmailNamedAudience = z.infer<typeof EmailNamedAudienceSchema>;
+export type CreateEmailNamedAudienceInput = z.infer<
+  typeof CreateEmailNamedAudienceSchema
+>;
 
 export type EmailServiceOptions = {
   client: import("@supabase/supabase-js").SupabaseClient;

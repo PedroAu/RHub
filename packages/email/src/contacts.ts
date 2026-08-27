@@ -4,8 +4,10 @@ import {
   CreateEmailContactSchema,
   DynamicSegmentDefinitionSchema,
   DynamicSegmentSchema,
+  CreateEmailNamedAudienceSchema,
   EmailContactFilterSchema,
   EmailContactSchema,
+  EmailNamedAudienceSchema,
   EmailContactStatusSchema,
   UpdateEmailContactSchema,
   type CsvImportReport,
@@ -14,6 +16,7 @@ import {
   type DynamicSegmentDefinition,
   type EmailContact,
   type EmailContactFilter,
+  type EmailNamedAudience,
   type EmailServiceOptions,
   type UpdateEmailContactInput,
 } from "./types.ts";
@@ -74,6 +77,136 @@ async function ensureNamedRelation(
     .single();
   throwOnError(error);
   return data.id as string;
+}
+
+type NamedAudienceTable = "email_list" | "email_tag";
+
+function namedAudienceSchema(table: NamedAudienceTable) {
+  return table === "email_list"
+    ? EmailNamedAudienceSchema
+    : EmailNamedAudienceSchema.extend({
+        name: z.string().trim().min(1).max(80),
+      });
+}
+
+function namedAudienceInputSchema(table: NamedAudienceTable) {
+  return table === "email_list"
+    ? CreateEmailNamedAudienceSchema
+    : CreateEmailNamedAudienceSchema.extend({
+        name: z.string().trim().min(1).max(80),
+      });
+}
+
+async function createNamedAudience(
+  table: NamedAudienceTable,
+  input: { name: string },
+  { client, ownerId }: EmailServiceOptions,
+): Promise<EmailNamedAudience> {
+  if (!ownerId) throw new Error("owner_id_required");
+  const parsed = namedAudienceInputSchema(table).parse(input);
+  const { data, error } = await client
+    .from(table)
+    .insert([{ owner_id: ownerId, name: parsed.name }])
+    .select("*")
+    .single();
+  throwOnError(error);
+  return namedAudienceSchema(table).parse(data);
+}
+
+async function listNamedAudience(
+  table: NamedAudienceTable,
+  { client, ownerId }: EmailServiceOptions,
+): Promise<EmailNamedAudience[]> {
+  if (!ownerId) throw new Error("owner_id_required");
+  const { data, error } = await client
+    .from(table)
+    .select("*")
+    .eq("owner_id", ownerId)
+    .order("name");
+  throwOnError(error);
+  return z.array(namedAudienceSchema(table)).parse(data ?? []);
+}
+
+async function updateNamedAudience(
+  table: NamedAudienceTable,
+  id: string,
+  input: { name: string },
+  { client, ownerId }: EmailServiceOptions,
+): Promise<EmailNamedAudience> {
+  if (!ownerId) throw new Error("owner_id_required");
+  const parsed = namedAudienceInputSchema(table).parse(input);
+  const { data, error } = await client
+    .from(table)
+    .update({ name: parsed.name })
+    .eq("id", id)
+    .eq("owner_id", ownerId)
+    .select("*")
+    .single();
+  throwOnError(error);
+  return namedAudienceSchema(table).parse(data);
+}
+
+async function deleteNamedAudience(
+  table: NamedAudienceTable,
+  id: string,
+  { client, ownerId }: EmailServiceOptions,
+): Promise<{ id: string; deleted: boolean }> {
+  if (!ownerId) throw new Error("owner_id_required");
+  const { data, error } = await client
+    .from(table)
+    .delete()
+    .eq("id", id)
+    .eq("owner_id", ownerId)
+    .select("id")
+    .maybeSingle();
+  throwOnError(error);
+  return { id, deleted: Boolean(data?.id) };
+}
+
+export function createEmailList(
+  input: { name: string },
+  options: EmailServiceOptions,
+) {
+  return createNamedAudience("email_list", input, options);
+}
+
+export function listEmailLists(options: EmailServiceOptions) {
+  return listNamedAudience("email_list", options);
+}
+
+export function updateEmailList(
+  id: string,
+  input: { name: string },
+  options: EmailServiceOptions,
+) {
+  return updateNamedAudience("email_list", id, input, options);
+}
+
+export function deleteEmailList(id: string, options: EmailServiceOptions) {
+  return deleteNamedAudience("email_list", id, options);
+}
+
+export function createEmailTag(
+  input: { name: string },
+  options: EmailServiceOptions,
+) {
+  return createNamedAudience("email_tag", input, options);
+}
+
+export function listEmailTags(options: EmailServiceOptions) {
+  return listNamedAudience("email_tag", options);
+}
+
+export function updateEmailTag(
+  id: string,
+  input: { name: string },
+  options: EmailServiceOptions,
+) {
+  return updateNamedAudience("email_tag", id, input, options);
+}
+
+export function deleteEmailTag(id: string, options: EmailServiceOptions) {
+  return deleteNamedAudience("email_tag", id, options);
 }
 
 async function syncRelations(
@@ -277,6 +410,99 @@ export async function deleteEmailContact(
   return { id, deleted: Boolean(data?.id) };
 }
 
+export async function getEmailContactWithAudience(
+  id: string,
+  { client, ownerId }: EmailServiceOptions,
+): Promise<{ contact: EmailContact; lists: string[]; tags: string[] } | null> {
+  if (!ownerId) throw new Error("owner_id_required");
+  const contactId = z.string().uuid().parse(id);
+  const { data, error } = await client
+    .from("email_contact")
+    .select("*")
+    .eq("id", contactId)
+    .eq("owner_id", ownerId)
+    .is("deleted_at", null)
+    .maybeSingle();
+  throwOnError(error);
+  if (!data) return null;
+  const contact = EmailContactSchema.parse(data);
+  const [
+    { data: listRows, error: listError },
+    { data: tagRows, error: tagError },
+  ] = await Promise.all([
+    client
+      .from("email_contact_list")
+      .select("list_id")
+      .eq("contact_id", contact.id),
+    client
+      .from("email_contact_tag")
+      .select("tag_id")
+      .eq("contact_id", contact.id),
+  ]);
+  throwOnError(listError);
+  throwOnError(tagError);
+  const listIds = (listRows ?? []).map((row) => String(row.list_id));
+  const tagIds = (tagRows ?? []).map((row) => String(row.tag_id));
+  const [lists, tags] = await Promise.all([
+    listIds.length
+      ? client
+          .from("email_list")
+          .select("name")
+          .eq("owner_id", ownerId)
+          .in("id", listIds)
+      : Promise.resolve({ data: [], error: null }),
+    tagIds.length
+      ? client
+          .from("email_tag")
+          .select("name")
+          .eq("owner_id", ownerId)
+          .in("id", tagIds)
+      : Promise.resolve({ data: [], error: null }),
+  ]);
+  throwOnError(lists.error);
+  throwOnError(tags.error);
+  return {
+    contact,
+    lists: (lists.data ?? []).map((row) => String(row.name)).sort(),
+    tags: (tags.data ?? []).map((row) => String(row.name)).sort(),
+  };
+}
+
+export async function replaceEmailContactAudience(
+  input: { id: string; lists: string[]; tags: string[] },
+  { client, ownerId }: EmailServiceOptions,
+): Promise<void> {
+  if (!ownerId) throw new Error("owner_id_required");
+  const id = z.string().uuid().parse(input.id);
+  const lists = z
+    .array(z.string().trim().min(1).max(120))
+    .max(100)
+    .parse(input.lists);
+  const tags = z
+    .array(z.string().trim().min(1).max(80))
+    .max(100)
+    .parse(input.tags);
+  const { data: contact, error: contactError } = await client
+    .from("email_contact")
+    .select("id")
+    .eq("id", id)
+    .eq("owner_id", ownerId)
+    .maybeSingle();
+  throwOnError(contactError);
+  if (!contact?.id) throw new Error("contact_not_found");
+  const { error: listDeleteError } = await client
+    .from("email_contact_list")
+    .delete()
+    .eq("contact_id", id);
+  throwOnError(listDeleteError);
+  const { error: tagDeleteError } = await client
+    .from("email_contact_tag")
+    .delete()
+    .eq("contact_id", id);
+  throwOnError(tagDeleteError);
+  await syncRelations(client, id, { lists, tags }, ownerId);
+}
+
 export async function createDynamicSegment(
   input: { name: string; definition: DynamicSegmentDefinition },
   { client, ownerId }: EmailServiceOptions,
@@ -295,6 +521,58 @@ export async function createDynamicSegment(
     .single();
   throwOnError(error);
   return DynamicSegmentSchema.parse(data);
+}
+
+export async function listDynamicSegments({
+  client,
+  ownerId,
+}: EmailServiceOptions): Promise<DynamicSegment[]> {
+  if (!ownerId) throw new Error("owner_id_required");
+  const { data, error } = await client
+    .from("email_dynamic_segment")
+    .select("*")
+    .eq("owner_id", ownerId)
+    .order("name");
+  throwOnError(error);
+  return z.array(DynamicSegmentSchema).parse(data ?? []);
+}
+
+export async function updateDynamicSegment(
+  id: string,
+  input: { name: string; definition: DynamicSegmentDefinition },
+  { client, ownerId }: EmailServiceOptions,
+): Promise<DynamicSegment> {
+  if (!ownerId) throw new Error("owner_id_required");
+  const payload = {
+    name: z.string().trim().min(1).max(120).parse(input.name),
+    definition: DynamicSegmentDefinitionSchema.parse(input.definition),
+  };
+  const { data, error } = await client
+    .from("email_dynamic_segment")
+    .update(payload)
+    .eq("id", z.string().uuid().parse(id))
+    .eq("owner_id", ownerId)
+    .select("*")
+    .single();
+  throwOnError(error);
+  return DynamicSegmentSchema.parse(data);
+}
+
+export async function deleteDynamicSegment(
+  id: string,
+  { client, ownerId }: EmailServiceOptions,
+): Promise<{ id: string; deleted: boolean }> {
+  if (!ownerId) throw new Error("owner_id_required");
+  const parsedId = z.string().uuid().parse(id);
+  const { data, error } = await client
+    .from("email_dynamic_segment")
+    .delete()
+    .eq("id", parsedId)
+    .eq("owner_id", ownerId)
+    .select("id")
+    .maybeSingle();
+  throwOnError(error);
+  return { id: parsedId, deleted: Boolean(data?.id) };
 }
 
 function readPath(

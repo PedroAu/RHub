@@ -8,7 +8,16 @@ export type EmailOperationalEvent =
   | "email_due_job_failed"
   | "email_retention_job_failed"
   | "email_ses_event_rejected"
-  | "email_sns_event_unauthorized";
+  | "email_sns_event_unauthorized"
+  | "email_contact_list_failed"
+  | "email_contact_create_failed"
+  | "email_contact_update_failed"
+  | "email_contact_delete_failed"
+  | "email_contact_import_failed"
+  | "email_audience_list_failed"
+  | "email_audience_create_failed"
+  | "email_audience_update_failed"
+  | "email_audience_delete_failed";
 
 export function logEmailOperationalError(event: EmailOperationalEvent) {
   console.error(event);
