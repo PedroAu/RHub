@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { EmailDocument } from "@rhub/email/templates";
+import { Button } from "@/components/ui";
 
 type CampaignTemplate = { id: string; name: string; versionId: string; document: EmailDocument };
 
@@ -51,13 +52,18 @@ export function CampaignComposer({ templates }: { templates: CampaignTemplate[] 
   }
 
   return (
-    <form onSubmit={submit} className="grid gap-4 rounded-xl border border-border bg-card p-5 lg:grid-cols-2">
-      <div className="lg:col-span-2"><h2 className="text-lg font-semibold">Preparar nova campanha</h2><p className="mt-1 text-sm text-muted-foreground">A campanha fica em rascunho ou agendada; nenhum e-mail é enviado nesta etapa.</p></div>
-      <label className="text-sm font-medium">Nome<input name="name" required className="rhub-control mt-1 w-full" placeholder="Newsletter de agosto" /></label>
-      <label className="text-sm font-medium">Assunto<input name="subject" required className="rhub-control mt-1 w-full" placeholder="Novidades da RH Cursos" /></label>
-      <label className="text-sm font-medium">Template<select name="template_id" value={templateId} onChange={(event) => setTemplateId(event.target.value)} required className="rhub-control mt-1 w-full">{templates.length ? templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>) : <option value="">Nenhum template publicado</option>}</select></label>
-      <label className="text-sm font-medium">Agendar (opcional)<input name="scheduled_at" type="datetime-local" className="rhub-control mt-1 w-full" /></label>
-      <div className="flex items-center gap-3 lg:col-span-2"><button type="submit" disabled={loading || !templates.length} className="inline-flex items-center rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:cursor-not-allowed disabled:opacity-60">{loading ? "Preparando…" : "Preparar campanha"}</button>{status ? <p role="status" className="text-sm text-muted-foreground">{status}</p> : null}</div>
+    <form id="nova-campanha" onSubmit={submit} className="grid scroll-mt-6 gap-5 rounded-2xl border border-border bg-card p-5 shadow-sm lg:grid-cols-[minmax(0,1fr)_15rem]">
+      <div className="lg:col-span-2"><div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-[0.14em] text-primary">Comece aqui</p><h2 className="mt-1 text-lg font-bold">Preparar nova campanha</h2><p className="mt-1 text-sm text-muted-foreground">A campanha fica em rascunho ou agendada; nenhum e-mail é enviado nesta etapa.</p></div><span className="rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-semibold text-emerald-700">Modo seguro</span></div><div className="mt-5 flex items-center gap-2 overflow-x-auto pb-1 text-xs font-semibold"><span className="flex shrink-0 items-center gap-2 text-primary"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-[0.65rem] text-primary-foreground">1</span> Conteúdo</span><span className="h-px w-8 shrink-0 bg-border" /><span className="flex shrink-0 items-center gap-2 text-muted-foreground"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-[0.65rem]">2</span> Público</span><span className="h-px w-8 shrink-0 bg-border" /><span className="flex shrink-0 items-center gap-2 text-muted-foreground"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-[0.65rem]">3</span> Agendamento</span><span className="h-px w-8 shrink-0 bg-border" /><span className="flex shrink-0 items-center gap-2 text-muted-foreground"><span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted text-[0.65rem]">4</span> Revisão</span></div></div>
+      <div className="grid gap-5 lg:col-span-2 lg:grid-cols-[minmax(0,1fr)_15rem]">
+        <div className="grid gap-4 sm:grid-cols-2">
+          <label className="text-sm font-medium">Nome<input name="name" required className="rhub-control mt-1 w-full" placeholder="Newsletter de agosto" /></label>
+          <label className="text-sm font-medium">Assunto<input name="subject" required className="rhub-control mt-1 w-full" placeholder="Novidades da RH Cursos" /></label>
+          <label className="text-sm font-medium">Template<select name="template_id" value={templateId} onChange={(event) => setTemplateId(event.target.value)} required className="rhub-control mt-1 w-full">{templates.length ? templates.map((template) => <option key={template.id} value={template.id}>{template.name}</option>) : <option value="">Nenhum template publicado</option>}</select></label>
+          <label className="text-sm font-medium">Agendar (opcional)<input name="scheduled_at" type="datetime-local" className="rhub-control mt-1 w-full" /></label>
+          <div className="flex flex-wrap items-center gap-3 sm:col-span-2"><Button type="submit" disabled={loading || !templates.length}>{loading ? "Preparando…" : "Preparar campanha"}</Button>{status ? <p role="status" className="text-sm text-muted-foreground">{status}</p> : null}</div>
+        </div>
+        <aside className="rounded-xl bg-muted/55 p-4" aria-label="Próximos passos"><p className="text-xs font-bold uppercase tracking-[0.12em] text-muted-foreground">Próximos passos</p><ol className="mt-3 space-y-3 text-xs leading-5 text-muted-foreground"><li><strong className="text-foreground">1. Escolha o conteúdo</strong><br />Use um template publicado.</li><li><strong className="text-foreground">2. Revise o público</strong><br />A audiência ativa é capturada no preparo.</li><li><strong className="text-foreground">3. Faça o preflight</strong><br />Confirme remetente e limites antes do envio.</li></ol></aside>
+      </div>
     </form>
   );
 }

@@ -183,6 +183,7 @@ controlado,
 | 2026-08-26 | 0.15.0  | Subscription HTTPS confirmada e piloto transacional via service layer executado; evento SES `Send` real correlacionado no RHub com idempotência. | @devops (Gage) |
 | 2026-08-26 | 0.16.0  | Centro de comando autenticado adicionado ao app: navegação de e-mail, visão geral operacional, consultas das capacidades do domínio e preparação segura de campanhas com audiência ativa/agendamento. | @dev (Dex) |
 | 2026-08-26 | 0.17.0  | Gates automatizados reexecutados: lint, typecheck, suítes unitárias, build e integração Supabase local de e-mail aprovados; CodeRabbit indisponível por falha TRPC do serviço local. | @devops (Gage) |
+| 2026-08-27 | 0.18.0  | Workspace de e-mail refinado com navegação lateral responsiva, visão geral orientada a prontidão e lista de campanhas em cards, mantendo o fluxo seguro de preparo/agendamento. | @dev (Dex) |
 
 ## File List
 
@@ -256,6 +257,9 @@ Dex (AIOX dev), consolidando estados e eventos das stories EMAIL-2 a EMAIL-8.
 - O módulo web foi organizado sob `/email`, com visão geral e navegação
   owner-scoped para contatos, campanhas, templates, automações, formulários,
   transacionais, entregabilidade e operação.
+- A experiência do módulo ganhou um workspace responsivo inspirado em padrões
+  de plataformas de marketing: sidebar por contexto no desktop, navegação mobile,
+  CTA persistente de campanha, dashboard de prontidão e campanhas em cards.
 - A preparação de campanha usa template/versionamento existentes, audiência
   ativa e agendamento; nenhum disparo real é iniciado pela criação e erros são
   retornados sem detalhes internos.
@@ -281,6 +285,9 @@ Dex (AIOX dev), consolidando estados e eventos das stories EMAIL-2 a EMAIL-8.
 - A suíte de integração Supabase local reexecutou observabilidade, supressão,
   retenção e auditoria das migrations atuais; cadência externa, SES/DNS e
   piloto continuam gates do operador.
+- Após o refinamento visual de 2026-08-27, `npm run lint`, `npm run typecheck`,
+  `npm test` (web 241, knowledge 20, documentos 6, e-mail 58) e `npm run build`
+  passaram novamente.
 
 ### Change Log
 
