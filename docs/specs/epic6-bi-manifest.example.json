@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "purpose": "bi",
+  "files": [
+    {
+      "rootKey": "01_RH-CURSOS_ATUAL",
+      "relativePath": "BI-PILOTO/NFe (XML)/nota-2026-001.xml"
+    },
+    {
+      "rootKey": "01_RH-CURSOS_ATUAL",
+      "relativePath": "BI-PILOTO/Relatórios Financeiros/relatorio-2026-01.pdf"
+    }
+  ]
+}

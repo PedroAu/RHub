@@ -120,7 +120,7 @@ Identidade lógica de um caminho relativo dentro de uma raiz.
 | Coluna                  | Tipo        | Regras                                                            |
 | ----------------------- | ----------- | ----------------------------------------------------------------- |
 | `id`                    | uuid        | PK                                                                |
-| `root_key`              | text        | enum lógico das duas raízes autorizadas                           |
+| `root_key`              | text        | enum lógico das raízes autorizadas (`01`, `02` e fiscal `05`)     |
 | `relative_path`         | text        | obrigatório, normalizado, sem traversal                           |
 | `path_display`          | text        | caminho original para auditoria local                             |
 | `category_code`         | text        | catálogo de categorias; nulo até classificar                      |
@@ -406,7 +406,7 @@ O modelo busca 3NF para identidade, execução, documentos e fatos. `jsonb` fica
 
 Constraints obrigatórias: UUID/FK, `NOT NULL` em proveniência/estado/hash, ranges 0–1 para confiança, exatamente um valor tipado por fato, datas coerentes, status enumerado, SHA-256 hexadecimal, caminho relativo seguro e sensibilidade não nula em documento/chunk/fato. FKs internas usam `RESTRICT` por padrão; expurgo é explícito e auditado; `CASCADE` fica limitado a artefatos dependentes de uma versão já invalidada.
 
-A seleção “mais recente” usa `modified_at`, depois a precedência da raiz `01_RH-CURSOS_ATUAL` sobre `02_RH-CURSOS_HISTORICO`, e por fim `discovered_at`; empate residual na mesma raiz fica `candidate` para revisão. O banco guarda todas as versões e a origem do desempate.
+A seleção “mais recente” usa `modified_at`, depois a precedência da raiz `01_RH-CURSOS_ATUAL`, da raiz fiscal `05_FISCAL_NFE` e de `02_RH-CURSOS_HISTORICO`, e por fim `discovered_at`; empate residual na mesma raiz fica `candidate` para revisão. O banco guarda todas as versões e a origem do desempate. As raízes pessoais/visuais não fazem parte do contrato.
 
 ## 8. Retenção, LGPD e Storage
 
@@ -437,6 +437,8 @@ A seleção “mais recente” usa `modified_at`, depois a precedência da raiz 
 A migration aditiva `0043_decision_intelligence.sql` cria o schema `analytics` separado do warehouse e do domínio operacional. As tabelas `indicator_definition`, `analysis_run`, `indicator_snapshot`, `alert`, `insight`, `scenario` e `decision_record` preservam contrato, versão, premissas, evidência, cobertura, confiança e ciclo de decisão. Definições e snapshots são append-only por trigger; um replay idêntico é reconhecido por `source_digest + catalog_digest + pipeline_version` e retorna o `run_id` existente.
 
 `public.list_decision_facts` é uma RPC limitada a 10.000 linhas, com filtros de período e leitura somente de fatos/proveniência. Ela não altera nenhuma tabela de vendas, clientes, despesas, documentos ou indicadores oficiais. O relatório do CLI e o painel exibem estados `ready`, `closed` e `insufficient_data` para distinguir valor calculável, ausência de sinal e lacuna.
+
+A correção de parsing decimal da NFe usa `warehouse.fact_correction_event`: o fato incorreto é preservado e marcado como `rejected`, enquanto um novo fato com a extração corrigida é criado como `pending`. A função de reparo é exclusiva do `service_role`, idempotente por fato antigo e não publica análise automaticamente; a decisão final continua sendo da revisão humana.
 
 As migrations `0008_epic6_ingestion_knowledge_warehouse.sql` até `0013_epic6_integrity_guards.sql` implementam o contrato no Supabase local, incluindo schemas, catálogo, RPCs, RLS, dedupe/replay, quota, pgvector, HNSW e endurecimento de Storage/validação. Embeddings semânticos usam E5 local de 384 dimensões; o piloto validado usa o artefato ONNX quantizado q8 registrado em `docs/research/epic-6-e5-model-manifest-2026-08-07.json`. O provider determinístico permanece somente como fallback de testes.
 

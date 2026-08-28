@@ -1,8 +1,9 @@
 import { requireAuth } from '@rhub/auth';
-import { getLatestDecisionAnalysis, listDecisionScenarios } from '@rhub/knowledge';
+import { getLatestDecisionAnalysis, listDecisionScenarios, listFactsForReview } from '@rhub/knowledge';
 import { createClient } from '@/lib/supabase/server';
 import { EmptyState, PageHeader, SectionHeader, StatusBadge, Surface } from '@/components/ui';
 import { CenarioForm } from '@/components/analise-historica/cenario-form';
+import { FilaValidacaoFatos, type PendingFact } from '@/components/analise-historica/fila-validacao-fatos';
 
 function formatValue(value: number | null, unit: string | null, currency: string | null) {
   if (value === null) return 'Indisponível';
@@ -20,6 +21,7 @@ export default async function AnaliseHistoricaPage() {
   const supabase = await createClient();
   const analysis = await getLatestDecisionAnalysis(supabase);
   const scenarios = await listDecisionScenarios(supabase);
+  const reviewFacts = (await listFactsForReview(supabase)) as PendingFact[];
 
   return (
     <div className="space-y-6">
@@ -28,6 +30,11 @@ export default async function AnaliseHistoricaPage() {
         title="Análise histórica"
         description="Indicadores derivados de fatos validados, com cobertura, confiança e evidências de origem. A análise é somente leitura e não altera o domínio operacional."
       />
+
+      <Surface>
+        <SectionHeader title="Fila de validação" description="Fatos extraídos do corpus autorizado aguardam revisão antes de participar da análise histórica." />
+        <FilaValidacaoFatos facts={reviewFacts} />
+      </Surface>
 
       {!analysis ? (
         <Surface>

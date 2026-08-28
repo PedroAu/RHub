@@ -6,8 +6,9 @@ import { categoryFromPath, classifyFile, isBlockedPath } from '../src/classifier
 import { chunkText } from '../src/chunking';
 import { extractFile } from '../src/extraction';
 import { extractFacts } from '../src/facts';
-import { normalizeRelativePath, scanRoot, selectCurrentVersion } from '../src/ingestion';
+import { normalizeRelativePath, scanAndClassify, scanRoot, selectCurrentVersion } from '../src/ingestion';
 import { compensateQuota, decideQuota, revalidateQuota, reserveQuota } from '../src/quota';
+import { assessFilePriority, buildPrioritySummary, selectPriorityBatch } from '../src/prioritization';
 import { decodeSearchCursor, encodeSearchCursor, rankKnowledgeResults } from '../src/repository';
 import type { KnowledgeSearchResult, ScannedFile } from '../src/types';
 
@@ -26,12 +27,52 @@ describe('Epic 6 classifier', () => {
     expect(categoryFromPath('relatorios_financeiros/relatorio.pdf')).toBe('relatorios_financeiros');
     expect(classifyFile(file('Contratos/contrato-1.pdf')).classificationStatus).toBe('eligible');
     expect(classifyFile(file('Professores/prof-1.pdf')).classificationStatus).toBe('excluded');
+    expect(classifyFile(file('Cursos/layout.psd')).classificationStatus).toBe('excluded');
+    expect(classifyFile(file('Cursos/layout.psd')).quarantineReason).toBe('unsupported_extension');
+    expect(classifyFile({ ...file('database/nota.xml'), rootKey: '05_FISCAL_NFE' }).categoryCode).toBe('nfe_xml');
+    expect(classifyFile({ ...file('database/seg0'), rootKey: '05_FISCAL_NFE' }).classificationStatus).toBe('excluded');
   });
 
   it('quarantines certificates, credentials and temporary files before extraction', () => {
     expect(isBlockedPath('Documentos/certificado.pfx')).toBe(true);
     expect(isBlockedPath('Documentos/private-key.pem')).toBe(true);
     expect(classifyFile(file('Documentos/arquivo.tmp')).quarantineReason).toBe('blocked_sensitive_or_temporary');
+  });
+});
+
+describe('Epic 6 decision priority', () => {
+  it('ranks decision sources above contextual course assets and excludes unsupported files', () => {
+    const invoice = classifyFile(file('NFe (XML)/nota.xml'));
+    const courseAsset = classifyFile(file('Cursos/layout.psd'));
+    const context = classifyFile(file('Cursos/material.pdf'));
+    expect(assessFilePriority(invoice).priority).toBe('A');
+    expect(assessFilePriority(courseAsset).priority).toBe('exclude');
+    expect(assessFilePriority(context).priority).toBe('C');
+    expect(assessFilePriority(classifyFile(file('Cursos/layout.xlsm'))).priority).toBe('exclude');
+  });
+
+  it('selects a deterministic, deduplicated batch within the Free budget', () => {
+    const files = [
+      classifyFile({ ...file('Boletos/boleto.pdf'), sizeBytes: 30, sha256: 'a'.repeat(64) }),
+      classifyFile({ ...file('NFe (XML)/nota.xml'), sizeBytes: 20, sha256: 'b'.repeat(64) }),
+      classifyFile({ ...file('NFe (XML)/copia.xml'), sizeBytes: 20, sha256: 'b'.repeat(64), modifiedAt: new Date('2025-01-01') }),
+      classifyFile({ ...file('Cursos/material.pdf'), sizeBytes: 10, sha256: 'c'.repeat(64) }),
+    ];
+    const selected = selectPriorityBatch(files, { maxBytes: 50, maxPriority: 'A' });
+    expect(selected.selected.map((file) => file.relativePath)).toEqual(['NFe (XML)/nota.xml', 'Boletos/boleto.pdf']);
+    expect(selected.selectedBytes).toBe(50);
+    expect(selected.deferred.length).toBe(2);
+    expect(buildPrioritySummary(files).find((item) => item.key === 'exclude:cursos')).toBeUndefined();
+  });
+
+  it('can target a decision category for a bounded batch', () => {
+    const files = [
+      classifyFile(file('NFe (XML)/nota.xml')),
+      classifyFile(file('Relatórios Financeiros/relatorio.pdf')),
+    ];
+    const selection = selectPriorityBatch(files, { categories: ['nfe_xml'], maxPriority: 'A' });
+    expect(selection.selected.map((item) => item.categoryCode)).toEqual(['nfe_xml']);
+    expect(selection.deferred.map((item) => item.categoryCode)).toEqual(['relatorios_financeiros']);
   });
 });
 
@@ -62,6 +103,21 @@ describe('Epic 6 ingestion', () => {
     expect(files[0].sha256).toHaveLength(64);
     await writeFile(path.join(root, '._FinderMetadata'), 'not a document');
     expect((await scanRoot(root, '01_RH-CURSOS_ATUAL')).some((item) => item.relativePath.startsWith('._'))).toBe(false);
+  });
+
+  it('scans only the explicitly authorized files from a curated manifest', async () => {
+    const root = await mkdtemp(path.join(os.tmpdir(), 'rhub-epic6-manifest-'));
+    await mkdir(path.join(root, 'NFe (XML)'), { recursive: true });
+    await mkdir(path.join(root, 'Cursos'), { recursive: true });
+    await writeFile(path.join(root, 'NFe (XML)', 'nota.xml'), '<nota>42</nota>');
+    await writeFile(path.join(root, 'Cursos', 'material.pdf'), 'contexto');
+    const files = await scanAndClassify(
+      { '01_RH-CURSOS_ATUAL': root, '02_RH-CURSOS_HISTORICO': root },
+      { fileList: [{ rootKey: '01_RH-CURSOS_ATUAL', relativePath: 'NFe (XML)/nota.xml' }] },
+    );
+    expect(files).toHaveLength(1);
+    expect(files[0].relativePath).toBe('NFe (XML)/nota.xml');
+    expect(files[0].sha256).toHaveLength(64);
   });
 
   it('does not open blocked files during scan', async () => {
@@ -99,6 +155,13 @@ describe('Epic 6 extraction and chunks', () => {
   it('emits measurable facts only for the document category being processed', () => {
     expect(extractFacts('Valor total: R$ 1.234,56 em 07/08/2026.', 'nota.txt', 'boletos').map((fact) => fact.code)).toEqual(['amount', 'due_date']);
     expect(extractFacts('Valor total: R$ 1.234,56 em 07/08/2026.', 'nota.txt', 'documentos')).toEqual([]);
+  });
+
+  it('keeps XML decimal points instead of treating them as thousands separators', () => {
+    const facts = extractFacts('<NFe><infNFe><ide><nNF>1182</nNF><dhEmi>2021-07-09T16:20:00-03:00</dhEmi></ide><emit><xNome>Emitente</xNome></emit><dest><xNome>Destinatário</xNome></dest><det><prod><cProd>0058</cProd><vProd>800.00</vProd></prod></det><total><ICMSTot><vICMS>0.00</vICMS><vNF>800.00</vNF></ICMSTot></total></infNFe></NFe>', 'nota.xml', 'nfe_xml');
+    expect(facts.find((fact) => fact.code === 'gross_amount')?.numericValue).toBe(800);
+    expect(facts.find((fact) => fact.code === 'tax_amount')?.numericValue).toBe(0);
+    expect(facts.find((fact) => fact.code === 'net_amount')?.numericValue).toBe(800);
   });
 });
 

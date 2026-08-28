@@ -1,7 +1,8 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
-export const SOURCE_ROOT_KEYS = ['01_RH-CURSOS_ATUAL', '02_RH-CURSOS_HISTORICO'] as const;
+export const SOURCE_ROOT_KEYS = ['01_RH-CURSOS_ATUAL', '02_RH-CURSOS_HISTORICO', '05_FISCAL_NFE'] as const;
 export type SourceRootKey = (typeof SOURCE_ROOT_KEYS)[number];
+export type SourceRootMap = Partial<Record<SourceRootKey, string>>;
 
 export const FIRST_WAVE_CATEGORIES = [
   'administrativo', 'boletos', 'contratos', 'cursos', 'declaracoes_optante_simples',
@@ -13,6 +14,13 @@ export type CategoryCode = (typeof FIRST_WAVE_CATEGORIES)[number];
 export const SECOND_WAVE_CATEGORIES = [
   'planilhas', 'recibos', 'agenda_cursos', 'cadastro', 'justificativa_preco', 'professores',
 ] as const;
+
+/** Extensions for which the local extractor can produce publishable text. */
+export const PUBLISHABLE_FILE_EXTENSIONS = [
+  '.txt', '.md', '.csv', '.tsv', '.json', '.xml', '.html', '.htm',
+  '.svg', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx', '.pdf',
+] as const;
+export type PublishableFileExtension = (typeof PUBLISHABLE_FILE_EXTENSIONS)[number];
 
 export type ClassificationStatus = 'discovered' | 'classified' | 'eligible' | 'quarantined' | 'excluded';
 export type ExtractionStatus = 'succeeded' | 'needs_ocr' | 'unsupported' | 'failed' | 'quarantined';

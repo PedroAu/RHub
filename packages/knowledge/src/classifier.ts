@@ -1,5 +1,5 @@
 import path from 'node:path';
-import { FIRST_WAVE_CATEGORIES, SECOND_WAVE_CATEGORIES, type CategoryCode, type ClassifiedFile, type ScannedFile } from './types.ts';
+import { FIRST_WAVE_CATEGORIES, PUBLISHABLE_FILE_EXTENSIONS, SECOND_WAVE_CATEGORIES, type CategoryCode, type ClassifiedFile, type ScannedFile } from './types.ts';
 
 const CATEGORY_ALIASES: Record<string, string> = {
   administrativo: 'administrativo',
@@ -80,7 +80,7 @@ export function classifyFile(file: ScannedFile): ClassifiedFile {
   const normalized = file.relativePath.toLowerCase();
   const extension = path.extname(normalized);
   const blocked = BLOCKED_EXTENSIONS.has(extension) || BLOCKED_NAME_PARTS.some((part) => normalized.includes(part)) || TEMP_PARTS.some((part) => normalized.includes(part));
-  const categoryCode = categoryFromPath(file.relativePath);
+  const categoryCode = categoryFromPath(file.relativePath) ?? (file.rootKey === '05_FISCAL_NFE' && extension === '.xml' ? 'nfe_xml' : null);
   if (file.scanError) {
     return { ...file, categoryCode, classificationStatus: 'quarantined', quarantineReason: `scan_error:${file.scanError}`, sensitivity: 'quarantined' };
   }
@@ -92,6 +92,9 @@ export function classifyFile(file: ScannedFile): ClassifiedFile {
   }
   const eligible = (FIRST_WAVE_CATEGORIES as readonly string[]).includes(categoryCode);
   const sensitivity = categoryCode === 'administrativo' || categoryCode === 'cursos' ? 'internal' : 'restricted';
+  if (eligible && !(PUBLISHABLE_FILE_EXTENSIONS as readonly string[]).includes(extension)) {
+    return { ...file, categoryCode, classificationStatus: 'excluded', quarantineReason: 'unsupported_extension', sensitivity };
+  }
   return {
     ...file,
     categoryCode,

@@ -3,8 +3,12 @@
 
 export * from "./api-error";
 
-export type CommercialProposalStatus = 'generating' | 'draft' | 'released' | 'failed';
-export type DocumentTemplateStatus = 'active' | 'retired';
+export type CommercialProposalStatus =
+  | "generating"
+  | "draft"
+  | "released"
+  | "failed";
+export type DocumentTemplateStatus = "active" | "retired";
 
 export interface ClienteEndereco {
   cep?: string;
@@ -40,15 +44,35 @@ export interface Database {
         Row: {
           id: string;
           nome: string;
-          tipo: "turma_aberta" | "in_company" | "mentoria" | "consultoria" | "material" | "assinatura";
-          modelo_preco: "por_vaga" | "por_grupo" | "por_projeto" | "por_hora" | "recorrente";
+          tipo:
+            | "turma_aberta"
+            | "in_company"
+            | "mentoria"
+            | "consultoria"
+            | "material"
+            | "assinatura";
+          modelo_preco:
+            | "por_vaga"
+            | "por_grupo"
+            | "por_projeto"
+            | "por_hora"
+            | "recorrente";
           descricao: string | null;
+          curso_id: string | null;
           ativo: boolean;
           created_at: string;
           updated_at: string;
         };
-        Insert: Omit<Database["public"]["Tables"]["oferta"]["Row"], "id" | "created_at" | "updated_at">;
-        Update: Partial<Omit<Database["public"]["Tables"]["oferta"]["Row"], "id" | "created_at" | "updated_at">>;
+        Insert: Omit<
+          Database["public"]["Tables"]["oferta"]["Row"],
+          "id" | "created_at" | "updated_at"
+        >;
+        Update: Partial<
+          Omit<
+            Database["public"]["Tables"]["oferta"]["Row"],
+            "id" | "created_at" | "updated_at"
+          >
+        >;
       };
       entrega: {
         Row: {
@@ -62,8 +86,16 @@ export interface Database {
           created_at: string;
           updated_at: string;
         };
-        Insert: Omit<Database["public"]["Tables"]["entrega"]["Row"], "id" | "created_at" | "updated_at">;
-        Update: Partial<Omit<Database["public"]["Tables"]["entrega"]["Row"], "id" | "created_at" | "updated_at">>;
+        Insert: Omit<
+          Database["public"]["Tables"]["entrega"]["Row"],
+          "id" | "created_at" | "updated_at"
+        >;
+        Update: Partial<
+          Omit<
+            Database["public"]["Tables"]["entrega"]["Row"],
+            "id" | "created_at" | "updated_at"
+          >
+        >;
       };
       canal: {
         Row: {
@@ -72,8 +104,16 @@ export interface Database {
           ativo: boolean;
           created_at: string;
         };
-        Insert: Omit<Database["public"]["Tables"]["canal"]["Row"], "id" | "created_at">;
-        Update: Partial<Omit<Database["public"]["Tables"]["canal"]["Row"], "id" | "created_at">>;
+        Insert: Omit<
+          Database["public"]["Tables"]["canal"]["Row"],
+          "id" | "created_at"
+        >;
+        Update: Partial<
+          Omit<
+            Database["public"]["Tables"]["canal"]["Row"],
+            "id" | "created_at"
+          >
+        >;
       };
       cliente: {
         Row: {
@@ -118,7 +158,13 @@ export interface Database {
           responsavel_nome: string | null;
           responsavel_email: string | null;
           responsavel_cargo: string | null;
-          status: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          status:
+            | "Proposta"
+            | "Empenhado"
+            | "Realizado"
+            | "NFEmitida"
+            | "Liquidado"
+            | "Pago";
           data_proposta: string;
           nota_fiscal: Record<string, unknown> | null;
           observacoes: string | null;
@@ -131,7 +177,13 @@ export interface Database {
           responsavel_nome?: string | null;
           responsavel_email?: string | null;
           responsavel_cargo?: string | null;
-          status?: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          status?:
+            | "Proposta"
+            | "Empenhado"
+            | "Realizado"
+            | "NFEmitida"
+            | "Liquidado"
+            | "Pago";
           data_proposta?: string;
           nota_fiscal?: Record<string, unknown> | null;
           observacoes?: string | null;
@@ -142,7 +194,13 @@ export interface Database {
           responsavel_nome?: string | null;
           responsavel_email?: string | null;
           responsavel_cargo?: string | null;
-          status?: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          status?:
+            | "Proposta"
+            | "Empenhado"
+            | "Realizado"
+            | "NFEmitida"
+            | "Liquidado"
+            | "Pago";
           data_proposta?: string;
           nota_fiscal?: Record<string, unknown> | null;
           observacoes?: string | null;
@@ -274,7 +332,14 @@ export interface Database {
         Row: {
           id: string;
           tipo: "overhead_fixo" | "proporcional";
-          categoria: "equipe" | "aluguel" | "internet" | "energia" | "marketing" | "impostos" | "outro";
+          categoria:
+            | "equipe"
+            | "aluguel"
+            | "internet"
+            | "energia"
+            | "marketing"
+            | "impostos"
+            | "outro";
           descricao: string | null;
           valor: number;
           competencia: string;
@@ -283,7 +348,14 @@ export interface Database {
         };
         Insert: {
           tipo: "overhead_fixo" | "proporcional";
-          categoria: "equipe" | "aluguel" | "internet" | "energia" | "marketing" | "impostos" | "outro";
+          categoria:
+            | "equipe"
+            | "aluguel"
+            | "internet"
+            | "energia"
+            | "marketing"
+            | "impostos"
+            | "outro";
           descricao?: string | null;
           valor: number;
           competencia: string;
@@ -291,7 +363,14 @@ export interface Database {
         };
         Update: {
           tipo?: "overhead_fixo" | "proporcional";
-          categoria?: "equipe" | "aluguel" | "internet" | "energia" | "marketing" | "impostos" | "outro";
+          categoria?:
+            | "equipe"
+            | "aluguel"
+            | "internet"
+            | "energia"
+            | "marketing"
+            | "impostos"
+            | "outro";
           descricao?: string | null;
           valor?: number;
           competencia?: string;
@@ -327,21 +406,60 @@ export interface Database {
         Row: {
           id: string;
           venda_id: string;
-          de_status: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago" | null;
-          para_status: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          de_status:
+            | "Proposta"
+            | "Empenhado"
+            | "Realizado"
+            | "NFEmitida"
+            | "Liquidado"
+            | "Pago"
+            | null;
+          para_status:
+            | "Proposta"
+            | "Empenhado"
+            | "Realizado"
+            | "NFEmitida"
+            | "Liquidado"
+            | "Pago";
           por_usuario: string | null;
           em: string;
         };
         Insert: {
           venda_id: string;
-          de_status?: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago" | null;
-          para_status: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          de_status?:
+            | "Proposta"
+            | "Empenhado"
+            | "Realizado"
+            | "NFEmitida"
+            | "Liquidado"
+            | "Pago"
+            | null;
+          para_status:
+            | "Proposta"
+            | "Empenhado"
+            | "Realizado"
+            | "NFEmitida"
+            | "Liquidado"
+            | "Pago";
           por_usuario?: string | null;
         };
         Update: {
           venda_id?: string;
-          de_status?: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago" | null;
-          para_status?: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+          de_status?:
+            | "Proposta"
+            | "Empenhado"
+            | "Realizado"
+            | "NFEmitida"
+            | "Liquidado"
+            | "Pago"
+            | null;
+          para_status?:
+            | "Proposta"
+            | "Empenhado"
+            | "Realizado"
+            | "NFEmitida"
+            | "Liquidado"
+            | "Pago";
           por_usuario?: string | null;
         };
       };
@@ -353,20 +471,85 @@ export interface Database {
       forma_pagamento: "deposito" | "boleto" | "empenho" | "cartao";
       status_pagamento: "pendente" | "liquidado" | "pago";
       tipo_documento: "empenho" | "contrato" | "nf";
-      status_venda: "Proposta" | "Empenhado" | "Realizado" | "NFEmitida" | "Liquidado" | "Pago";
+      status_venda:
+        | "Proposta"
+        | "Empenhado"
+        | "Realizado"
+        | "NFEmitida"
+        | "Liquidado"
+        | "Pago";
     };
   };
 }
 
 export type TipoOferta = Database["public"]["Tables"]["oferta"]["Row"]["tipo"];
-export type ModeloPreco = Database["public"]["Tables"]["oferta"]["Row"]["modelo_preco"];
-export type ModalidadeEntrega = Database["public"]["Tables"]["entrega"]["Row"]["modalidade"];
+export type ModeloPreco =
+  Database["public"]["Tables"]["oferta"]["Row"]["modelo_preco"];
+export type ModalidadeEntrega =
+  Database["public"]["Tables"]["entrega"]["Row"]["modalidade"];
 export type Oferta = Database["public"]["Tables"]["oferta"]["Row"];
+
+export type CursoMaterialType =
+  | "apostila"
+  | "slides"
+  | "exercicios"
+  | "gabarito"
+  | "plano_de_aula"
+  | "material_de_apoio"
+  | "outro";
+
+export interface Curso {
+  id: string;
+  codigo: string | null;
+  nome: string;
+  objetivo: string | null;
+  publico_alvo: string | null;
+  pre_requisitos: string | null;
+  carga_horaria: number | null;
+  ementa: string | null;
+  resultados_esperados: string | null;
+  observacoes: string | null;
+  ativo: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CursoModulo {
+  id: string;
+  curso_id: string;
+  ordem: number;
+  titulo: string;
+  descricao: string | null;
+  carga_horaria: number | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CursoMaterial {
+  id: string;
+  curso_id: string;
+  logical_key: string;
+  tipo_slug: CursoMaterialType;
+  titulo: string;
+  nome_original: string;
+  storage_path: string;
+  mime_type: string;
+  tamanho_bytes: number;
+  sha256: string;
+  origem: "upload" | "gerado";
+  versao: number;
+  vigente: boolean;
+  created_by: string | null;
+  created_at: string;
+  archived_at: string | null;
+}
 export type Canal = Database["public"]["Tables"]["canal"]["Row"];
 export type Entrega = Database["public"]["Tables"]["entrega"]["Row"];
 export type StatusVenda = Database["public"]["Enums"]["status_venda"];
-export type TipoPessoa = Database["public"]["Tables"]["cliente"]["Row"]["tipo_pessoa"];
-export type NaturezaCliente = Database["public"]["Tables"]["cliente"]["Row"]["natureza"];
+export type TipoPessoa =
+  Database["public"]["Tables"]["cliente"]["Row"]["tipo_pessoa"];
+export type NaturezaCliente =
+  Database["public"]["Tables"]["cliente"]["Row"]["natureza"];
 export type Cliente = Database["public"]["Tables"]["cliente"]["Row"];
 export type ClienteInsert = Database["public"]["Tables"]["cliente"]["Insert"];
 export type ClienteUpdate = Database["public"]["Tables"]["cliente"]["Update"];
@@ -376,15 +559,25 @@ export type VendaUpdate = Database["public"]["Tables"]["venda"]["Update"];
 export type ItemVenda = Database["public"]["Tables"]["item_venda"]["Row"];
 export type Participante = Database["public"]["Tables"]["participante"]["Row"];
 export type Pagamento = Database["public"]["Tables"]["pagamento"]["Row"];
-export type PagamentoInsert = Database["public"]["Tables"]["pagamento"]["Insert"];
-export type PagamentoUpdate = Database["public"]["Tables"]["pagamento"]["Update"];
+export type PagamentoInsert =
+  Database["public"]["Tables"]["pagamento"]["Insert"];
+export type PagamentoUpdate =
+  Database["public"]["Tables"]["pagamento"]["Update"];
 export type CustoDireto = Database["public"]["Tables"]["custo_direto"]["Row"];
-export type CustoDiretoInsert = Database["public"]["Tables"]["custo_direto"]["Insert"];
-export type CustoDiretoUpdate = Database["public"]["Tables"]["custo_direto"]["Update"];
-export type DespesaNaoDireta = Database["public"]["Tables"]["despesa_nao_direta"]["Row"];
-export type DespesaNaoDiretaInsert = Database["public"]["Tables"]["despesa_nao_direta"]["Insert"];
-export type DespesaNaoDiretaUpdate = Database["public"]["Tables"]["despesa_nao_direta"]["Update"];
+export type CustoDiretoInsert =
+  Database["public"]["Tables"]["custo_direto"]["Insert"];
+export type CustoDiretoUpdate =
+  Database["public"]["Tables"]["custo_direto"]["Update"];
+export type DespesaNaoDireta =
+  Database["public"]["Tables"]["despesa_nao_direta"]["Row"];
+export type DespesaNaoDiretaInsert =
+  Database["public"]["Tables"]["despesa_nao_direta"]["Insert"];
+export type DespesaNaoDiretaUpdate =
+  Database["public"]["Tables"]["despesa_nao_direta"]["Update"];
 export type Documento = Database["public"]["Tables"]["documento"]["Row"];
-export type DocumentoInsert = Database["public"]["Tables"]["documento"]["Insert"];
-export type DocumentoUpdate = Database["public"]["Tables"]["documento"]["Update"];
-export type TransicaoStatus = Database["public"]["Tables"]["transicao_status"]["Row"];
+export type DocumentoInsert =
+  Database["public"]["Tables"]["documento"]["Insert"];
+export type DocumentoUpdate =
+  Database["public"]["Tables"]["documento"]["Update"];
+export type TransicaoStatus =
+  Database["public"]["Tables"]["transicao_status"]["Row"];

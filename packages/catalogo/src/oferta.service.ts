@@ -38,6 +38,7 @@ export interface Oferta {
   tipo: string;
   modelo_preco: string;
   descricao: string | null;
+  curso_id?: string | null;
   ativo: boolean;
   created_at: string;
   updated_at: string;

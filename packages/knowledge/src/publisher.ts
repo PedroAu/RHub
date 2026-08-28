@@ -4,18 +4,22 @@ import { chunkText } from './chunking.ts';
 import { extractFacts, factDedupeKey } from './facts.ts';
 import { extractFile } from './extraction.ts';
 import { buildSanitizedCounters, scanAndClassify, selectCurrentVersion, sha256File } from './ingestion.ts';
+import { selectPriorityBatch, type PrioritySelectionOptions } from './prioritization.ts';
 import { compensateQuota, decideQuota, revalidateQuota, reserveQuota, type QuotaMeasurement } from './quota.ts';
-import type { ClassifiedFile, EmbeddingProvider, SourceRootKey } from './types.ts';
+import type { ClassifiedFile, EmbeddingProvider, SourceRootMap } from './types.ts';
+import type { CuratedFileEntry } from './ingestion.ts';
 
 type Epic6Client = SupabaseClient;
 
 export interface IngestionOptions {
-  roots: Record<SourceRootKey, string>;
+  roots: SourceRootMap;
   mode?: 'dry_run' | 'publish';
   pipelineVersion?: string;
   extractorManifest?: Record<string, string>;
   parentRunId?: string;
+  fileList?: readonly CuratedFileEntry[];
   embeddingProvider?: EmbeddingProvider;
+  priority?: PrioritySelectionOptions;
   quota?: Omit<QuotaMeasurement, 'estimatedDbDelta' | 'estimatedStorageDelta'> & Partial<Pick<QuotaMeasurement, 'estimatedDbDelta' | 'estimatedStorageDelta'>>;
 }
 
@@ -37,6 +41,10 @@ export interface IngestionReport {
   chunksPublished: number;
   bytesScanned: number;
   bytesPublished: number;
+  selected: number;
+  deferred: number;
+  bytesSelected: number;
+  bytesDeferred: number;
   errors: string[];
 }
 
@@ -240,13 +248,22 @@ async function publishOne(client: Epic6Client, runId: string, file: ClassifiedFi
 
 export async function runIngestion(client: Epic6Client, options: IngestionOptions): Promise<IngestionReport> {
   const mode = options.mode ?? 'dry_run';
-  const files = await scanAndClassify(options.roots);
-  const base = { runId: null, mode, filesScanned: files.length, eligible: files.filter((f) => f.classificationStatus === 'eligible').length, quarantined: files.filter((f) => f.classificationStatus === 'quarantined').length, excluded: files.filter((f) => f.classificationStatus === 'excluded').length, extracted: 0, failed: 0, needsOcr: 0, unsupported: 0, ambiguous: 0, replayed: 0, factsPublished: 0, chunksPublished: 0, bytesScanned: files.reduce((total, file) => total + file.sizeBytes, 0), bytesPublished: 0, errors: [] as string[] };
+  const files = await scanAndClassify(options.roots, { hashEligibleCategories: options.priority?.categories, fileList: options.fileList });
+  const eligibleFiles = files.filter((file) => file.classificationStatus === 'eligible');
+  const eligibleBytes = eligibleFiles.reduce((total, file) => total + file.sizeBytes, 0);
+  const prioritySelection = options.priority
+    ? selectPriorityBatch(eligibleFiles, options.priority)
+    : { selected: eligibleFiles, deferred: [], excluded: [], selectedBytes: eligibleBytes, deferredBytes: 0 };
+  // A priority run is an explicit production allow-list. The complete scan
+  // remains represented in the sanitized counters, while only selected files
+  // cross the publication boundary.
+  const filesForPublishing = options.priority ? prioritySelection.selected : files;
+  const base = { runId: null, mode, filesScanned: files.length, eligible: files.filter((f) => f.classificationStatus === 'eligible').length, quarantined: files.filter((f) => f.classificationStatus === 'quarantined').length, excluded: files.filter((f) => f.classificationStatus === 'excluded').length, extracted: 0, failed: 0, needsOcr: 0, unsupported: 0, ambiguous: 0, replayed: 0, factsPublished: 0, chunksPublished: 0, bytesScanned: files.reduce((total, file) => total + file.sizeBytes, 0), bytesPublished: 0, selected: prioritySelection.selected.length, deferred: prioritySelection.deferred.length, bytesSelected: prioritySelection.selectedBytes, bytesDeferred: prioritySelection.deferredBytes, errors: [] as string[] };
   if (mode === 'dry_run') return { ...base, status: 'dry_run' };
-  const run = await insertOrGet(client, 'private_ingestion', 'ingestion_run', { mode, status: 'running', source_roots: Object.keys(options.roots), pipeline_version: options.pipelineVersion ?? 'epic6-local-1.0.0', extractor_manifest: options.extractorManifest ?? {}, parent_run_id: options.parentRunId ?? null, counters: buildSanitizedCounters(files), bytes_scanned: base.bytesScanned, bytes_published: 0, error_summary: {} }, 'id');
+  const run = await insertOrGet(client, 'private_ingestion', 'ingestion_run', { mode, status: 'running', source_roots: Object.keys(options.roots), pipeline_version: options.pipelineVersion ?? 'epic6-local-1.0.0', extractor_manifest: options.extractorManifest ?? {}, parent_run_id: options.parentRunId ?? null, counters: { ...buildSanitizedCounters(files), priority: { selected: base.selected, deferred: base.deferred, selected_bytes: base.bytesSelected, deferred_bytes: base.bytesDeferred } }, bytes_scanned: base.bytesScanned, bytes_published: 0, error_summary: {} }, 'id');
   const quotaMeasurement = options.quota ? {
     ...options.quota,
-    estimatedDbDelta: options.quota.estimatedDbDelta ?? base.bytesScanned,
+    estimatedDbDelta: options.quota.estimatedDbDelta ?? (options.priority ? prioritySelection.selectedBytes : eligibleBytes),
     estimatedStorageDelta: options.quota.estimatedStorageDelta ?? 0,
   } : undefined;
   const quotaDecision = decideQuota(quotaMeasurement);
@@ -263,10 +280,10 @@ export async function runIngestion(client: Epic6Client, options: IngestionOption
   const report: IngestionReport = { ...base, runId: run.id, status: 'completed' };
   let quotaCommittedDb = 0;
   let quotaCommittedStorage = 0;
-  for (const file of files) {
+  for (const file of filesForPublishing) {
     let reservation: ReturnType<typeof reserveQuota> | undefined;
     let reservationId: string | undefined;
-    if (quotaMeasurement) {
+    if (quotaMeasurement && file.classificationStatus === 'eligible') {
       try {
         const reserved = await client.schema('private_ingestion').rpc('reserve_quota', {
           p_run_id: run.id,
@@ -362,7 +379,7 @@ export async function runIngestion(client: Epic6Client, options: IngestionOption
     }
   }
   if (report.status === 'completed') report.status = report.failed > 0 || report.needsOcr > 0 || report.unsupported > 0 || report.ambiguous > 0 ? 'completed_with_errors' : 'completed';
-  const updateRunResponse = await client.schema('private_ingestion').from('ingestion_run').update({ status: report.status, finished_at: new Date().toISOString(), counters: { ...buildSanitizedCounters(files), extracted: report.extracted, failed: report.failed, needs_ocr: report.needsOcr, unsupported: report.unsupported, ambiguous: report.ambiguous, replayed: report.replayed, facts: report.factsPublished, chunks: report.chunksPublished }, bytes_published: report.bytesPublished, error_summary: { codes: report.errors.slice(0, 25) } }).eq('id', run.id);
+  const updateRunResponse = await client.schema('private_ingestion').from('ingestion_run').update({ status: report.status, finished_at: new Date().toISOString(), counters: { ...buildSanitizedCounters(files), priority: { selected: report.selected, deferred: report.deferred, selected_bytes: report.bytesSelected, deferred_bytes: report.bytesDeferred }, extracted: report.extracted, failed: report.failed, needs_ocr: report.needsOcr, unsupported: report.unsupported, ambiguous: report.ambiguous, replayed: report.replayed, facts: report.factsPublished, chunks: report.chunksPublished }, bytes_published: report.bytesPublished, error_summary: { codes: report.errors.slice(0, 25) } }).eq('id', run.id);
   assertDb(updateRunResponse.error);
   return report;
 }

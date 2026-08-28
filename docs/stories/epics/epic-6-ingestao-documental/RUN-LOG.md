@@ -1,6 +1,6 @@
 # Epic 6 — Ingestão Documental, Warehouse de Fatos e Base de Conhecimento
 
-> **Status:** `Done / QA PASS 10/10 — piloto controlado executado; expansão continua condicionada apenas à medição Free real prevista no PRD`
+> **Status:** `Done / QA PASS 10/10 — preflight Free de produção executado; expansão integral bloqueada por quota, sem publicação parcial`
 > **Owner:** @pm (Morgan)
 > **Created:** 2026-08-05
 > **Product source:** requisitos confirmados pelo fundador nesta conversa e adendo do PRD v2.1.
@@ -14,7 +14,7 @@ O Epic 6 está ratificado pelo @pm, implementado no ambiente local e encerrado p
 
 ## Objetivo do produto
 
-Transformar o acervo administrativo e financeiro disponível nas duas raízes do HD em uma camada pesquisável do RHub que ofereça, simultaneamente:
+Transformar o acervo administrativo e financeiro disponível nas raízes autorizadas do HD em uma camada pesquisável do RHub que ofereça, simultaneamente:
 
 - busca documental e perguntas por significado (RAG);
 - pesquisa por termos e metadados;
@@ -27,7 +27,7 @@ O resultado é uma fonte de consulta interna para o fundador e a diretora, proce
 | Tema | Decisão |
 |---|---|
 | Usuários | Somente fundador e diretora, ambos com acesso integral autenticado. |
-| Fontes | `/Volumes/NO NAME/Backups/01_RH-CURSOS_ATUAL` e `/Volumes/NO NAME/Backups/02_RH-CURSOS_HISTORICO`. |
+| Fontes | `/Volumes/NO NAME/Backups/01_RH-CURSOS_ATUAL`, `/Volumes/NO NAME/Backups/02_RH-CURSOS_HISTORICO` e `/Volumes/NO NAME/Backups/05_FISCAL_NFE` autorizado em 2026-08-27. `03_PESSOAL` e `04_FOTOS` permanecem fora. |
 | Primeira onda | Administrativo, Boletos, Contratos, Cursos, Declarações Optante Simples, Documentação, Documentos, Ficha de inscrições, Inscrições, Avaliações, Lista de presença, NFe (XML), Nota de Empenho, Propostas (PDF) e Relatórios Financeiros. |
 | Prioridade posterior | Planilhas, Recibos, Agenda de Cursos, Cadastro, Justificativa de Preço e Professores; só entram após medição do piloto. |
 | Processamento | Local ou Supabase; nenhum envio a API externa de OCR, LLM ou embeddings. |
@@ -62,21 +62,37 @@ Cada story contém ACs Given/When/Then, executor, quality gate, dependências, c
 
 Os scores PO de 2026-08-08 (6/10, 5/10, 5/10 e 4/10) são registro histórico anterior ao hardening. O gate final exclusivo de qualidade do `@qa` confirmou **10/10 em todas as quatro stories** após reset limpo; o fechamento atual é `Done`.
 
-### Story 6.5 — Inteligência de decisão e análise histórica (2026-08-25) — **Done / PASS local**
+### Story 6.5 — Inteligência de decisão e análise histórica (2026-08-25) — **PASS local; piloto Free priorizado em produção; aceite final pendente**
 
 - Migration aditiva `0043_decision_intelligence.sql` validada em reset local, com schema `analytics`, catálogo inicial de seis indicadores, RLS/`FORCE RLS`, RPC de fatos e tabelas de snapshots, alertas, insights, cenários e decisões.
 - CLI `npm run epic6:analysis` validado em dry-run com fixture sanitizada, incluindo fatos válidos e pendentes, relatório determinístico, tendência de +50%, alerta e insight rastreáveis.
 - Publicação local com `--publish` validada e replay idempotente: repetição do mesmo fixture devolve o mesmo `run_id`, sem duplicar snapshots/alertas/insights.
 - `npm run epic6:analysis -- catalog|resolve|report|trend|alert|scenario|decision` documenta a ordem CLI-first; API/painel são consumidores autenticados e não alteram o domínio operacional.
+- Produção mantém a análise bloqueada até revisão humana: a página autenticada `/analise-historica` agora exibe a fila de fatos `pending` e usa exclusivamente o endpoint de validação com trilha append-only.
+- A fila foi corrigida para agrupar por versão documental, usar `date_value`/data da NFe quando o fato financeiro não possui data própria, mostrar valores textuais e manter fatos já validados como contexto; as ações permanecem limitadas a `pending`.
+- Foi corrigida a interpretação de valores decimais no XML NFe: o ponto decimal não é mais tratado como separador de milhar. O reparo de produção é auditável e idempotente: preserva o fato anterior como `rejected`, registra `warehouse.fact_correction_event` e cria o valor corrigido como `pending` para nova revisão humana.
 - Unit/integration cobrem elegibilidade, cobertura, resolução, tendências, alertas, insights, replay, cenário, decisão humana e negação anon; falhas após criação de run são marcadas como `failed` com código sanitizado.
 - Gates finais desta rodada: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `supabase db lint --local`, integrações core/capacity/documents/knowledge/email e acceptance local fake passaram.
 - Acesso remoto/migration cloud permanece fora desta execução; aplicar em projeto remoto exige autorização explícita e sincronização das migrations anteriores.
+
+#### Revalidação de produção — 2026-08-26/27
+
+- A configuração versionada de `supabase/config.toml` foi sincronizada com o projeto `xgflyhqmossntnhrafuf`; a Data API passou a expor `private_ingestion`, `knowledge`, `warehouse` e `analytics`.
+- A validação protegida confirmou anon negado no schema `analytics` e acesso técnico com service role ao catálogo. O healthcheck do Vercel respondeu `200` e `db=connected`.
+- O projeto está no plano Supabase Free: 0,5 GB de banco incluído, 32,4 MB medidos após o piloto e Storage vazio. O preflight integral criou o run `728cf947-e1ab-49bd-8450-407beeb93910` com `status=quota_blocked`, `bytes_scanned=34.951.675.089` e `bytes_published=0`.
+- A estratégia de capacidade foi implementada: `packages/knowledge/src/prioritization.ts` classifica fontes A/B/C, exclui extensões não suportadas, deduplica SHA-256 e aceita orçamento por bytes/arquivos/categoria; `scripts/epic6-prioritize.mjs` produz somente contagens sanitizadas.
+- O modo curado por manifesto foi implementado: `npm run epic6:ingest -- --manifest=/caminho/bi-manifest.json` aceita uma lista fechada de `{rootKey, relativePath}` e SHA-256 opcional, rejeita duplicatas/traversal/digest divergente e não varre nem publica arquivos fora da lista. O exemplo versionado está em `docs/specs/epic6-bi-manifest.example.json`.
+- O run `776fefb5-3907-4aa1-96c5-bfd77e669331` publicou 100 arquivos priorizados, 98 documentos, 3 fatos e 124 chunks, com 593.465 bytes; o run `1fab80dc-68ea-49b4-b264-c18858cd4254` publicou o lote `nfe_xml`, com 100 arquivos, 60 novos documentos, 472 fatos e 60 chunks, com 466.723 bytes. Ambos ficaram dentro da guarda de quota; o segundo terminou `completed`, sem falhas, e teve 40 replays idempotentes.
+- Antes do reparo decimal, o estado consolidado era 158 documentos, 184 chunks e 475 fatos `pending`. Nenhuma análise histórica deve ser publicada antes da validação humana dos fatos; a tela ainda precisa de uma sessão autenticada do aplicativo RHub para o aceite como `gestor_interno`.
+- A origem `05_FISCAL_NFE` foi integrada pela migration `0045_epic6_fiscal_source_root.sql`. A varredura recursiva foi evitada porque a origem contém um banco Derby; o manifesto curado publicou somente 1 XML fiscal no run `c0a8704f-e594-4f97-b608-a6286d3f097c`, gerando 8 fatos e 1 chunk, sem incluir arquivos internos do banco.
+- O deployment de produção está `READY`, porém o registro de deployment informa `gitSource=null`; a conexão Git ou um workflow de deploy versionado é necessária para eliminar o caminho manual.
+- O reparo `8ade16e6-18e7-47f0-83cd-ca2c1a60cbf1` corrigiu 120 fatos fiscais em 60 documentos. A verificação consolidada registrou 120 eventos de correção; os novos fatos permanecem `pending` e a análise continua sem publicação até a validação humana.
 
 ## Critérios de sucesso do Epic
 
 O Epic só poderá ser considerado concluído quando houver evidência de que:
 
-1. um dry-run identifica os candidatos das duas raízes, bloqueia segredos/certificados e não publica conteúdo proibido;
+1. um dry-run identifica os candidatos das raízes autorizadas, bloqueia segredos/certificados e não publica conteúdo proibido;
 2. repetir a mesma execução é idempotente e a regra de versão vigente é auditável;
 3. o piloto extrai texto/dados com estados explícitos de sucesso, OCR necessário, formato não suportado e falha;
 4. fatos mensuráveis têm documento, versão, localização, extrator, confiança e validação humana, sem mutar o domínio operacional;

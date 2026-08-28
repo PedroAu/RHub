@@ -16,8 +16,15 @@ export interface ExtractedFact {
 
 function digest(value: string): string { return createHash('sha256').update(value).digest('hex'); }
 function numberValue(value: string): number | undefined {
-  const normalized = value.replace(/\./g, '').replace(',', '.').replace(/[^0-9.-]/g, '');
-  const parsed = Number(normalized);
+  const normalized = value.trim().replace(/[^0-9,.-]/g, '');
+  const lastComma = normalized.lastIndexOf(',');
+  const lastDot = normalized.lastIndexOf('.');
+  const decimal = lastComma > lastDot ? ',' : '.';
+  const hasBothSeparators = lastComma >= 0 && lastDot >= 0;
+  const normalizedNumber = hasBothSeparators
+    ? decimal === ',' ? normalized.replace(/\./g, '').replace(',', '.') : normalized.replace(/,/g, '')
+    : decimal === ',' ? normalized.replace(',', '.') : normalized;
+  const parsed = Number(normalizedNumber);
   return Number.isFinite(parsed) ? parsed : undefined;
 }
 function xmlValue(xml: string, tag: string): string | undefined {

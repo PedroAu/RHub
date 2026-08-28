@@ -2,3 +2,4 @@
 export * from './oferta.service';
 export * from './entrega.service';
 export * from './cronograma.service';
+export * from './curso.service';
