@@ -1,4 +1,4 @@
-import type { StatusTone } from "@/components/ui";
+import type { StatusTone } from "@/components/ui/layout";
 
 export function emailStatusTone(status: string): StatusTone {
   if (["completed", "active", "delivered"].includes(status)) return "success";

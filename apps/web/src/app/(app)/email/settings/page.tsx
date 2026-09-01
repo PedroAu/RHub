@@ -1,7 +1,7 @@
 import { requireAuth } from "@rhub/auth";
 import { getEmailMonthlyQuota, readSesConfiguration } from "@rhub/email";
 import { createClient } from "@/lib/supabase/server";
-import { PageHeader, StatusBadge, Surface } from "@/components/ui";
+import { PageHeader, StatusBadge, Surface } from "@/components/ui/layout";
 
 export default async function EmailSettingsPage() {
   const user = await requireAuth();

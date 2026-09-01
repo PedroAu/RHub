@@ -1,7 +1,7 @@
 import { requireAuth } from "@rhub/auth";
 import { generateEmailFormSnippet } from "@rhub/email";
 import { createClient } from "@/lib/supabase/server";
-import { PageHeader, StatusBadge, Surface } from "@/components/ui";
+import { PageHeader, StatusBadge, Surface } from "@/components/ui/layout";
 
 export default async function EmailFormsPage() {
   const user = await requireAuth();

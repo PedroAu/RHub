@@ -31,26 +31,33 @@ export async function GET(request: Request) {
       auth: { persistSession: false, autoRefreshToken: false },
     });
     const now = new Date();
-    const { data: campaignOwners, error: campaignOwnerError } = await client
-      .from("email_campaign")
-      .select("owner_id")
-      .eq("status", "scheduled")
-      .lte("scheduled_at", now.toISOString())
-      .limit(100);
+    const nowIso = now.toISOString();
+    const [
+      { data: campaignOwners, error: campaignOwnerError },
+      { data: automationOwners, error: automationOwnerError },
+      { data: scheduledOwners, error: scheduledOwnerError },
+    ] = await Promise.all([
+      client
+        .from("email_campaign")
+        .select("owner_id")
+        .eq("status", "scheduled")
+        .lte("scheduled_at", nowIso)
+        .limit(100),
+      client
+        .from("email_automation_run")
+        .select("owner_id")
+        .in("status", ["running", "waiting"])
+        .or(`next_run_at.is.null,next_run_at.lte.${nowIso}`)
+        .limit(100),
+      client
+        .from("email_automation")
+        .select("owner_id")
+        .eq("lifecycle", "active")
+        .eq("trigger", "scheduled_date")
+        .limit(100),
+    ]);
     if (campaignOwnerError) throw campaignOwnerError;
-    const { data: automationOwners, error: automationOwnerError } = await client
-      .from("email_automation_run")
-      .select("owner_id")
-      .in("status", ["running", "waiting"])
-      .or(`next_run_at.is.null,next_run_at.lte.${now.toISOString()}`)
-      .limit(100);
     if (automationOwnerError) throw automationOwnerError;
-    const { data: scheduledOwners, error: scheduledOwnerError } = await client
-      .from("email_automation")
-      .select("owner_id")
-      .eq("lifecycle", "active")
-      .eq("trigger", "scheduled_date")
-      .limit(100);
     if (scheduledOwnerError) throw scheduledOwnerError;
 
     const configuration = readSesConfiguration();

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAuth } from "@rhub/auth";
 import { RoadmapFase2 } from "@/components/painel/roadmap-fase-2";
 import { ROADMAP_FASE_2, ROADMAP_STATUS_LABELS } from "@/lib/roadmap-fase-2";
-import { PageHeader, SectionHeader, Surface } from '@/components/ui';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui/layout';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 

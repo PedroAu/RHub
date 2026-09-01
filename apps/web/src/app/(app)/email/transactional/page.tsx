@@ -1,6 +1,6 @@
 import { requireAuth } from "@rhub/auth";
 import { createClient } from "@/lib/supabase/server";
-import { PageHeader, StatusBadge, Surface } from "@/components/ui";
+import { PageHeader, StatusBadge, Surface } from "@/components/ui/layout";
 import { emailStatusTone, formatDate } from "@/components/email/email-format";
 
 export default async function EmailTransactionalPage() {

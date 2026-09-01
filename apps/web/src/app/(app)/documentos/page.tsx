@@ -2,7 +2,7 @@ import { requireAuth } from '@rhub/auth';
 import { createProposalDownloadUrl, listProposals } from '@rhub/documentos';
 import { HistoricoPropostas } from '@/components/documentos/historico-propostas';
 import { createClient } from '@/lib/supabase/server';
-import { PageHeader } from '@/components/ui';
+import { PageHeader } from '@/components/ui/layout';
 
 export default async function DocumentosPage() {
   await requireAuth();

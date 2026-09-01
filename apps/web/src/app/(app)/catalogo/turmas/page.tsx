@@ -3,7 +3,7 @@ import { listarEntregas, listarOfertas } from '@rhub/catalogo';
 import Link from 'next/link';
 import { FormularioEntrega } from '@/components/entrega/formulario-entrega';
 import { ListaEntregas } from '@/components/entrega/lista-entregas';
-import { PageHeader, SectionHeader, Surface } from '@/components/ui';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui/layout';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 

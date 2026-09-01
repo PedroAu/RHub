@@ -2,7 +2,7 @@ import { requireAuth } from '@rhub/auth';
 import { buscarCliente, listarClientes } from '@rhub/vendas';
 import { FormularioCliente } from '@/components/vendas/formulario-cliente';
 import { ListaClientes } from '@/components/vendas/lista-clientes';
-import { PageHeader, SectionHeader, Surface } from '@/components/ui';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui/layout';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 

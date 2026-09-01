@@ -1,5 +1,5 @@
 import { requireAuth } from "@rhub/auth";
-import { PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui/layout";
 import { ContactWorkspace } from "@/components/email/contact-workspace";
 
 export default async function EmailContactsPage() {

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { requireAuth } from "@rhub/auth";
 import { listEmailAutomations } from "@rhub/email";
 import { createClient } from "@/lib/supabase/server";
-import { PageHeader, StatusBadge, Surface } from "@/components/ui";
+import { PageHeader, StatusBadge, Surface } from "@/components/ui/layout";
 import { emailStatusTone, formatDate } from "@/components/email/email-format";
 
 export default async function EmailAutomationsPage() {

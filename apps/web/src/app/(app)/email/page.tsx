@@ -2,7 +2,8 @@ import Link from "next/link";
 import { requireAuth } from "@rhub/auth";
 import { getEmailDeliveryMetrics, getEmailMonthlyQuota, listEmailAutomations, listEmailCampaigns, listEmailTemplates, readSesConfiguration } from "@rhub/email";
 import { createClient } from "@/lib/supabase/server";
-import { Button, SectionHeader, StatusBadge, Surface } from "@/components/ui";
+import { Button } from "@/components/ui/button";
+import { SectionHeader, StatusBadge, Surface } from "@/components/ui/layout";
 import { emailStatusTone, formatDate } from "@/components/email/email-format";
 
 function percent(value: number | null) {

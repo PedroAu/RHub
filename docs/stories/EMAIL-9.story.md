@@ -269,6 +269,9 @@ Dex (AIOX dev), consolidando estados e eventos das stories EMAIL-2 a EMAIL-8.
   seus handlers dentro da fronteira interativa quando usado nas páginas
   server-rendered de `/email`, impedindo o erro de serialização exibido pela
   tela de recuperação.
+- Aplicadas as recomendações das skills da Vercel: as três consultas independentes
+  do job `due` passaram a iniciar em paralelo com `Promise.all`, e o `Button`
+  passou a receber `ref` como prop regular do React 19, sem `forwardRef`.
 - Retenção de 24 meses pode ser executada pelo CLI e alertas de quota,
   bounce/complaint/falha são automáticos. A mesma política está exposta por job
   autenticado e preserva contagens imutáveis por proprietário; a cadência
@@ -299,6 +302,10 @@ Dex (AIOX dev), consolidando estados e eventos das stories EMAIL-2 a EMAIL-8.
   A fronteira foi corrigida e está coberta por teste; `npm run lint`,
   `npm run typecheck`, `npm test` (244 web, 22 knowledge, 6 documentos,
   58 e-mail) e `npm run build` passaram.
+- Revalidação de 2026-09-01 após recomendações Vercel: `npm run lint`,
+  `npm run typecheck`, `npm test`, `npm run build` e
+  `npm run test:integration:email` passaram; a auditoria não encontra mais
+  `forwardRef` no app nem as três consultas sequenciais no job `due`.
 
 ### Change Log
 
@@ -316,6 +323,7 @@ Dex (AIOX dev), consolidando estados e eventos das stories EMAIL-2 a EMAIL-8.
 | 2026-08-26 | 0.12.0  | SES sandbox, DNS DKIM, piloto controlado e scheduler Vercel diário foram ativados; produção continua limitada ao sandbox até aprovação operacional. | @devops (Gage) |
 | 2026-08-26 | 0.13.0  | RLS da auditoria de campanha corrigida para o service layer autenticado; smoke fake remoto passou com cleanup, sem fechar eventos/entrega SES reais. | @aiox-master |
 | 2026-08-27 | 0.19.0  | Corrigida a fronteira Server/Client do Button usada nas ações do E-mail Studio; evita a falha de serialização que abria a tela “Tentar novamente”. | @dev (Dex) |
+| 2026-09-01 | 0.20.0  | Aplicadas recomendações das skills Vercel para paralelização do job `due` e uso de `ref` como prop regular no React 19; gates locais e integração de e-mail passaram. | @dev (Dex) |
 
 ## QA Results — leitura vigente (2026-08-24)
 

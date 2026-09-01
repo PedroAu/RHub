@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import type { EmailDocument } from "@rhub/email/templates";
-import { Button } from "@/components/ui";
+import { Button } from "@/components/ui/button";
 
 type CampaignTemplate = {
   id: string;

@@ -7,7 +7,7 @@ import { FormularioDespesaNaoDireta } from '@/components/despesas/formulario-des
 import { ListaCustosDiretos } from '@/components/despesas/lista-custos-diretos';
 import { ListaDespesasNaoDiretas } from '@/components/despesas/lista-despesas-nao-diretas';
 import { ListaMargemEntrega } from '@/components/despesas/lista-margem-entrega';
-import { PageHeader, SectionHeader, Surface } from '@/components/ui';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui/layout';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 

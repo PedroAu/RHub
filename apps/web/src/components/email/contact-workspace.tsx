@@ -6,13 +6,13 @@ import type {
   EmailContact,
   EmailNamedAudience,
 } from "@rhub/email";
+import { Button } from "@/components/ui/button";
 import {
-  Button,
   EmptyState,
   SectionHeader,
   StatusBadge,
   Surface,
-} from "@/components/ui";
+} from "@/components/ui/layout";
 import { emailStatusTone, formatDate } from "./email-format";
 
 type Tab = "contacts" | "lists" | "tags" | "segments" | "imports";

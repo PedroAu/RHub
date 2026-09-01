@@ -1,7 +1,7 @@
 import { requireAuth } from "@rhub/auth";
 import { getEmailDeliveryMetrics, getEmailDeliveryTrends } from "@rhub/email";
 import { createClient } from "@/lib/supabase/server";
-import { PageHeader, Surface } from "@/components/ui";
+import { PageHeader, Surface } from "@/components/ui/layout";
 
 export default async function EmailObservabilityPage({ searchParams }: { searchParams: Promise<{ from?: string; to?: string; campaign_id?: string; segment_id?: string }> }) {
   const user = await requireAuth();

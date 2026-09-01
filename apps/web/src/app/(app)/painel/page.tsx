@@ -16,7 +16,7 @@ import { ReceitaConsolidadaTable } from '@/components/painel/receita-consolidada
 import { ComparisonBars } from '@/components/painel/comparison-bars';
 import { PainelFilters } from '@/components/painel/painel-filters';
 import { ReceitaTrend } from '@/components/painel/receita-trend';
-import { EmptyState, PageHeader, SectionHeader, Surface } from '@/components/ui';
+import { EmptyState, PageHeader, SectionHeader, Surface } from '@/components/ui/layout';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 

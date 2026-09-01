@@ -61,6 +61,8 @@ function Spinner({ className }: { className?: string }): React.ReactElement {
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
+  /** Ref regular do React 19, sem wrapper `forwardRef`. */
+  ref?: React.Ref<HTMLButtonElement>;
   /** Renderiza o filho como raiz (padrão Radix `asChild`) — ex.: `<Button asChild><a … /></Button>`. */
   asChild?: boolean;
   /** Exibe spinner, desabilita interação e marca `aria-busy`. */
@@ -75,44 +77,53 @@ export interface ButtonProps
  * <Button variant="danger" isLoading>Excluindo…</Button>
  * <Button asChild variant="link"><a href="/catalogo">Ver catálogo</a></Button>
  */
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, isLoading = false, disabled, children, onClick, tabIndex, ...props }, ref) => {
-    const Comp = asChild ? Slot : 'button';
+function Button({
+  className,
+  variant,
+  size,
+  asChild = false,
+  isLoading = false,
+  disabled,
+  children,
+  onClick,
+  tabIndex,
+  ref,
+  ...props
+}: ButtonProps) {
+  const Comp = asChild ? Slot : 'button';
 
-    // Slot (asChild) exige filho único — não injetamos o spinner nesse caso.
-    const content =
-      isLoading && !asChild ? (
-        <>
-          <Spinner />
-          {children}
-        </>
-      ) : (
-        children
-      );
-
-    return (
-      <Comp
-        ref={ref}
-        className={cn(buttonVariants({ variant, size }), className)}
-        aria-busy={isLoading || undefined}
-        aria-disabled={isLoading || disabled || undefined}
-        disabled={Comp === 'button' ? disabled || isLoading : undefined}
-        tabIndex={isLoading ? -1 : tabIndex}
-        onClick={(event) => {
-          if (isLoading) {
-            event.preventDefault();
-            event.stopPropagation();
-            return;
-          }
-          onClick?.(event);
-        }}
-        {...props}
-      >
-        {content}
-      </Comp>
+  // Slot (asChild) exige filho único — não injetamos o spinner nesse caso.
+  const content =
+    isLoading && !asChild ? (
+      <>
+        <Spinner />
+        {children}
+      </>
+    ) : (
+      children
     );
-  }
-);
-Button.displayName = 'Button';
+
+  return (
+    <Comp
+      ref={ref}
+      className={cn(buttonVariants({ variant, size }), className)}
+      aria-busy={isLoading || undefined}
+      aria-disabled={isLoading || disabled || undefined}
+      disabled={Comp === 'button' ? disabled || isLoading : undefined}
+      tabIndex={isLoading ? -1 : tabIndex}
+      onClick={(event) => {
+        if (isLoading) {
+          event.preventDefault();
+          event.stopPropagation();
+          return;
+        }
+        onClick?.(event);
+      }}
+      {...props}
+    >
+      {content}
+    </Comp>
+  );
+}
 
 export { Button };

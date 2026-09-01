@@ -1,7 +1,7 @@
 import { buscarEntrega, listarOfertas } from '@rhub/catalogo';
 import { notFound } from 'next/navigation';
 import { FormularioEntrega } from '@/components/entrega/formulario-entrega';
-import { PageHeader, Surface } from '@/components/ui';
+import { PageHeader, Surface } from '@/components/ui/layout';
 
 type ParamsInput = Promise<{ id: string }>;
 

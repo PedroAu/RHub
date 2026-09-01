@@ -1,7 +1,7 @@
 'use client';
 
 import type { PrevisaoFaturamento } from '@rhub/financeiro';
-import { StatusBadge, type StatusTone } from '@/components/ui';
+import { StatusBadge, type StatusTone } from '@/components/ui/layout';
 
 function formatCurrency(value: number) {
   return value.toLocaleString('pt-BR', {

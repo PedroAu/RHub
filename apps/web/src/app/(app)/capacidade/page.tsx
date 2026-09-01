@@ -4,7 +4,7 @@ import { gerarRelatorioCapacidade } from '@rhub/capacidade';
 import { ResumoCapacidade } from '@/components/capacidade/resumo-capacidade';
 import { normalizarPeriodoCapacidade } from '@/lib/capacidade-periodo';
 import { createClient } from '@/lib/supabase/server';
-import { PageHeader, SectionHeader, Surface } from '@/components/ui';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui/layout';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 

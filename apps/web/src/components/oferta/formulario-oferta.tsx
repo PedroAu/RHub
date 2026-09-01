@@ -6,7 +6,7 @@ import {
   criarOfertaAction,
   editarOfertaAction,
 } from '@/app/(app)/catalogo/actions';
-import { Button } from '@/components/ui';
+import { Button } from '@/components/ui/button';
 
 const TIPO_OPCOES = [
   { value: 'turma_aberta', label: 'Turma Aberta' },

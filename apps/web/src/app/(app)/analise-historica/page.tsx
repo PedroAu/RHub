@@ -1,7 +1,7 @@
 import { requireAuth } from '@rhub/auth';
 import { getLatestDecisionAnalysis, listDecisionScenarios, listFactsForReview } from '@rhub/knowledge';
 import { createClient } from '@/lib/supabase/server';
-import { EmptyState, PageHeader, SectionHeader, StatusBadge, Surface } from '@/components/ui';
+import { EmptyState, PageHeader, SectionHeader, StatusBadge, Surface } from '@/components/ui/layout';
 import { CenarioForm } from '@/components/analise-historica/cenario-form';
 import { FilaValidacaoFatos, type PendingFact } from '@/components/analise-historica/fila-validacao-fatos';
 

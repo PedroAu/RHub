@@ -2,7 +2,7 @@ import { requireAuth } from "@rhub/auth";
 import { createClient } from "@/lib/supabase/server";
 import { listEmailTemplates } from "@rhub/email/templates";
 import { EmailEditor } from "@/components/email/email-editor";
-import { PageHeader } from "@/components/ui";
+import { PageHeader } from "@/components/ui/layout";
 
 export default async function EmailTemplatesPage() {
   const user = await requireAuth();

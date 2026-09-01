@@ -2,7 +2,7 @@ import React from 'react';
 import { buscarCronograma, listarOfertas, normalizarBuscaCronograma } from '@rhub/catalogo';
 import Link from 'next/link';
 import { ListaCronograma } from '@/components/cronograma/lista-cronograma';
-import { PageHeader, SectionHeader, Surface } from '@/components/ui';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui/layout';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 

@@ -13,13 +13,13 @@ import {
   removerModuloCursoAction,
   vincularOfertaCursoAction,
 } from "@/app/(app)/catalogo/actions";
+import { Button } from "@/components/ui/button";
 import {
-  Button,
   EmptyState,
   SectionHeader,
   StatusBadge,
   Surface,
-} from "@/components/ui";
+} from "@/components/ui/layout";
 
 const MATERIAL_TYPES = [
   ["apostila", "Apostila"],

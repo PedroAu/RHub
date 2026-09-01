@@ -11,7 +11,7 @@ import {
   CursoWorkspace,
   FormularioCurso,
 } from "@/components/oferta/curso-workspace";
-import { PageHeader, SectionHeader, Surface } from "@/components/ui";
+import { PageHeader, SectionHeader, Surface } from "@/components/ui/layout";
 
 type ParamsInput = Promise<{ id: string }>;
 

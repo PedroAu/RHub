@@ -10,13 +10,13 @@ import {
   listEmailTemplates,
 } from "@rhub/email";
 import { createClient } from "@/lib/supabase/server";
+import { Button } from "@/components/ui/button";
 import {
-  Button,
   PageHeader,
   SectionHeader,
   StatusBadge,
   Surface,
-} from "@/components/ui";
+} from "@/components/ui/layout";
 import { emailStatusTone, formatDate } from "@/components/email/email-format";
 import { CampaignComposer } from "@/components/email/campaign-composer";
 

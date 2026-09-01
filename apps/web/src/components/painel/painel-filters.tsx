@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { Button } from '@/components/ui';
+import { Button } from '@/components/ui/button';
 
 export function PainelFilters({
   periodo,

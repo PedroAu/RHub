@@ -20,7 +20,7 @@ import { FormularioDocumento } from '@/components/vendas/formulario-documento';
 import { ListaVendas } from '@/components/vendas/lista-vendas';
 import { ListaPagamentos } from '@/components/vendas/lista-pagamentos';
 import { ListaDocumentos } from '@/components/vendas/lista-documentos';
-import { PageHeader, SectionHeader, Surface } from '@/components/ui';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui/layout';
 
 async function createSupabaseClient() {
   const cookieStore = await cookies();

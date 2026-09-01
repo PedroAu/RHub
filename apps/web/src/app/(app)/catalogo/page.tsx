@@ -2,7 +2,7 @@ import React from 'react';
 import { listarOfertas, TipoOfertaEnum } from '@rhub/catalogo';
 import { FormularioOferta } from '@/components/oferta/formulario-oferta';
 import { ListaOfertas } from '@/components/oferta/lista-ofertas';
-import { PageHeader, SectionHeader, Surface } from '@/components/ui';
+import { PageHeader, SectionHeader, Surface } from '@/components/ui/layout';
 
 type SearchParamsInput = Promise<Record<string, string | string[] | undefined>>;
 
