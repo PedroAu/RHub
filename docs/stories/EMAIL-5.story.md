@@ -249,6 +249,9 @@ Dex (AIOX dev), usando os contratos de contatos, templates e transporte das stor
   total em campanhas imediatas e agendadas. Lint, typecheck, testes (345 testes,
   51 condicionais ignorados), build e integração de e-mail (16 testes) passaram;
   cadência de produção e aprovação SES continuam gates externos.
+- A migration 0048 foi aplicada e validada no Supabase local. O projeto Supabase
+  remoto usado pela produção está `INACTIVE` e não foi alterado; a aplicação
+  remota precisa ser feita após reativação e confirmação do ambiente.
 
 ### Change Log
 

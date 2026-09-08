@@ -323,7 +323,9 @@ Dex (AIOX dev), consolidando estados e eventos das stories EMAIL-2 a EMAIL-8.
 - Revalidação de 2026-09-07: testes de UI/API/domínio passaram (22 testes focados),
   `npm run test:integration:email` passou (16 testes) após aplicar migration 0048
   localmente, e `git diff --check` passou. A entrega na caixa real, reentrega SNS
-  operacional e aprovação SES de produção continuam pendências externas.
+  operacional, aprovação SES de produção e aplicação da migration 0048 no banco
+  remoto continuam pendências externas. O deploy web `dpl_9WCCDkkutVxswWXsNiQVMUjMqraK`
+  está `READY` em `https://rhub-lime.vercel.app`.
 
 ### Change Log
 
