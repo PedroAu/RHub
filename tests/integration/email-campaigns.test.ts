@@ -8,6 +8,8 @@ import {
   createEmailCampaign,
   duplicateEmailCampaign,
   listEmailCampaigns,
+  processEmailCampaign,
+  processDueEmailCampaigns,
   reserveMonthlyQuota,
   sendCampaignTestAudience,
 } from "../../packages/email/src/campaigns.ts";
@@ -170,11 +172,10 @@ describeIf("EMAIL-5 campaigns", () => {
       },
       { client: userClient, ownerId: userId },
     );
-    await confirmCampaignTestAudience(
-      campaign.id,
-      [contact.id],
-      { client: userClient, ownerId: userId },
-    );
+    await confirmCampaignTestAudience(campaign.id, [contact.id], {
+      client: userClient,
+      ownerId: userId,
+    });
     const result = await sendCampaignTestAudience(
       campaign.id,
       [contact.id],
@@ -182,7 +183,9 @@ describeIf("EMAIL-5 campaigns", () => {
       new FakeTransport(),
       { client: userClient, ownerId: userId },
     );
-    expect(result.results).toEqual([{ contact_id: contact.id, status: "sent" }]);
+    expect(result.results).toEqual([
+      { contact_id: contact.id, status: "sent" },
+    ]);
     const audit = await userClient
       .from("email_campaign_audit")
       .select("action")
@@ -192,4 +195,102 @@ describeIf("EMAIL-5 campaigns", () => {
     expect(audit.error).toBeNull();
     expect(audit.data?.action).toBe("test_audience");
   });
+
+  it.each(["direct", "scheduled"] as const)(
+    "persists and lists total transport failure for a %s campaign",
+    async (mode) => {
+      const options = { client: userClient, ownerId: userId };
+      const origin = `integration-failure-${mode}`;
+      const contact = await addEmailContact(
+        {
+          email: `campaign-failure-${mode}-${Date.now()}@example.com`,
+          origin,
+          consent: { granted: true, source: "integration", method: "test" },
+          preferences: { marketing: true },
+        },
+        options,
+      );
+      const template = await createEmailTemplate(
+        {
+          name: `Failure ${mode}`,
+          document: {
+            variables: [],
+            blocks: [{ type: "text", text: "Failure test" }],
+          },
+        },
+        options,
+      );
+      const campaign = await createEmailCampaign(
+        {
+          name: `Failure ${mode}`,
+          template_id: template.template.id,
+          template_version_id: template.version.id,
+          subject: "Failure test",
+          audience: { origin },
+          content_snapshot: { html: template.version.html },
+          ...(mode === "scheduled"
+            ? { scheduled_at: new Date(Date.now() - 60_000).toISOString() }
+            : {}),
+        },
+        options,
+      );
+      await sendCampaignTestAudience(
+        campaign.id,
+        [contact.id],
+        { from: "hello@mail.rhcursos.com.br" },
+        new FakeTransport(),
+        options,
+      );
+      let failedAttempts = 0;
+      const failingTransport = {
+        async send(): Promise<never> {
+          failedAttempts += 1;
+          throw new Error("simulated_transport_failure");
+        },
+      };
+      if (mode === "direct") {
+        const result = await processEmailCampaign(
+          campaign.id,
+          { from: "hello@mail.rhcursos.com.br" },
+          failingTransport,
+          options,
+        );
+        expect(result.results).toEqual([
+          expect.objectContaining({
+            status: "failed",
+            reason: "transport_failed",
+          }),
+        ]);
+      } else {
+        const result = await processDueEmailCampaigns(
+          { from: "hello@mail.rhcursos.com.br" },
+          failingTransport,
+          options,
+        );
+        expect(result.results).toContainEqual({
+          campaign_id: campaign.id,
+          status: "failed",
+        });
+      }
+      expect(failedAttempts).toBe(1);
+      const persisted = await userClient
+        .from("email_campaign")
+        .select("status")
+        .eq("id", campaign.id)
+        .single();
+      expect(persisted.error).toBeNull();
+      expect(persisted.data?.status).toBe("failed");
+      expect(
+        (await listEmailCampaigns(options)).find(
+          (item) => item.id === campaign.id,
+        )?.status,
+      ).toBe("failed");
+      const recipients = await userClient
+        .from("email_campaign_recipient")
+        .select("status")
+        .eq("campaign_id", campaign.id);
+      expect(recipients.error).toBeNull();
+      expect(recipients.data).toEqual([{ status: "failed" }]);
+    },
+  );
 });

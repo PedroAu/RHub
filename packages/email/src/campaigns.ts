@@ -12,6 +12,7 @@ export const EmailCampaignStatusSchema = z.enum([
   "running",
   "cancelled",
   "completed",
+  "failed",
 ]);
 export const EmailCampaignSchema = z.object({
   id: z.string().uuid(),
@@ -880,7 +881,7 @@ export async function processDueEmailCampaigns(
   for (const row of data ?? []) {
     const campaignId = z.string().uuid().parse(row.id);
     try {
-      await processEmailCampaign(
+      const result = await processEmailCampaign(
         campaignId,
         {
           from: input.from,
@@ -891,7 +892,12 @@ export async function processDueEmailCampaigns(
         transport,
         { client, ownerId },
       );
-      results.push({ campaign_id: campaignId, status: "completed" });
+      results.push({
+        campaign_id: campaignId,
+        status: resolveCampaignFinalStatus(
+          result.results.map((recipient) => recipient.status),
+        ),
+      });
     } catch (error) {
       results.push({
         campaign_id: campaignId,

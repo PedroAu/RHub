@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   assertCampaignDue,
+  EmailCampaignStatusSchema,
   evaluateMonthlyQuota,
   monthlyUsageKey,
   resolveCampaignFinalStatus,
@@ -73,4 +74,13 @@ describe("EMAIL-5 campaigns", () => {
     );
     expect(resolveCampaignFinalStatus(["failed", "sent"])).toBe("completed");
   });
+
+  it.each([["failed"], ["failed", "unsubscribed"], ["sent", "failed"]])(
+    "accepts the resolved terminal state in the persisted campaign schema: %j",
+    (...statuses) => {
+      expect(
+        EmailCampaignStatusSchema.parse(resolveCampaignFinalStatus(statuses)),
+      ).toBe(resolveCampaignFinalStatus(statuses));
+    },
+  );
 });

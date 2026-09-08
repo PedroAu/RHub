@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import type { EmailDocument } from "@rhub/email/templates";
 import { Button } from "@/components/ui/button";
 
@@ -33,6 +34,7 @@ export function CampaignComposer({
   templates: CampaignTemplate[];
   audiences: AudienceOptions;
 }) {
+  const router = useRouter();
   const [status, setStatus] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [templateId, setTemplateId] = useState(templates[0]?.id ?? "");
@@ -45,7 +47,8 @@ export function CampaignComposer({
     event.preventDefault();
     setLoading(true);
     setStatus(null);
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const template = templates.find((item) => item.id === templateId);
     if (!template) {
       setStatus("Escolha um template antes de continuar.");
@@ -80,8 +83,9 @@ export function CampaignComposer({
         setStatus(payload.message ?? "Não foi possível preparar a campanha.");
         return;
       }
-      event.currentTarget.reset();
+      formElement.reset();
       setStatus("Campanha preparada. Revise o preflight antes de enviar.");
+      router.refresh();
     } catch {
       setStatus("Não foi possível preparar a campanha.");
     } finally {

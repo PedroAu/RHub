@@ -107,8 +107,18 @@ também precisa estar verificado no SES.
   adapter falha fechado com `ses_not_ready:<pendências>`.
 - Sem webhook secret forte ou com autenticação inválida, o receptor de eventos
   falha fechado; payloads rejeitados não são persistidos nem logados em bruto.
-- O piloto deve ser interrompido removendo a aprovação de produção e mantendo
-  `SES_ENVIRONMENT=sandbox`; registros de entrega permanecem para diagnóstico.
+- Para bloquear novas chamadas ao transporte, definir
+  `SES_IDENTITY_VERIFIED=false` no ambiente server-side usado pelo envio e
+  publicar a configuração. O guard `assertSesReady` passa a rejeitar envios
+  com `ses_not_ready:SES_IDENTITY_VERIFIED`. Confirmar o bloqueio com o guard
+  local e a configuração do deploy, sem disparar uma mensagem de diagnóstico.
+  Chamadas já aceitas pelo SES não são canceladas; preservar os registros de
+  entrega e a recepção de eventos para acompanhar o resultado.
+- Remover `SES_PRODUCTION_APPROVED` bloqueia apenas quando
+  `SES_ENVIRONMENT=production`. Alterar essa variável para `sandbox` não
+  interrompe o transporte nem modifica o sandbox real do projeto na AWS.
+  Manter o ambiente coerente com o estado confirmado no SES; retomar o envio
+  somente após revisar identidade e aprovação operacional.
 - Credenciais comprometidas devem ser revogadas pelo operador na AWS; nenhum
   segredo é impresso pelo CLI ou armazenado nos eventos sanitizados.
 
@@ -120,7 +130,14 @@ também precisa estar verificado no SES.
 - [x] IAM/Secrets server-side revisados.
 - [x] Sandbox/fake testados sem destinatários reais indevidos; um envio
   controlado para destinatário verificado foi aceito.
-- [ ] Correlação interna ↔ `MessageId` e eventos idempotentes evidenciada.
-- [ ] Publicador de eventos autenticado e reentrega idempotente evidenciada.
+- [x] Correlação interna ↔ `MessageId` e persistência única do evento `Send`
+  registradas no piloto de 2026-08-26, conforme EMAIL-3/9. Evidência histórica;
+  a auditoria de 2026-09-07 não repetiu envios nem consultou eventos na AWS.
+- [x] Publicador SES/SNS e subscription HTTPS autenticada registrados no piloto
+  de 2026-08-26, conforme EMAIL-3/9.
+- [ ] Reentrega real pelo SNS com idempotência comprovada operacionalmente;
+  a cobertura local de replay não substitui esta evidência.
 - [ ] Piloto pelo service layer e rollback aprovados antes de qualquer envio de
   produção (o piloto SES sandbox já foi aceito).
+- [ ] Confirmar manualmente a entrega na caixa do destinatário real e registrar
+  aprovação de produção; manter a pendência externa de EMAIL-3/9.

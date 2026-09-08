@@ -1,7 +1,9 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { CampaignComposer, resolveCampaignAudience } from "./campaign-composer";
 import { ContactWorkspace } from "./contact-workspace";
+
+vi.mock("next/navigation", () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
 
 describe("contact workspace", () => {
   it("renders the operational areas for contacts and audiences", () => {

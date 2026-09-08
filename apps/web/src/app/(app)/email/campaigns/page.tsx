@@ -34,22 +34,29 @@ export default async function EmailCampaignsPage() {
     ]);
   const templateOptions = (
     await Promise.all(
-      templates.map(async (template) => {
-        try {
-          const loaded = await getEmailTemplate(template.id, {
-            client,
-            ownerId: user.id,
-          });
-          return {
-            id: template.id,
-            name: template.name,
-            versionId: loaded.version.id,
-            document: loaded.version.document,
-          };
-        } catch {
-          return null;
-        }
-      }),
+      templates
+        .filter((template) => template.status === "published")
+        .map(async (template) => {
+          try {
+            const loaded = await getEmailTemplate(template.id, {
+              client,
+              ownerId: user.id,
+            });
+            if (
+              loaded.template.status !== "published" ||
+              loaded.version.status !== "published"
+            )
+              return null;
+            return {
+              id: template.id,
+              name: template.name,
+              versionId: loaded.version.id,
+              document: loaded.version.document,
+            };
+          } catch {
+            return null;
+          }
+        }),
     )
   ).filter(
     (template): template is NonNullable<typeof template> => template !== null,

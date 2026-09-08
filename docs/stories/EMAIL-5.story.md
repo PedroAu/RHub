@@ -166,6 +166,7 @@ quality_gate_tools:
 - `supabase/migrations/0030_email_quota_delivery_correlation.sql`
 - `supabase/migrations/0036_email_campaign_send_idempotency.sql`
 - `supabase/migrations/0044_email_campaign_audit_authenticated_insert.sql`
+- `supabase/migrations/0048_email_campaign_failed_status.sql`
 - `supabase/migrations/0038_email_atomic_operations.sql`
 - `tests/integration/email-campaigns.test.ts`
 - `tests/integration/email-acceptance-harness.test.ts`
@@ -174,6 +175,11 @@ quality_gate_tools:
 - `packages/email/tests/acceptance-harness.test.ts`
 - `output/email-acceptance/acceptance-20260826a.json`
 - `apps/web/src/app/api/email/jobs/due/route.ts`
+- `apps/web/src/app/api/email/campaigns/route.ts`
+- `apps/web/src/app/api/email/campaigns/route.test.ts`
+- `apps/web/src/app/(app)/email/campaigns/page.tsx`
+- `apps/web/src/components/email/campaign-composer.tsx`
+- `apps/web/src/components/email/campaign-composer.test.tsx`
 - `docs/guides/email-scheduler.md`
 - `docs/guides/email-acceptance-harness.md`
 - `package.json`
@@ -235,6 +241,14 @@ Dex (AIOX dev), usando os contratos de contatos, templates e transporte das stor
   O teto de 15.000 e a cadência no ambiente de aceite não foram executados.
 - Aceite `acceptance-20260826a` persistiu 15.000 contatos em 30 lotes e
   confirmou quota integral, isolamento, overflow bloqueado e cleanup.
+- Revalidação de 2026-09-07: a API passou a gerar o snapshot HTML no servidor
+  a partir da versão publicada e a página só oferece templates publicados;
+  testes de contrato cobrem HTML enviado pelo cliente sendo ignorado e versões
+  incompatíveis sendo rejeitadas. O estado terminal `failed` foi adicionado ao
+  contrato e à migration incremental 0048, com teste de integração para falha
+  total em campanhas imediatas e agendadas. Lint, typecheck, testes (345 testes,
+  51 condicionais ignorados), build e integração de e-mail (16 testes) passaram;
+  cadência de produção e aprovação SES continuam gates externos.
 
 ### Change Log
 
@@ -254,6 +268,7 @@ Dex (AIOX dev), usando os contratos de contatos, templates e transporte das stor
 | 2026-08-26 | 1.4.0   | Scheduler Vercel Hobby ativado para o job `due` diário; endpoint protegido respondeu 401 sem token e 200 com `CRON_SECRET`. Capacidade de 15.000 permanece gate de aceite. | @devops (Gage) |
 | 2026-08-26 | 1.5.0   | Aceite `acceptance-20260826a` comprovou capacidade integral de contatos/quota, bloqueio de overflow e latência transacional fake dentro do limite. | @aiox-master |
 | 2026-08-26 | 1.6.0   | Política RLS de `email_campaign_audit` passou a permitir INSERT owner-scoped no service layer autenticado, com teste de regressão integrado. | @aiox-master |
+| 2026-09-07 | 1.7.0   | Snapshot de campanha passou a ser renderizado server-side somente de template publicado; falha total agora persiste `failed` com migration incremental e cobertura imediata/agendada. | @dev (Dex) |
 
 ## QA Results — leitura vigente (2026-08-24)
 

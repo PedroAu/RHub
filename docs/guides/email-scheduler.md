@@ -41,26 +41,37 @@ Cada run preserva seu `status`, passo atual e eventos append-only (gatilho,
 espera, envio, falha, saída ou encerramento). A integração Supabase continua
 sendo o gate que comprova a consulta em ambiente real.
 
-## Ativação pendente de decisão operacional
+## Cadência configurada e limite operacional
 
-O repositório não fixa uma expressão cron para o job `due`: a cadência precisa
-ser compatível com a precisão prometida para campanhas e com o plano Vercel do
-projeto. Segundo a documentação oficial consultada em 2026-08-21, o Vercel
-injeta `CRON_SECRET` no header Authorization; o plano Hobby permite somente uma
-execução diária e precisão horária, enquanto Pro/Enterprise permitem cadência
-por minuto.
+O `vercel.json` fixa `0 3 * * *` para `due` e `30 3 * * *` para
+`retention`. São execuções diárias às 03:00 e 03:30 UTC, respectivamente.
+O registro operacional de 2026-08-26 associa essa decisão ao plano Hobby.
+Uma campanha que vence após o job aguarda a próxima execução; o agendamento
+não garante envio no minuto escolhido. Maior precisão permanece uma decisão
+operacional de plano/cadência, conforme EMAIL-5/7.
 
 - [Gerenciar Cron Jobs e `CRON_SECRET`](https://vercel.com/docs/cron-jobs/manage-cron-jobs)
 - [Limites e precisão por plano](https://vercel.com/docs/cron-jobs/usage-and-pricing)
 
-Uma execução diária não satisfaz a expectativa de campanha no momento correto.
-Por isso, adicionar `crons` ao `vercel.json` antes de confirmar o plano/cadência
-seria uma configuração potencialmente inválida. Após a decisão, configurar o
-paths `/api/email/jobs/due` (cadência operacional) e
-`/api/email/jobs/retention` (diária), fazer deploy de produção e registrar uma
-execução observada.
+Antes de aumentar a frequência, confirmar o plano atual e a precisão oferecida
+na documentação do provedor, ajustar a configuração e registrar uma execução
+observada após o deploy.
+
+### Auditoria somente leitura — 2026-09-07
+
+- `vercel inspect https://rhub-lime.vercel.app` confirmou o deploy de produção
+  `dpl_GfpvQPxNhWhED7i7p3U4vE1MLDZM` como `Ready`, criado em 2026-08-28.
+- Consultas sem bearer aos dois endpoints retornaram HTTP 401.
+- Esta auditoria não executou jobs autenticados, não verificou uma execução
+  automática recente e não revalidou o plano. Os HTTP 200 de 2026-08-26 são
+  evidências históricas, não prova de processamento atual.
 
 ## Validação controlada
+
+As chamadas autenticadas abaixo executam trabalho: `due` pode enviar mensagens
+e `retention` pode remover dados expirados. Usá-las somente como execução
+operacional controlada; para verificar autenticação sem processar trabalho,
+consultar os endpoints sem bearer e esperar HTTP 401.
 
 ```bash
 curl --fail --silent --show-error \

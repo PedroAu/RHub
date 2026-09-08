@@ -211,6 +211,13 @@ controlado,
 - `apps/web/src/components/email/email-nav.tsx`
 - `apps/web/src/components/email/email-format.ts`
 - `apps/web/src/components/email/campaign-composer.tsx`
+- `apps/web/src/components/email/campaign-composer.test.tsx`
+- `apps/web/src/components/email/contact-workspace.tsx`
+- `apps/web/src/components/email/contact-workspace.test.tsx`
+- `apps/web/src/app/(app)/email/page.test.tsx`
+- `apps/web/src/app/api/email/campaigns/route.test.ts`
+- `supabase/migrations/0048_email_campaign_failed_status.sql`
+- `tests/integration/email-campaigns.test.ts`
 - `apps/web/src/components/ui/button.tsx`
 - `apps/web/src/components/ui/button.test.tsx`
 - `apps/web/src/app/api/email/campaigns/route.ts`
@@ -232,6 +239,7 @@ controlado,
 - `tests/integration/email-observability.test.ts`
 - `tests/integration/email-{contacts,campaigns,templates,forms,automations,transactional,observability}.test.ts`
 - `docs/guides/email-ses-onboarding.md`
+- `docs/guides/email-scheduler.md`
 - `package.json`
 
 ## Dev Agent Record
@@ -306,6 +314,16 @@ Dex (AIOX dev), consolidando estados e eventos das stories EMAIL-2 a EMAIL-8.
   `npm run typecheck`, `npm test`, `npm run build` e
   `npm run test:integration:email` passaram; a auditoria não encontra mais
   `forwardRef` no app nem as três consultas sequenciais no job `due`.
+- Revalidação de 2026-09-07: o overview passou a contar apenas contatos ativos,
+  exigir template publicado, audiência e saldo de quota no checklist; o composer
+  atualiza a lista após salvar e não depende do evento React após o `await`.
+  A API gera o HTML a partir da versão publicada no servidor e rejeita versões
+  incompatíveis. Campanhas com falha total agora persistem `failed` com migration
+  incremental e o job preserva esse resultado.
+- Revalidação de 2026-09-07: testes de UI/API/domínio passaram (22 testes focados),
+  `npm run test:integration:email` passou (16 testes) após aplicar migration 0048
+  localmente, e `git diff --check` passou. A entrega na caixa real, reentrega SNS
+  operacional e aprovação SES de produção continuam pendências externas.
 
 ### Change Log
 
@@ -324,6 +342,7 @@ Dex (AIOX dev), consolidando estados e eventos das stories EMAIL-2 a EMAIL-8.
 | 2026-08-26 | 0.13.0  | RLS da auditoria de campanha corrigida para o service layer autenticado; smoke fake remoto passou com cleanup, sem fechar eventos/entrega SES reais. | @aiox-master |
 | 2026-08-27 | 0.19.0  | Corrigida a fronteira Server/Client do Button usada nas ações do E-mail Studio; evita a falha de serialização que abria a tela “Tentar novamente”. | @dev (Dex) |
 | 2026-09-01 | 0.20.0  | Aplicadas recomendações das skills Vercel para paralelização do job `due` e uso de `ref` como prop regular no React 19; gates locais e integração de e-mail passaram. | @dev (Dex) |
+| 2026-09-07 | 0.21.0  | Refinado o workspace com checklist de preparação, contagem correta de audiência ativa, feedback de salvamento resiliente e validações de acessibilidade; API agora fixa snapshot HTML em versão publicada. Corrigido estado terminal `failed`, migration 0048, cobertura de integração e runbooks de cron/rollback. | @dev (Dex) |
 
 ## QA Results — leitura vigente (2026-08-24)
 

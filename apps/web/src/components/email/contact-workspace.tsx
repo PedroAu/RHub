@@ -765,7 +765,8 @@ function NamedAudienceTab({
   );
   async function create(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const data = new FormData(formElement);
     setCreating(true);
     try {
       await requestJson("/api/email/audiences", {
@@ -773,7 +774,7 @@ function NamedAudienceTab({
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ type, name: data.get("name") }),
       });
-      event.currentTarget.reset();
+      formElement.reset();
       onNotice(`${label[0].toUpperCase()}${label.slice(1)} criada.`);
       await onChanged();
     } catch (error) {
@@ -954,7 +955,8 @@ function SegmentsTab({
   }
   async function create(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const data = new FormData(formElement);
     setCreating(true);
     try {
       await requestJson("/api/email/audiences", {
